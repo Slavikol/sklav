@@ -28,6 +28,7 @@ function home(){stopT();scrollTo(0,0);const s=stats(),all=Object.values(s),done=
  <div class="pic">${['stop','yield','main','speed:50','pedCross'].map(k=>sv(k)).join('')}</div></div>
  <div class="stats"><div class="stat"><b>${done}/${Q.length}</b><span>вивчено</span></div><div class="stat"><b>${acc}%</b><span>правильних</span></div><div class="stat"><b>${streak()}🔥</b><span>днів поспіль</span></div></div>
  <div class="grid"><button class="tile main" data-a="exam"><span class="ic">⏱</span><div><b>Іспит як у ТСЦ</b><small>${C.EXAM_QUESTIONS} питань · ${C.EXAM_MINUTES} хв · до ${C.EXAM_MAX_ERRORS} помилок</small></div></button>
+ <button class="tile main" data-a="route" style="background:linear-gradient(135deg,#0891b2,#2563eb)"><span class="ic">🚦</span><div><b>Маршрут: практика</b><small>12 ситуацій за кермом, оцінка помилок</small></div></button>
  <div class="grid g2"><button class="tile" data-a="rand"><span class="ic" style="background:#dbeafe">🎲</span><b>Тренування</b><small>Випадкові питання</small></button>
  <button class="tile" data-a="mist"><span class="ic" style="background:#fee2e2">❗</span><b>Мої помилки</b><small>${wrong?wrong+' для повторення':'Поки порожньо'}</small></button></div>
   <button class="tile" data-a="ref"><div class="row"><div><b>📖 Довідник знаків і розмітки</b><small>Усі знаки з поясненнями — для швидкого вивчення</small></div><span style="font-size:22px">›</span></div></button>
@@ -39,6 +40,7 @@ function home(){stopT();scrollTo(0,0);const s=stats(),all=Object.values(s),done=
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>run(shuffle(Q.filter(q=>q.t===TOPICS[b.dataset.t])),{mode:'train',title:TOPICS[b.dataset.t]}));
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,s=stats();
   if(a==='exam')run(shuffle(Q).slice(0,C.EXAM_QUESTIONS),{mode:'exam',end:Date.now()+C.EXAM_MINUTES*60000,title:'Іспит'});
+  if(a==='route')startRoute();
   if(a==='rand')run(shuffle(Q).slice(0,20),{mode:'train',title:'Тренування'});
   if(a==='mist'){const l=Q.filter(q=>s[q.id]&&s[q.id].last===false);l.length?run(shuffle(l),{mode:'train',title:'Мої помилки'}):alert('Помилок для повторення немає 🎉')}
   if(a==='new'){const l=Q.filter(q=>!s[q.id]);l.length?run(shuffle(l).slice(0,20),{mode:'train',title:'Нові питання'}):alert('Ви бачили всі питання 🎉')}
@@ -46,6 +48,27 @@ function home(){stopT();scrollTo(0,0);const s=stats(),all=Object.values(s),done=
   if(a==='marks')run(shuffle(Q.filter(isMark)),{mode:'train',title:'Розмітка'});
   if(a==='scenes')run(shuffle(Q.filter(isScene)).slice(0,30),{mode:'train',title:'Хто проїде першим'});
   if(a==='ref')reference()})}
+
+// Практика: маршрут із рішеннями (навчальна оцінка, не офіційні критерії ТСЦ)
+function startRoute(){stopT();const P=window.ROUTE_POOL||[],pick=(g,n)=>shuffle(P.filter(x=>x.g===g)).slice(0,n);
+ const steps=shuffle([...pick('scene',4),...pick('sign',4),...pick('custom',4)]),N=steps.length;let i=0,minor=0,grave=0;const log=[];
+ const step=()=>{if(i>=N)return end();const s=steps[i],opts=shuffle(s.o.map((t,k)=>({t,c:k===0})));scrollTo(0,0);
+  app.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="x">← Вийти</button><b>🚦 Маршрут</b><span class="mut timer">${i+1}/${N}</span></div>
+  <div class="pbar" style="margin-bottom:14px"><i style="width:${i/N*100}%"></i></div>
+  <div class="card"><div class="mut" style="font-size:13px;margin-bottom:6px">Ситуація ${i+1} · помилок: ${minor+grave}${grave?` (грубих: ${grave})`:''}</div>${s.img||''}<h3>${esc(s.q)}</h3>
+  ${opts.map((p,k)=>`<button class="opt" data-k="${k}"><span class="k">${k+1}</span><span>${esc(p.t)}</span></button>`).join('')}<div id="ex"></div></div></div>`;
+  $('#x').onclick=()=>{if(confirm('Вийти з маршруту?'))home()};
+  let lock=false;app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const k=+b.dataset.k,p=opts[k];
+   const bs=app.querySelectorAll('.opt');bs.forEach((x,j)=>{if(opts[j].c)x.classList.add('ok')});if(!p.c){bs[k].classList.add('bad');if(s.grave)grave++;else minor++;log.push({s,chosen:p.t})}
+   $('#ex').innerHTML=`<div class="exp">${p.c?'✅ <b>Вірно.</b> ':(s.grave?'⛔ <b>Груба помилка.</b> ':'❌ <b>Помилка.</b> ')}${esc(s.e)}</div><p><button class="btn" id="nx">${i<N-1?'Далі по маршруту →':'Завершити маршрут'}</button></p>`;
+   $('#nx').onclick=()=>{i++;step()};$('#nx').scrollIntoView({block:'nearest',behavior:'smooth'})})};
+ const end=()=>{const pass=grave===0&&minor<=2;
+  app.innerHTML=`<div class="wrap2" style="padding-top:20px"><div class="card center"><div class="big ${pass?'pass':'fail'}">${pass?'✅ Маршрут пройдено':'❌ Маршрут не пройдено'}</div>
+  <p>Помилок: <b>${minor+grave}</b> · з них грубих: <b>${grave}</b><br><small class="mut">Навчальна оцінка: пройдено, якщо немає грубих помилок і не більше двох звичайних. Це не офіційні критерії практичного іспиту.</small></p>
+  <button class="btn" id="again">Новий маршрут</button><p></p><button class="btn ghost" id="h">На головну</button></div>
+  ${log.length?`<h2>Розбір помилок</h2><div class="card">${log.map(w=>`<div class="rev">${w.s.img||''}<b>${esc(w.s.q)}</b><br><small>Ваша відповідь: ${esc(w.chosen)}</small><br>✅ ${esc(w.s.o[0])}<br><small>${esc(w.s.e)}</small></div>`).join('')}</div>`:''}</div>`;
+  $('#h').onclick=home;$('#again').onclick=startRoute;scrollTo(0,0)};
+ step()}
 
 function reference(){const G=window.SIGN_GROUPS,S=window.SIGNS;
  app.innerHTML=`<div class="wrap2" style="padding-top:14px"><div class="row" style="margin-bottom:6px"><button class="btn ghost sm" id="x">← Меню</button><b>Довідник</b><span></span></div>
@@ -56,7 +79,7 @@ function reference(){const G=window.SIGN_GROUPS,S=window.SIGNS;
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>modal(window.signImg(b.dataset.k),S[b.dataset.k][1],S[b.dataset.k][2]));
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>modal(window.markImg(b.dataset.m),window.MARKS[b.dataset.m][0],window.MARKS[b.dataset.m][1]))}
 
-function run(list,o){stopT();let i=0,bad=0,ok=0;const wrongs=[],exam=o.mode==='exam';
+function run(list,o){if(o.mode==='exam')return runExam(list,o);stopT();let i=0,bad=0,ok=0;const wrongs=[],exam=false;
  const step=()=>{ if(i>=list.length||(exam&&bad>C.EXAM_MAX_ERRORS))return finish();
   const q=list[i],opts=shuffle(q.o.map((t,k)=>({t,c:k===0})));scrollTo(0,0);
   app.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="x">← Меню</button><b>${esc(o.title)}</b><span class="mut timer" id="tm">${i+1}/${list.length}</span></div>
@@ -77,6 +100,33 @@ function run(list,o){stopT();let i=0,bad=0,ok=0;const wrongs=[],exam=o.mode==='e
   ${wrongs.length?`<h2>Розбір помилок</h2><div class="card">${wrongs.map(w=>`<div class="rev">${w.q.img||''}<b>${esc(w.q.q)}</b><br><small>Ваша відповідь: ${esc(w.chosen)}</small><br>✅ ${esc(w.q.o[0])}<br><small>${esc(w.q.e)}</small></div>`).join('')}</div>`:''}</div>`;$('#h').onclick=home;scrollTo(0,0)};
  if(exam){timer=setInterval(()=>{const t=Math.max(0,o.end-Date.now()),e=$('#tm');if(e){e.textContent='⏱ '+(t/60000|0)+':'+String((t/1000|0)%60).padStart(2,'0');e.classList.toggle('low',t<120000)}if(t<=0){i=list.length;finish()}},500)}
  step()}
+
+
+// Іспит у стилі ТСЦ: карта питань, вільний перехід, 3 варіанти, результат у кінці
+function runExam(list,o){stopT();const N=list.length,Q3=list.map(q=>{const w=shuffle(q.o.slice(1)).slice(0,2);return{q,opts:shuffle([{t:q.o[0],c:true},...w.map(t=>({t,c:false}))]),ans:-1}});let cur=0;
+ const answered=()=>Q3.filter(x=>x.ans>=0).length;
+ const draw=()=>{const x=Q3[cur],q=x.q;scrollTo(0,0);
+  app.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 10px"><button class="btn ghost sm" id="x">← Вийти</button><b>Іспит</b><span class="timer" id="tm">⏱</span></div>
+  <div class="navg">${Q3.map((y,i)=>`<button class="nv ${i===cur?'cur':''} ${y.ans>=0?'done':''}" data-i="${i}">${i+1}</button>`).join('')}</div>
+  <div class="card"><div class="mut" style="font-size:13px;margin-bottom:6px">Питання ${cur+1} з ${N} · ${esc(q.t)}</div>${q.img||''}<h3>${esc(q.q)}</h3>
+  ${x.opts.map((p,k)=>`<button class="opt ${x.ans===k?'sel':''}" data-k="${k}"><span class="k">${x.ans===k?'●':k+1}</span><span>${esc(p.t)}</span></button>`).join('')}</div>
+  <div class="row" style="margin-top:14px;gap:10px"><button class="btn ghost" id="pv" ${cur===0?'disabled':''}>← Назад</button>${cur<N-1?'<button class="btn" id="nx">Далі →</button>':'<button class="btn" id="fin">Завершити іспит</button>'}</div>
+  <p class="mut center" style="font-size:13px;margin-top:10px">Відповідено: ${answered()} з ${N}. Можна повертатися до будь-якого питання.</p></div>`;
+  $('#x').onclick=()=>{if(confirm('Перервати іспит? Результат не збережеться.')){stopT();home()}};
+  app.querySelectorAll('.nv').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()});
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{x.ans=+b.dataset.k;if(cur<N-1){cur++}draw()});
+  $('#pv').onclick=()=>{if(cur>0){cur--;draw()}};
+  const nx=$('#nx');if(nx)nx.onclick=()=>{cur++;draw()};
+  const fin=$('#fin');if(fin)fin.onclick=()=>{const left=N-answered();if(left&&!confirm('Є невідповідені питання ('+left+'). Завершити іспит?'))return;finish()};
+  tick()};
+ const tick=()=>{const e=$('#tm');if(!e)return;const t=Math.max(0,o.end-Date.now());e.textContent='⏱ '+(t/60000|0)+':'+String((t/1000|0)%60).padStart(2,'0');e.classList.toggle('low',t<120000)};
+ const finish=()=>{stopT();let ok=0,bad=0;const wrongs=[];Q3.forEach(x=>{const good=x.ans>=0&&x.opts[x.ans].c;mark(x.q.id,good);if(good)ok++;else{bad++;wrongs.push({q:x.q,chosen:x.ans>=0?x.opts[x.ans].t:'— без відповіді —'})}});
+  const pass=bad<=C.EXAM_MAX_ERRORS;
+  app.innerHTML=`<div class="wrap2" style="padding-top:20px"><div class="card center"><div class="big ${pass?'pass':'fail'}">${pass?'✅ Іспит складено':'❌ Іспит не складено'}</div>
+  <p>Правильних: <b>${ok}</b> з ${N} · Помилок: <b>${bad}</b> (допускається не більше ${C.EXAM_MAX_ERRORS})</p><button class="btn" id="h">На головну</button></div>
+  ${wrongs.length?`<h2>Розбір помилок</h2><div class="card">${wrongs.map(w=>`<div class="rev">${w.q.img||''}<b>${esc(w.q.q)}</b><br><small>Ваша відповідь: ${esc(w.chosen)}</small><br>✅ ${esc(w.q.o[0])}<br><small>${esc(w.q.e)}</small></div>`).join('')}</div>`:''}</div>`;$('#h').onclick=home;scrollTo(0,0)};
+ timer=setInterval(()=>{if(Math.max(0,o.end-Date.now())<=0){finish()}else tick()},500);
+ draw()}
 home();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

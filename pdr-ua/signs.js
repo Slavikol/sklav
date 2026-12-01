@@ -141,5 +141,6 @@ const SIT=[
 ['tlight','Про що попереджає цей знак?',['Про наближення до світлофора','Про заборону руху','Про кінець дороги'],'Знак «Світлофорне регулювання».'],
 ['works','Як слід діяти, наближаючись до цього знака?',['Знизити швидкість, дотримуватись тимчасових знаків','Збільшити швидкість','Не звертати уваги'],'Знак «Дорожні роботи».']
 ];
-SIT.forEach(([k,q,o,e],i)=>{if(!S[k])return;window.QUESTIONS.push({t:TOP[S[k][0]],q,o,e,img:window.signImg(k),k:'sit-'+i+'-'+k})});
+const GRAVE=['stop','yield','noentry','rwNo','pedCross','novehicles','noparking'];
+SIT.forEach(([k,q,o,e],i)=>{if(!S[k])return;(window.ROUTE_POOL=window.ROUTE_POOL||[]).push({g:'sign',grave:GRAVE.includes(k)&&k!=='noparking',q:'Ви їдете маршрутом і бачите цей знак. '+q,o,e,img:window.signImg(k)});window.QUESTIONS.push({t:TOP[S[k][0]],q,o,e,img:window.signImg(k),k:'sit-'+i+'-'+k})});
 })();

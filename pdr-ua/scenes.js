@@ -66,5 +66,11 @@ plan.forEach(([nc,mode,cnt])=>{for(let i=0;i<cnt;i++){const r=make(nc,mode);if(!
  const img=draw(sc),why=reasons(sc,ord);window.QUESTIONS.push({t:'Перехрестя: схеми',q,o,e:why,img,k:'sc'+idx});
   const ci=idx%nc,car=sc.cars[ci],pos=ord.indexOf(car),W=['Першим','Другим','Третім','Четвертим'];
   const o2=nc===2?[W[pos],W[1-pos],'Одночасно з іншим автомобілем','Порядок не визначений правилами']:[W[pos],...W.slice(0,nc).filter((_,j)=>j!==pos),'Одночасно з іншим автомобілем'].slice(0,4);
-  window.QUESTIONS.push({t:'Перехрестя: схеми',q:`Ви керуєте ${({red:'червоним',blue:'синім',yellow:'жовтим',green:'зеленим'})[car.color]} автомобілем. Яким за чергою ви проїдете перехрестя?`,o:o2,e:why,img,k:'scq'+idx});idx++}});
+  window.QUESTIONS.push({t:'Перехрестя: схеми',q:`Ви керуєте ${({red:'червоним',blue:'синім',yellow:'жовтим',green:'зеленим'})[car.color]} автомобілем. Яким за чергою ви проїдете перехрестя?`,o:o2,e:why,img,k:'scq'+idx});
+  {const nm=c=>COL[c.color][1].toLowerCase(),adj=({red:'червоним',blue:'синім',yellow:'жовтим',green:'зеленим'})[car.color];
+   const before=ord.slice(0,pos).map(nm),after=ord.slice(pos+1).map(nm);let ro,rq=`Ви керуєте ${adj} автомобілем. Ваші дії на цьому перехресті?`;
+   if(pos===0)ro=['Проїхати перехрестя першим','Пропустити всіх і проїхати останнім','Зупинитись і чекати, поки всі проїдуть','Проїхати одночасно з іншими'];
+   else{const c=`Пропустити ${before.join(' і ')}, потім проїхати`;ro=[c,'Проїхати першим, подавши сигнал',after.length?`Пропустити лише ${after[0]} автомобіль`:(before.length>1?`Пропустити лише ${before[0]} автомобіль`:'Зупинитись і чекати, поки всі проїдуть'),'Проїхати без зупинки, якщо ви швидший']}
+   (window.ROUTE_POOL=window.ROUTE_POOL||[]).push({g:'scene',grave:true,q:rq,o:ro,e:why,img})}
+  idx++}});
 })();

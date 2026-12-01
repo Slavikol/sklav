@@ -1,0 +1,1 @@
+window.CONFIG={EXAM_QUESTIONS:20,EXAM_MINUTES:20,EXAM_MAX_ERRORS:2};   // як на іспиті в ТСЦ
