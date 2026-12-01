@@ -29,6 +29,7 @@ function home(){stopT();scrollTo(0,0);const s=stats(),all=Object.values(s),done=
  <div class="stats"><div class="stat"><b>${done}/${Q.length}</b><span>вивчено</span></div><div class="stat"><b>${acc}%</b><span>правильних</span></div><div class="stat"><b>${streak()}🔥</b><span>днів поспіль</span></div></div>
  <div class="grid"><button class="tile main" data-a="exam"><span class="ic">⏱</span><div><b>Іспит як у ТСЦ</b><small>${C.EXAM_QUESTIONS} питань · ${C.EXAM_MINUTES} хв · до ${C.EXAM_MAX_ERRORS} помилок</small></div></button>
  <button class="tile main" data-a="route" style="background:linear-gradient(135deg,#0891b2,#2563eb)"><span class="ic">🚦</span><div><b>Маршрут: практика</b><small>12 ситуацій за кермом, оцінка помилок</small></div></button>
+ <button class="tile main" data-a="sim" style="background:linear-gradient(135deg,#16a34a,#0891b2)"><span class="ic">🎮</span><div><b>Практика: живі ситуації</b><small>Керуйте авто: світлофори, пішоходи, переїзд</small></div></button>
  <div class="grid g2"><button class="tile" data-a="rand"><span class="ic" style="background:#dbeafe">🎲</span><b>Тренування</b><small>Випадкові питання</small></button>
  <button class="tile" data-a="mist"><span class="ic" style="background:#fee2e2">❗</span><b>Мої помилки</b><small>${wrong?wrong+' для повторення':'Поки порожньо'}</small></button></div>
   <button class="tile" data-a="ref"><div class="row"><div><b>📖 Довідник знаків і розмітки</b><small>Усі знаки з поясненнями — для швидкого вивчення</small></div><span style="font-size:22px">›</span></div></button>
@@ -41,6 +42,7 @@ function home(){stopT();scrollTo(0,0);const s=stats(),all=Object.values(s),done=
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,s=stats();
   if(a==='exam')run(shuffle(Q).slice(0,C.EXAM_QUESTIONS),{mode:'exam',end:Date.now()+C.EXAM_MINUTES*60000,title:'Іспит'});
   if(a==='route')startRoute();
+  if(a==='sim'){stopT();window.startSim(app,home)}
   if(a==='rand')run(shuffle(Q).slice(0,20),{mode:'train',title:'Тренування'});
   if(a==='mist'){const l=Q.filter(q=>s[q.id]&&s[q.id].last===false);l.length?run(shuffle(l),{mode:'train',title:'Мої помилки'}):alert('Помилок для повторення немає 🎉')}
   if(a==='new'){const l=Q.filter(q=>!s[q.id]);l.length?run(shuffle(l).slice(0,20),{mode:'train',title:'Нові питання'}):alert('Ви бачили всі питання 🎉')}
