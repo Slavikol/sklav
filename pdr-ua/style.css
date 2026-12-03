@@ -60,3 +60,5 @@ h3{margin:0 0 10px;font-size:19px;line-height:1.38}
 .cl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;max-height:52vh;overflow:auto}
 .cb2{font:inherit;text-align:left;border:1px solid var(--bd,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:12px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
 .cb2 small{opacity:.6;font-size:12px}.cb2.cur{outline:2px solid #2563eb}.cb2:disabled{opacity:.45;cursor:default}
+
+.wrap2 .topic .nm{min-width:0;flex:1}.wrap2 .topic .nm small{display:block;white-space:normal}

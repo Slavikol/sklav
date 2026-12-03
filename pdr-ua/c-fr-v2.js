@@ -1,0 +1,57 @@
+// Франція (2-й блок): ПЕРЕВІРЕНО за Code de la route (codes.droit.org, редакція від 26.11.2026; завантажено 3 грудня 2026).
+(()=>{
+const V=window.mkVer('fr',{uk:['Вірно','Невірно'],loc:['Vrai','Faux']},'Code de la route');
+V('Світло і сигнали',[
+["дальнє світло має освітлювати дорогу вночі при ясній погоді не менше ніж на 100 м","Les feux de route éclairent efficacement la route sur une distance minimale de 100 mètres.",1,"R. 313-2"],
+["ближнє світло має освітлювати дорогу принаймні на 30 м, не засліплюючи інших","Les feux de croisement éclairent sur une distance minimale de 30 mètres sans éblouir.",1,"R. 313-3"],
+["габаритні вогні спереду білі, жовті чи помаранчеві, видимі за 150 м; ззаду червоні, видимі за 150 м","Feux de position avant blancs/orange/jaune à 150 m; arrière rouges visibles à 150 m.",1,"R. 313-4, R. 313-5"],
+["стоп-сигнали червоні й вмикаються при дії основного гальма","Les feux stop émettent une lumière rouge et s'allument à l'entrée en action du freinage principal.",1,"R. 313-7"],
+["задні протитуманні вогні — червоні й обов’язкові на авто, вперше зареєстрованих з 1 жовтня 1990 року","Feux de brouillard arrière rouges, obligatoires pour véhicules mis en circulation à compter du 1er octobre 1990.",1,"R. 313-9"],
+["передні протитуманні фари — жовті чи білі, необов’язкові (дозволені)","Tout véhicule peut être muni de deux feux de brouillard avant jaunes ou blancs.",1,"R. 313-8"],
+["габаритні ліхтарі потрібні, коли ширина ТЗ чи причепа з вантажем перевищує 2,10 м","Feux d'encombrement lorsque la largeur excède 2,10 mètres.",1,"R. 313-10"],
+["вказівники повороту подають помаранчеве миготливе світло і спереду, й ззаду","Les feux indicateurs de direction émettent une lumière orangée clignotante vers l'avant et l'arrière.",1,"R. 313-14"],
+["сигнал аварійної зупинки — одночасна робота всіх покажчиків повороту","Le signal de détresse est le fonctionnement simultané des indicateurs de direction.",1,"R. 313-17"],
+["задні світловідбивачі (катадіоптри) мають бути червоні","Deux catadioptres arrière rouges.",1,"R. 313-18"],
+["вночі гужовий транспорт має спереду біле чи жовте світло й ззаду червоне, видимі за 150 м","Un véhicule à traction animale: feux blanc ou jaune à l'avant, rouge à l'arrière, visibles à 150 m.",1,"R. 313-23"],
+["вантаж, що виступає понад 0,40 м убік, позначають вночі білим світлом спереду й червоним ззаду","Chargement dépassant de 0,40 m: feu ou dispositif réfléchissant blanc vers l'avant et rouge vers l'arrière.",1,"R. 313-21"],
+["спеціальні поворотні світла можуть мати лише ТЗ загальнокорисного значення","Tout véhicule d'intérêt général prioritaire peut être muni de feux spéciaux tournants.",1,"R. 313-27"],
+["зберігання чи використання сигнальних вогнів спецтранспорту іншими особами карається штрафом 4-го класу","Détenir ou utiliser les feux réservés aux véhicules d'intérêt général est puni de l'amende de quatrième classe.",1,"R. 313-29"],
+["кожен ТЗ має звуковий сигнал, придатний для використання на дорозі","Tout véhicule à moteur doit être muni d'un avertisseur sonore de route.",1,"R. 313-33"],
+["випускати дим, токсичні чи їдкі гази, що турбують населення або шкодять здоров’ю, заборонено","Les véhicules ne doivent pas émettre de fumées, gaz toxiques, corrosifs ou odorants incommodant la population.",1,"R. 318-1"],
+["авто не повинні видавати шум, що турбує користувачів дороги чи мешканців","Les véhicules ne doivent pas émettre de bruits susceptibles de causer une gêne.",1,"R. 318-3"]]);
+V('Безпека руху і техніка водіння',[
+["водій і пасажир мотор-ТЗ з ременем безпеки на сидінні мають його застебнути","Tout conducteur ou passager d'un véhicule à moteur doit porter une ceinture de sécurité homologuée.",1,"R. 412-1"],
+["ремінь не обов’язковий при явній невідповідності статури чи за медичною довідкою","Pas obligatoire pour toute personne dont la morphologie est inadaptée ou munie d'un certificat médical.",1,"R. 412-1 II"],
+["пасажирів возять на сидіннях у межах числа місць у свідоцтві реєстрації, одна особа на одне місце","Les passagers sont transportés sur des sièges dans la limite du nombre de places; un siège par personne.",1,"R. 412-1-1"],
+["водій відповідає за те, щоб кожен пасажир до 18 років був у дитячій утримувальній системі чи пристебнутий ременем","Tout passager de moins de dix-huit ans est maintenu par un système de retenue pour enfant ou une ceinture.",1,"R. 412-2"],
+["дітей до 10 років на передньому сидінні перевозити заборонено, окрім визначених випадків","Le transport d'un enfant de moins de dix ans sur un siège avant est interdit, sauf exceptions.",1,"R. 412-3"],
+["дитину на передньому сидінні обличчям назад можна возити лише з вимкненою подушкою безпеки","L'enfant face à l'arrière à l'avant seulement si le coussin frontal est désactivé.",1,"R. 412-3 1°"],
+["кожен рухомий ТЗ має водія, що завжди поводиться обережно й з особливою пильністю до вразливих учасників","Tout véhicule en mouvement doit avoir un conducteur prudent, avec prudence accrue envers les usagers les plus vulnérables.",1,"R. 412-6 I"],
+["водій має постійно перебувати в стані й положенні для швидкого виконання всіх маневрів","Tout conducteur doit se tenir constamment en état et en position d'exécuter commodément toutes les manœuvres.",1,"R. 412-6 II"],
+["користуватися телефоном, що тримається в руці, під час руху заборонено","L'usage d'un téléphone tenu en main par le conducteur est interdit.",1,"R. 412-6-1"],
+["носити в вусі пристрій, що відтворює звук (навушники), водієві заборонено, окрім слухових апаратів","Est interdit le port à l'oreille de tout dispositif susceptible d'émettre du son, sauf appareils correcteurs de surdité.",1,"R. 412-6-1"],
+["прилад з екраном, що не є навігацією чи допомогою водінню, не можна розміщувати в полі зору водія","Interdit de placer dans le champ de vision un appareil doté d'un écran ne constituant pas une aide à la conduite.",1,"R. 412-6-2"],
+["автоматичне паркування активує лише особа з відповідним правом керування, яка контролює маневр і може його зупинити","L'activation de l'aide au stationnement par une personne titulaire du permis qui contrôle la manœuvre.",1,"R. 412-6-3"],
+["акробатичні й нетипові маневри на дорозі з необережності карають штрафом 3-го класу й додатковими покараннями","Position ou manœuvre acrobatique caractérisée par l'imprudence: contravention de 3e classe.",1,"R. 412-6-4"],
+["ТЗ рухаються проїзною частиною; через тротуар можна лише для виїзду-в’їзду до прилеглої ділянки","Les véhicules circulent sur la chaussée; franchir un trottoir pour accéder aux immeubles riverains.",1,"R. 412-7"],
+["рух по смузі аварійної зупинки заборонений","La circulation sur les bandes d'arrêt d'urgence est interdite.",1,"R. 412-8"],
+["у нормальному русі ТЗ тримається біля правого краю проїзної частини наскільки дозволяють стан і профіль","Tout conducteur doit maintenir son véhicule près du bord droit de la chaussée.",1,"R. 412-9"],
+["перед зміною напряму чи сповільненням водій попереджає інших, особливо перед поверненням ліворуч","Tout conducteur qui s'apprête à changer de direction ou ralentir doit avertir de son intention.",1,"R. 412-10"],
+["у населеному пункті водій сповільнюється й за потреби зупиняється, щоб дати транспорту громадського користування покинути зупинку","En agglomération, tout conducteur doit ralentir et au besoin s'arrêter pour laisser les véhicules de transport en commun quitter les arrêts.",1,"R. 412-11"],
+["дистанція до ТЗ попереду має відповідати щонайменше двом секундам руху","La distance de sécurité correspond à la distance parcourue par le véhicule pendant au moins deux secondes.",1,"R. 412-12 I"],
+["заборонено перетинати колони військових, поліції та процесії","Il est interdit de couper les éléments de colonnes militaires, de forces de police ou de cortèges.",1,"R. 412-15"],
+["лінії смуги аварійної зупинки можна перетинати лише при абсолютній необхідності","Lignes des BAU: chevauchées ou franchies qu'en cas de nécessité absolue.",1,"R. 412-22"]]);
+V('Розмітка',[
+["переривчасті поздовжні лінії дозволяють їх перетинати","Les lignes longitudinales discontinues autorisent leur franchissement.",1,"R. 412-18"],
+["суцільні осьові чи розділові лінії забороняють їх перетинання й наїзд на них","Les lignes continues interdisent leur franchissement ou leur chevauchement.",1,"R. 412-19"],
+["якщо суцільна лінія поруч із переривчастою, перетинати можна, коли переривчаста ближча до твого ТЗ на початку маневру й маневр завершено до кінця переривчастої","Si la ligne discontinue est la plus proche au début de la manœuvre et la manœuvre est terminée avant la fin.",1,"R. 412-20"],
+["при суцільному заторі водії залишаються у своїй смузі, а зміни смуг можливі для підготовки повороту","Lorsque la circulation s'établit en file ininterrompue, les conducteurs doivent rester dans leur file.",1,"R. 412-24"],
+["на дорозі з трьома й більше смугами в один бік вантажівки понад 3,5 т і зчіпки довші за 7 м їдуть лише двома правими смугами","Poids total supérieur à 3,5 t ou longueur supérieure à 7 m: seulement les deux voies les plus à droite.",1,"R. 412-25"],
+["перешкоду посеред проїзної частини, площі чи перехрестя об’їжджають праворуч","Tout ouvrage, borne, terre-plein établi sur une chaussée doit être contourné par la droite.",1,"R. 412-27"],
+["їхати зустрічною смугою (у забороненому напрямку) карається штрафом 4-го класу й позбавленням посвідчення до 3 років","Circuler en sens interdit: contravention de 4e classe et suspension du permis jusqu'à trois ans.",1,"R. 412-28"],
+["за швидкості до 30 км/год вулиці двосторонні для велосипедистів, самокатів, якщо рішення не інше","Lorsque la vitesse est inférieure ou égale à 30 km/h, les chaussées sont à double sens pour les cyclistes.",1,"R. 412-28-1"],
+["сигнали світлофорів для ТЗ бувають зелені, жовті й червоні; жовті й червоні можуть миготіти","Les feux sont verts, jaunes ou rouges; jaunes et rouges peuvent être clignotants.",1,"R. 412-29"],
+["перед червоним сигналом водій повністю зупиняється біля лінії зупинки, а без неї — перед переходом чи під світлофором","Marquer l'arrêt absolu devant un feu rouge, en respectant la limite d'une ligne d'arrêt.",1,"R. 412-30"],
+["перед жовтим сигналом зупиняються, окрім випадку, коли зупинитись безпечно вже неможливо","Marquer l'arrêt devant un feu jaune fixe, sauf si l'arrêt n'est plus possible en sécurité.",1,"R. 412-31"],
+["миготливий жовтий попереджає про небезпеку й дозволяє проїзд з дотриманням правил пріоритету","Les feux jaunes clignotants attirent l'attention sur un danger et autorisent le passage sous réserve des règles de priorité.",1,"R. 412-32"]]);
+})();
