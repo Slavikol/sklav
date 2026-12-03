@@ -152,21 +152,37 @@ window.startSim=function(root,onExit,prof,opt){
  // щільність полотна: малюємо у 2–3 рази більше пікселів, щоб картинка не була розмитою
  const K=Math.max(2,Math.min(3,Math.ceil(window.devicePixelRatio||1)));
  const sharp=()=>{const cv=root.querySelector('#cv');cv.width=W*K;cv.height=H*K;return cv.getContext('2d')};
- // голос інструктора (синтез мови пристрою)
+ // голос інструктора: записані фрази (v-<мова>.mp3 + .json), а чого немає в записі — синтез мови пристрою
  const TTS=window.speechSynthesis&&window.SpeechSynthesisUtterance?window.speechSynthesis:null;
+ const ACtx=window.AudioContext||window.webkitAudioContext;
  const BCP={uk:'uk-UA',en:P.code==='ie'?'en-IE':'en-GB',de:'de-DE',fr:'fr-FR',it:'it-IT',es:'es-ES',pt:'pt-PT',nl:'nl-NL',pl:'pl-PL',cs:'cs-CZ',sk:'sk-SK',hu:'hu-HU',ro:'ro-RO',bg:'bg-BG',hr:'hr-HR',sl:'sl-SI',el:'el-GR',sv:'sv-SE',nb:'nb-NO',da:'da-DK',fi:'fi-FI',et:'et-EE',lv:'lv-LV',lt:'lt-LT'};
  let muted=false;try{muted=localStorage.getItem('pdr_voice')==='off'}catch(e){}
  if(TTS&&TTS.getVoices)TTS.getVoices();
  // повертає голос, null (список ще не завантажено) або false (такої мови на пристрої немає)
  const voiceFor=()=>{const all=TTS.getVoices?TTS.getVoices():[];if(!all.length)return null;const want=(BCP[lang]||lang).toLowerCase(),p=want.slice(0,2),ok=all.filter(v=>{const l=v.lang.toLowerCase().replace('_','-');return l.startsWith(p)||p==='nb'&&l.startsWith('no')});
   const good=v=>/enhanced|premium|natural|google|neural/i.test(v.name)?1:0;return ok.sort((a,b)=>(b.lang.toLowerCase().replace('_','-')===want)-(a.lang.toLowerCase().replace('_','-')===want)||good(b)-good(a))[0]||false};
- const hush=()=>{if(TTS)TTS.cancel()};
- const say=(text,now)=>{if(!TTS||muted||!text)return;const v=voiceFor();if(v===false)return;if(now)TTS.cancel();
-  const u=new window.SpeechSynthesisUtterance(String(text).replace(/\([^)]*\)/g,'').replace(/[^\p{L}\p{N}\s.,!?:;'’"«»\/%-]/gu,' '));u.lang=BCP[lang]||lang;if(v)u.voice=v;u.rate=1;TTS.speak(u)};
+ const clean=t=>{let r=String(t||''),p;do{p=r;r=r.replace(/\([^()]*\)/g,'')}while(r!==p);return r.replace(/\s+/g,' ').replace(/ ([.,!?])/g,'$1').trim()};
+ // записи поточної мови; null — ще вантажаться, false — немає
+ const packs={};
+ const pack=l=>{if(l in packs)return packs[l];if(!ACtx||typeof fetch!=='function')return packs[l]=false;packs[l]=null;
+  Promise.all([fetch('v-'+l+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('v-'+l+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]).then(([map,buf])=>{packs[l]={map,buf};pump()}).catch(()=>{packs[l]=false;pump()});return null};
+ let ac=null,src=null,queue=[],busy=0,gen=0;
+ // викликати з натискання кнопки: інакше телефон не дозволить звук
+ const wake=()=>{if(!ACtx||muted)return;try{ac=ac||new ACtx();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}};
+ const hush=()=>{gen++;queue=[];busy=0;if(src){try{src.onended=null;src.stop()}catch(e){}src=null}if(TTS)TTS.cancel()};
+ const tts=(text,done)=>{if(!TTS||voiceFor()===false)return done();const v=voiceFor(),u=new window.SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s.,!?:;'’"«»\/%-]/gu,' '));u.lang=BCP[lang]||lang;if(v)u.voice=v;u.onend=u.onerror=done;TTS.speak(u)};
+ function pump(){if(busy||!queue.length)return;const text=queue[0],pk=pack(lang);if(pk===null)return;queue.shift();busy=1;const g=gen,done=()=>{if(g!==gen)return;busy=0;src=null;pump()};
+  const seg=pk&&ac&&pk.map[text];if(!seg)return tts(text,done);
+  ac.decodeAudioData(pk.buf.slice(seg[0],seg[0]+seg[1]),b=>{if(g!==gen)return;src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.onended=done;src.start()},()=>tts(text,done))}
+ const say=(parts,now)=>{if(muted)return;if(now)hush();[].concat(parts).map(clean).filter(Boolean).forEach(t=>queue.push(t));pump()};
+ const speedWord=()=>U('speed').split(':')[0].trim()+'.';
+ // усе, що інструктор може сказати поточною мовою (з цього списку робляться записи)
+ const phrases=()=>{const o=new Set(),was=lang,add=t=>{t=clean(t);if(t)o.add(t)};for(const l of [lang]){LVS().forEach(v=>{add(LT(v,1));add(LT(v,2))});const x=X();['begin','good','examOk','examFail','careful'].forEach(k=>add(x[k]));['passed','failed','accident','crashCar','crashPed','crashTrain','sigL','sigR','dist'].forEach(k=>add(U(k)));add(speedWord())}return[...o]};
+ const canSound=!!(ACtx||TTS);
  const sndSvg=()=>`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h3l4-4v12l-4-4H2z"/>${muted?'<path d="M12 7l4 4M16 7l-4 4"/>':'<path d="M12 6c1.5 1.5 1.5 4.500 0 6M14 3.500c3 3 3 8 0 11"/>'}</svg>`;
- const sndBtn=()=>TTS?`<button class="btn ghost sm" id="snd" aria-label="sound">${sndSvg()}</button>`:'';
- const bindSnd=()=>{const b=root.querySelector('#snd');if(b&&TTS)b.onclick=()=>{muted=!muted;if(muted)hush();try{localStorage.setItem('pdr_voice',muted?'off':'on')}catch(e){}b.innerHTML=sndSvg();b.blur&&b.blur()}};
- const noVoice=()=>TTS&&!muted&&voiceFor()===false?`<p class="mut" style="font-size:12px">🔇 ${esc(X().noVoice||'')}</p>`:'';
+ const sndBtn=()=>canSound?`<button class="btn ghost sm" id="snd" aria-label="sound">${sndSvg()}</button>`:'';
+ const bindSnd=()=>{const b=root.querySelector('#snd');if(b&&canSound)b.onclick=()=>{muted=!muted;if(muted)hush();else wake();try{localStorage.setItem('pdr_voice',muted?'off':'on')}catch(e){}b.innerHTML=sndSvg();b.blur&&b.blur()}};
+ const noVoice=()=>!muted&&pack(lang)===false&&(!TTS||voiceFor()===false)?`<p class="mut" style="font-size:12px">🔇 ${esc(X().noVoice||'')}</p>`:'';
  const stop=()=>{hush();cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku)};
  const kd=e=>{const k=e.key;if(k==='ArrowUp'||k==='w')keys.gas=1;if(k==='ArrowDown'||k==='s'||k===' ')keys.brake=1;if((k==='ArrowLeft'||k==='q')&&!e.repeat){S&&(S.sig=S.sig==='L'?null:'L');upd()}if((k==='ArrowRight'||k==='e')&&!e.repeat){S&&(S.sig=S.sig==='R'?null:'R');upd()}if(['ArrowUp','ArrowDown',' '].includes(k))e.preventDefault()};
  const ku=e=>{const k=e.key;if(k==='ArrowUp'||k==='w')keys.gas=0;if(k==='ArrowDown'||k==='s'||k===' ')keys.brake=0};
@@ -209,11 +225,11 @@ window.startSim=function(root,onExit,prof,opt){
  function intro(){reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';const r=refTxt(L);
   const ci=CONDS.indexOf(L.cond);
   ov.innerHTML=`<div class="simcard"><h3>${num(L)}.${L.vi+1} ${esc(LT(L,0))}</h3><p><b>${CIC[ci]} ${esc(X()[L.cond]||'')}</b>${BRAKE[L.cond]?' · '+esc(X().longBrake||''):''}</p><p>${esc(LT(L,1))}</p><p class="mut" style="font-size:13px">💡 ${esc(LT(L,2))}${r?'<br>'+esc(U('article'))+' ('+esc(P.law)+'): '+esc(r):''}</p>${noVoice()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
-  ov.querySelector('#go').onclick=()=>{ov.style.display='none';say(LT(L,1)+(BRAKE[L.cond]?' '+(X().careful||''):''),true);start()}}
+  ov.querySelector('#go').onclick=()=>{ov.style.display='none';wake();say([LT(L,1),BRAKE[L.cond]?X().careful:''],true);start()}}
  function start(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else (R?finishExam():finish())};raf=requestAnimationFrame(loop)}
  const add=(key,grave,extra)=>{const k=/^sp/.test(key)?key:key;if(S.viol.some(v=>v.key===k))return;let text;
   if(key==='rule'){text=LT(L,2);const r=refTxt(L);if(r)text+=' ('+r+')'}else if(key==='sig')text=U(extra==='L'?'sigL':'sigR');else if(key==='dist')text=U('dist');else text=U('speed').replace('{v}',extra).replace('{l}',S.lim).replace(/\{u\}/g,unitL());
-  S.viol.push({key:k,text,grave});if(R)R.viol.push({text,grave,seg:R.i+1,title:LT(L,0)});toast((grave?'⛔ ':'⚠️ ')+text);say(text,true)};
+  S.viol.push({key:k,text,grave});if(R)R.viol.push({text,grave,seg:R.i+1,title:LT(L,0)});toast((grave?'⛔ ':'⚠️ ')+text);say(/^sp/.test(key)?speedWord():text,true)};
  let toastT=0,toastMsg='';const toast=m=>{toastMsg=m;toastT=3.5};
  function step(dt){S.t+=dt;S.prevS=S.s;
   let lim=L.limit;if(L.limits)for(const [s0,l] of L.limits)if(S.s>=s0)lim=l;S.lim=mapLim(lim);
@@ -236,7 +252,7 @@ window.startSim=function(root,onExit,prof,opt){
   const over=S.disp-S.lim;if(over>4*P.uf)S.speedT+=dt;else S.speedT=Math.max(0,S.speedT-dt);if(S.speedT>1.6){add('sp'+S.lim,false,Math.round(S.disp));S.speedT=0}
   if(R){const bad=S.crash||R.viol.some(v=>v.grave);if(bad){S.done=true;return}if(S.s>=L.end){if(R.i+1>=R.list.length){S.done=true;return}nextSeg()}return}
   if(S.crash||S.s>=L.end)S.done=true}
- function nextSeg(){const v=S.v,turn=!!L.round,clean=!S.viol.length;R.i++;L=LV.find(x=>x.id===R.list[R.i]);if(!L.deco)L.deco=decos(L);reset();S.v=turn?0:v;S.s=0;S.me=L.player.at(0);R.fade=turn?.7:0;upd();say((clean&&R.i%3===0?(X().good||'')+' ':'')+LT(L,1))}
+ function nextSeg(){const v=S.v,turn=!!L.round,noViol=!S.viol.length;R.i++;L=LV.find(x=>x.id===R.list[R.i]);if(!L.deco)L.deco=decos(L);reset();S.v=turn?0:v;S.s=0;S.me=L.player.at(0);R.fade=turn?.7:0;upd();say([noViol&&R.i%3===0?X().good:'',LT(L,1)])}
  function extras(c,L){
   if(L.cyc){c.fillStyle='#b91c1c';c.fillRect(CX-LW/2,L.cyc-14,LW,28);c.fillStyle='#fff';for(let i=0;i<7;i++){c.fillRect(CX-LW/2+i*10+2,L.cyc-18,6,5);c.fillRect(CX-LW/2+i*10+2,L.cyc+13,6,5)}}
   if(L.zebraV){c.fillStyle='#fff';for(let i=0;i<7;i++)c.fillRect(L.zebraV-14,CY-LW/2+i*10+2,28,6)}
@@ -314,10 +330,10 @@ window.startSim=function(root,onExit,prof,opt){
   keys.gas=0;keys.brake=0;window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
   reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';
   ov.innerHTML=`<div class="simcard"><h3>${esc(name)}</h3><p>${esc(X().rules)}</p>${fsHint()}${noVoice()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
-  ov.querySelector('#go').onclick=()=>{fsEnter();ov.style.display='none';toastT=0;say((X().begin||'')+' '+LT(L,1),true);startDrive()}}
+  ov.querySelector('#go').onclick=()=>{fsEnter();ov.style.display='none';toastT=0;wake();say([X().begin,LT(L,1)],true);startDrive()}}
  function startDrive(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else finishExam()};raf=requestAnimationFrame(loop)}
  function finishExam(){stop();const x=X(),g=R.viol.filter(v=>v.grave).length,m=R.viol.length-g,pass=!S.crash&&g===0&&m<=3;
-  say((S.crash?U(S.crash)+'. ':'')+(pass?x.examOk:x.examFail),!!S.crash);
+  say([S.crash?U(S.crash):'',pass?x.examOk:x.examFail],!!S.crash);
   if(pass){const b=best();b[R.key]=1;try{localStorage.setItem(ek,JSON.stringify(b))}catch{}}
   const ov=root.querySelector('#ov');ov.style.display='flex';
   ov.innerHTML=`<div class="simcard"><div class="big ${pass?'pass':'fail'}" style="font-size:28px">${S.crash?'💥 '+esc(U('accident')):(pass?'✅ '+esc(U('passed')):'❌ '+esc(U('failed')))}</div>
@@ -326,5 +342,5 @@ window.startSim=function(root,onExit,prof,opt){
   <p></p><button class="btn" id="again">${esc(U('again'))}</button><p></p><button class="btn ghost" id="lv">${esc(U('list'))}</button></div>`;
   const ri=R.ri;ov.querySelector('#again').onclick=()=>drive(ri);ov.querySelector('#lv').onclick=examMenu}
  if(opt.exam)examMenu();else menu();
- return{say,level,sit,randomEx,NV,variant,menu,keys,LV,get L(){return L},examMenu,drive,get S(){return S},get R(){return R}}};
+ return{say,phrases,clean,level,sit,randomEx,NV,variant,menu,keys,LV,get L(){return L},examMenu,drive,get S(){return S},get R(){return R}}};
 })();
