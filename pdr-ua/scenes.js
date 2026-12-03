@@ -20,12 +20,12 @@ function reasons(sc,ord){const r=new Set();
   else r.add('На рівнозначному перехресті дайте дорогу транспорту, що наближається праворуч («перешкода справа»).')}
  return[...r].join(' ')}
 const SGN=k=>window.SIGNS[k][3];
-function draw(sc){const C=[100,100],f=n=>n.toFixed(1);let g=`<rect width="200" height="200" fill="#7bb662"/><rect y="68" width="200" height="64" fill="#4b5563"/><rect x="68" width="64" height="200" fill="#4b5563"/>`;
+function draw(sc,m){const C=[100,100],f=n=>n.toFixed(1);let gs='';let g=`<rect width="200" height="200" fill="#7bb662"/><rect y="68" width="200" height="64" fill="#4b5563"/><rect x="68" width="64" height="200" fill="#4b5563"/>`;
  const dash=`stroke="#fff" stroke-width="2" stroke-dasharray="10 8"`;
  g+=`<line x1="100" y1="0" x2="100" y2="66" ${dash}/><line x1="100" y1="134" x2="100" y2="200" ${dash}/><line x1="0" y1="100" x2="66" y2="100" ${dash}/><line x1="134" y1="100" x2="200" y2="100" ${dash}/>`;
  // знаки
- for(const [s,k] of Object.entries(sc.signs||{})){const d=DIR[s],r=right(d),p=add(add(C,d,-86),r,48);
-  g+=`<g><rect x="${f(p[0]-1)}" y="${f(p[1])}" width="2" height="12" fill="#ddd" transform="translate(0 ${12})"/><svg x="${f(p[0]-15)}" y="${f(p[1]-15)}" width="30" height="30" viewBox="0 0 100 100">${SGN(k)}</svg></g>`}
+ for(const [s,k] of Object.entries(sc.signs||{})){if(m&&k==='main')continue;const d=DIR[s],r=right(d),p=add(add(C,d,-86),r,48),px=m?200-p[0]:p[0];
+  gs+=`<g><rect x="${f(px-1)}" y="${f(p[1])}" width="2" height="12" fill="#ddd" transform="translate(0 ${12})"/><svg x="${f(px-15)}" y="${f(p[1]-15)}" width="30" height="30" viewBox="0 0 100 100">${SGN(k)}</svg></g>`}
  // шляхи й машини
  for(const c of sc.cars){const d=DIR[c.from],r=right(d),st=add(add(C,d,-64),r,16);let end,ctl=null,fd;
   if(c.turn==='F'){end=add(add(C,d,64),r,16);fd=d}
@@ -37,7 +37,7 @@ function draw(sc){const C=[100,100],f=n=>n.toFixed(1);let g=`<rect width="200" h
   g+=`<polygon points="${f(tip[0])},${f(tip[1])} ${f(b1[0])},${f(b1[1])} ${f(b2[0])},${f(b2[1])}" fill="#fff"/>`;
   const ang=Math.atan2(d[0],-d[1])*180/Math.PI;
   g+=`<g transform="translate(${f(st[0])} ${f(st[1])}) rotate(${f(ang)})"><rect x="-8" y="-15" width="16" height="30" rx="5" fill="${col}" stroke="#0004" stroke-width="1"/><rect x="-5.5" y="-9" width="11" height="7" rx="1.5" fill="#dbeafe"/><rect x="-5.5" y="6" width="11" height="5" rx="1.5" fill="#0003"/></g>`}
- return`<div class="scene"><svg viewBox="0 0 200 200" aria-hidden="true">${g}</svg></div>`}
+ return`<div class="scene"><svg viewBox="0 0 200 200" aria-hidden="true">${m?`<g transform="translate(200 0) scale(-1 1)">${g}</g>`:g}${gs}</svg></div>`}
 // детермінований генератор
 let seed=20260;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const pick=a=>a[(rnd()*a.length)|0],shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -63,10 +63,10 @@ plan.forEach(([nc,mode,cnt])=>{for(let i=0;i<cnt;i++){const r=make(nc,mode);if(!
  else{q=mode==='main'?'Позначено головну та другорядну дороги. Вкажіть правильну послідовність проїзду перехрестя.':'Вкажіть правильну послідовність проїзду перехрестя.';
   const all=[];const perm=(a,p=[])=>{if(!a.length)all.push(p);else a.forEach((x,k)=>perm(a.filter((_,j)=>j!==k),[...p,x]))};perm(sc.cars.map(c=>COL[c.color][1]));
   const corr=names.join(' → '),wr=shuf(all.map(p=>p.join(' → ')).filter(x=>x!==corr)).slice(0,3);o=[corr,...wr]}
- const img=draw(sc),why=reasons(sc,ord);window.QUESTIONS.push({t:'Перехрестя: схеми',q,o,e:why,img,k:'sc'+idx});
+ const img=draw(sc),imgM=mode==='main'?draw(sc,true):'',why=reasons(sc,ord);window.QUESTIONS.push({t:'Перехрестя: схеми',q,o,e:why,img,k:'sc'+idx,m:mode,imgM});
   const ci=idx%nc,car=sc.cars[ci],pos=ord.indexOf(car),W=['Першим','Другим','Третім','Четвертим'];
   const o2=nc===2?[W[pos],W[1-pos],'Одночасно з іншим автомобілем','Порядок не визначений правилами']:[W[pos],...W.slice(0,nc).filter((_,j)=>j!==pos),'Одночасно з іншим автомобілем'].slice(0,4);
-  window.QUESTIONS.push({t:'Перехрестя: схеми',q:`Ви керуєте ${({red:'червоним',blue:'синім',yellow:'жовтим',green:'зеленим'})[car.color]} автомобілем. Яким за чергою ви проїдете перехрестя?`,o:o2,e:why,img,k:'scq'+idx});
+  window.QUESTIONS.push({t:'Перехрестя: схеми',q:`Ви керуєте ${({red:'червоним',blue:'синім',yellow:'жовтим',green:'зеленим'})[car.color]} автомобілем. Яким за чергою ви проїдете перехрестя?`,o:o2,e:why,img,k:'scq'+idx,m:mode,imgM});
   {const nm=c=>COL[c.color][1].toLowerCase(),adj=({red:'червоним',blue:'синім',yellow:'жовтим',green:'зеленим'})[car.color];
    const before=ord.slice(0,pos).map(nm),after=ord.slice(pos+1).map(nm);let ro,rq=`Ви керуєте ${adj} автомобілем. Ваші дії на цьому перехресті?`;
    if(pos===0)ro=['Проїхати перехрестя першим','Пропустити всіх і проїхати останнім','Зупинитись і чекати, поки всі проїдуть','Проїхати одночасно з іншими'];

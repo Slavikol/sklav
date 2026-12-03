@@ -1,0 +1,220 @@
+// Франція, додаткові питання: знаки та твердження «Vrai/Faux» (Code de la route). Потрібна перевірка людиною.
+(()=>{const F=window.PACKS.fr,LB={uk:['Вірно','Невірно'],loc:['Vrai','Faux']},T=(t,l)=>F.TF(t,l,LB);
+Object.assign(F.topicsLoc,{'Перехрестя і пріоритет':'Priorités et intersections','Світлофори і регулювальник':'Feux et agents','Знаки: попереджувальні':'Panneaux de danger','Знаки: пріоритет і заборони':'Panneaux de priorité et d’interdiction','Знаки: наказові та інформаційні':'Panneaux d’obligation et d’indication','Розмітка':'Marquage au sol','Ризик і поведінка':'Risques et comportement','Довкілля і економне водіння':'Environnement et éco-conduite'});
+F.meta['Довкілля і економне водіння']=['🌱','#16a34a'];
+window.addSigns('fr','Que signifie ce panneau ?',[
+['warn','Autres dangers','Signale un danger non précisé par un autre panneau.'],['curveR','Virage à droite','Signale un virage dangereux à droite.'],['curveL','Virage à gauche','Signale un virage dangereux à gauche.'],['curves','Succession de virages','Signale plusieurs virages successifs.'],
+['down','Descente dangereuse','Signale une forte pente descendante.'],['up','Montée à forte pente','Signale une forte pente montante.'],['slippery','Chaussée glissante','Signale une chaussée glissante.'],['bumps','Chaussée déformée','Signale des bosses ou des creux.'],
+['narrow','Chaussée rétrécie','Signale un rétrécissement de la chaussée.'],['children','Enfants','Signale la présence possible d’enfants.'],['works','Travaux','Signale des travaux.'],['pedWarn','Passage pour piétons (danger)','Signale un passage pour piétons.'],
+['tlight','Feux tricolores','Signale la présence de feux tricolores.'],['rwBar','Passage à niveau avec barrières','Signale un passage à niveau muni de barrières.'],['twoway','Circulation à double sens','Signale que la route devient à double sens.'],['cross','Intersection avec priorité à droite','Priorité à droite à l’intersection.'],
+['stop','Stop','Arrêt obligatoire à l’intersection.'],['yield','Cédez le passage','Il faut céder le passage aux véhicules prioritaires.'],['main','Route prioritaire','Vous avez la priorité aux intersections.'],['endmain','Fin de route prioritaire','La priorité prend fin.'],
+['noentry','Sens interdit','Entrée interdite aux véhicules.'],['novehicles','Circulation interdite','Interdit à tous les véhicules.'],['nostop','Arrêt et stationnement interdits','Ni arrêt ni stationnement.'],['noparking','Stationnement interdit','Stationnement interdit, arrêt possible.'],
+['noovertake','Interdiction de dépasser','Interdit de dépasser les véhicules à moteur.'],['endnoovertake','Fin d’interdiction de dépasser','Dépassement de nouveau permis.'],['noleft','Interdiction de tourner à gauche','Tourner à gauche est interdit.'],['noright','Interdiction de tourner à droite','Tourner à droite est interdit.'],
+['nouturn','Interdiction de faire demi-tour','Le demi-tour est interdit.'],['noped','Accès interdit aux piétons','Piétons interdits.'],['nobike','Accès interdit aux cycles','Cycles interdits.'],['endall','Fin de toutes les interdictions','Toutes les interdictions précédentes prennent fin.'],
+['speed:30','Limitation de vitesse à 30 km/h','Ne pas dépasser 30 km/h.'],['speed:50','Limitation de vitesse à 50 km/h','Ne pas dépasser 50 km/h.'],['speed:70','Limitation de vitesse à 70 km/h','Ne pas dépasser 70 km/h.'],['minspeed:30','Vitesse minimale obligatoire 30 km/h','Ne pas rouler plus lentement.'],
+['straight','Direction obligatoire tout droit','Il faut aller tout droit.'],['right','Direction obligatoire à droite','Il faut tourner à droite.'],['left','Direction obligatoire à gauche','Il faut tourner à gauche.'],['straightRight','Tout droit ou à droite','Directions permises : tout droit ou à droite.'],['straightLeft','Tout droit ou à gauche','Directions permises : tout droit ou à gauche.'],
+['roundabout','Sens giratoire obligatoire','On circule dans le sens indiqué.'],['bikePath','Piste cyclable obligatoire','Réservée aux cycles.'],['pedPath','Chemin obligatoire pour piétons','Réservé aux piétons.'],['parking','Parking','Indique un parking.'],['motorway','Autoroute','Début de l’autoroute.'],['fuel','Station-service','Indique une station-service.']]);
+T('Перехрестя і пріоритет',[
+["у «zone 30» діє правило пріоритету праворуч, якщо немає знаків","en zone 30, la priorité à droite s’applique en l’absence de signalisation.",1,"Так.","Oui."],
+["трамвай є пріоритетним майже скрізь","le tramway est prioritaire dans la plupart des cas.",1,"Він не може об’їхати перешкоду.","Il ne peut pas s’écarter."],
+["у містах водій зобов’язаний пропустити автобус, що виїжджає із зупинки з увімкненим покажчиком","en agglomération, on cède le passage à un bus qui quitte son arrêt en signalant.",1,"Так.","Oui."],
+["у «zone de rencontre» пішохід має пріоритет перед авто","en zone de rencontre, le piéton est prioritaire.",1,"Так.","Oui."],
+["автомобіль, що наближається до «stop», має зупинитись лише при наявності руху","au stop, on s’arrête seulement s’il y a des véhicules.",0,"Завжди повна зупинка.","Arrêt toujours obligatoire."],
+["«cédez le passage» не завжди вимагає повної зупинки","au cédez-le-passage, l’arrêt n’est pas toujours obligatoire.",1,"Лише за потреби.","Seulement si nécessaire."],
+["перед входом на кільце потрібно пропустити автомобілі, що вже на кільці","avant de s’engager sur un rond-point, on cède aux véhicules déjà engagés.",1,"Так.","Oui."],
+["жовтий миготливий сигнал світлофора регулює рух так само, як і зелений","le feu orange clignotant régule la circulation comme le feu vert.",0,"Діють правила пріоритету.","Les règles de priorité s’appliquent."],
+["якщо світлофор не працює, діють знаки або пріоритет праворуч","si les feux sont en panne, la signalisation ou la priorité à droite s’appliquent.",1,"Так.","Oui."],
+["на дорозі з жовтим ромбом пріоритет діє до знака «fin»","sur une route avec le losange jaune, on est prioritaire jusqu’au panneau de fin.",1,"Так.","Oui."],
+["перед поворотом ліворуч слід пропустити зустрічний транспорт, що їде прямо","avant de tourner à gauche, on cède aux véhicules venant en face.",1,"Так.","Oui."],
+["пішоходи на пішохідному переході пропускають авто","les piétons sur un passage cèdent aux voitures.",0,"Навпаки.","C’est l’inverse."],
+["велосипедист може проїхати на червоне, якщо вказує знак M12","un cycliste peut passer au feu rouge si un panneau M12 l’autorise.",1,"Так.","Oui."],
+["вихід із приватної території вимагає поступитись усім на дорозі","en sortant d’une propriété privée, on cède le passage à tous.",1,"Так.","Oui."],
+["спецавтомобіль із сиреною має право проїхати на червоне, якщо це безпечно","un véhicule prioritaire avec sirène peut franchir le rouge avec prudence.",1,"Так.","Oui."],
+["водій, що поспішає, може порушити пріоритет, якщо відсутні авто","pressé, on peut ne pas respecter la priorité s’il n’y a personne.",0,"Ні.","Non."],
+]);
+T('Світлофори і регулювальник',[
+["червоний світлофор забороняє перетин стоп-лінії","le feu rouge interdit de franchir la ligne d’arrêt.",1,"Так.","Oui."],
+["зелений світлофор означає, що рух можна починати без перевірки","au feu vert, on peut démarrer sans vérifier.",0,"Потрібно стежити за рухом.","Il faut rester attentif."],
+["сигнали регулювальника мають пріоритет над світлофором","les signaux d’un agent prévalent sur les feux.",1,"Так.","Oui."],
+["рука регулювальника, піднята вгору, означає «стоп» для всіх","le bras levé d’un agent signifie « arrêt » pour tous.",1,"Для тих, хто наближається.","Pour ceux qui s’approchent."],
+["зелена стрілка миготлива біля червоного означає, що можна повернути, пропустивши пішоходів","une flèche verte clignotante autorise le virage en cédant aux piétons.",1,"Так.","Oui."],
+["жовтий сигнал: потрібно зупинитись, якщо це безпечно","au feu orange, on s’arrête si cela peut se faire en sécurité.",1,"Так.","Oui."],
+["при несправному світлофорі водії мають їхати швидше","si le feu est en panne, on doit rouler plus vite.",0,"Ні.","Non."],
+]);
+T('Знаки: пріоритет і заборони',[
+["кругла форма з червоною облямівкою означає заборону","un panneau rond bordé de rouge indique une interdiction.",1,"Так.","Oui."],
+["трикутник із червоною облямівкою означає наказ","un triangle bordé de rouge indique une obligation.",0,"Попередження.","Un danger."],
+["знак «STOP» має форму восьмикутника","le panneau « STOP » est octogonal.",1,"Так.","Oui."],
+["знак «cédez le passage» — перевернутий трикутник","le panneau « cédez le passage » est un triangle pointe en bas.",1,"Так.","Oui."],
+["знак «sens interdit» дозволяє в’їзд вночі","le panneau « sens interdit » autorise l’entrée la nuit.",0,"Ні.","Non."],
+["знак обмеження швидкості діє до наступного знака","une limitation de vitesse s’applique jusqu’au panneau suivant.",1,"Або до перехрестя.","Ou jusqu’à une intersection."],
+["панель із допоміжною інформацією під знаком уточнює умови дії","un panonceau sous un panneau précise les conditions d’application.",1,"Так.","Oui."],
+["знак «fin de toutes les interdictions» скасовує попередні обмеження","« fin de toutes les interdictions » annule les restrictions précédentes.",1,"Так.","Oui."],
+["знак стоянки забороняє зупинку","un panneau de stationnement interdit interdit aussi l’arrêt.",0,"Лише стоянку.","Seulement le stationnement."],
+["знак «arrêt et stationnement interdits» має червону хрестоподібну смугу","le panneau d’arrêt et stationnement interdits porte une croix rouge.",1,"Так.","Oui."],
+]);
+T('Знаки: попереджувальні',[
+["знак «Chaussée glissante» вимагає зменшити швидкість","« chaussée glissante » invite à réduire sa vitesse.",1,"Так.","Oui."],
+["знак «Enfants» вказує на можливу присутність дітей","« Enfants » signale la présence possible d’enfants.",1,"Так.","Oui."],
+["знак «Travaux» можна ігнорувати, якщо ремонтників не видно","on peut ignorer « Travaux » si on ne voit pas d’ouvriers.",0,"Ні.","Non."],
+["знак «Passage à niveau» вимагає бути готовим зупинитись","« Passage à niveau » impose d’être prêt à s’arrêter.",1,"Так.","Oui."],
+["знак «Descente dangereuse» радить використовувати гальмування двигуном","« Descente dangereuse » conseille d’utiliser le frein moteur.",1,"Так.","Oui."],
+["знак «Chaussée rétrécie» попереджає про розширення дороги","« Chaussée rétrécie » annonce un élargissement.",0,"Звуження.","Un rétrécissement."],
+["знак «Succession de virages» попереджає про один поворот","« Succession de virages » annonce un seul virage.",0,"Кілька.","Plusieurs virages."],
+]);
+T('Розмітка',[
+["суцільна лінія не дозволяє перетин","une ligne continue ne se franchit pas.",1,"Так.","Oui."],
+["переривчаста лінія дозволяє перетин, якщо це безпечно","une ligne discontinue peut être franchie si c’est sans danger.",1,"Так.","Oui."],
+["лінія «STOP» на дорозі позначає місце зупинки","la ligne STOP indique où s’arrêter.",1,"Так.","Oui."],
+["пішохідний перехід позначений білими смугами","le passage piéton est marqué par des bandes blanches.",1,"Так.","Oui."],
+["жовта лінія біля краю проїзної частини означає заборону зупинки","une ligne jaune au bord de la chaussée interdit l’arrêt.",1,"Зазвичай заборону стоянки/зупинки.","Interdit généralement stationnement/arrêt."],
+["стрілки на смугах показують дозволені напрямки","les flèches de sélection indiquent les directions permises.",1,"Так.","Oui."],
+["зебра-розмітка на дорозі дозволяє їхати по ній","les zébras permettent de rouler dessus.",0,"Не призначена для руху.","Interdit de rouler dessus."],
+["розмітка «sas vélo» дозволяє авто зупинятись у ній","dans le sas vélo, les voitures peuvent s’arrêter.",0,"Лише велосипеди.","Réservé aux cycles."],
+]);
+T('Швидкість і дистанція',[
+["поза населеним пунктом на дорозі з двосторонім рухом без розділювача діє 80 км/год, якщо не вказано інше","hors agglomération, sur route à double sens sans séparateur, la vitesse maximale est de 80 km/h sauf indication contraire.",1,"Так (деякі департаменти встановили 90).","Oui (certains départements autorisent 90)."],
+["у тумані з видимістю менше 50 м швидкість обмежена 50 км/год","par brouillard avec visibilité inférieure à 50 m, la vitesse est limitée à 50 km/h.",1,"Так.","Oui."],
+["час реакції у середньому становить близько 1 секунди","le temps de réaction moyen est d’environ 1 seconde.",1,"Так.","Oui."],
+["відстань зупинки = шлях реакції + гальмівний шлях","distance d’arrêt = distance de réaction + distance de freinage.",1,"Так.","Oui."],
+["на мокрій дорозі гальмівний шлях може подвоїтись","sur route mouillée, la distance de freinage peut doubler.",1,"Так.","Oui."],
+["гальмівний шлях пропорційний швидкості","la distance de freinage est proportionnelle à la vitesse.",0,"Квадрату швидкості.","Au carré de la vitesse."],
+["у «zone 30» швидкість обмежена 30 км/год","en zone 30, la vitesse est limitée à 30 km/h.",1,"Так.","Oui."],
+["на автомагістралі в дощ допустима швидкість 110 км/год","sur autoroute par temps de pluie, la limite est de 110 km/h.",1,"Так.","Oui."],
+["перевищення швидкості може призвести до втрати балів","un excès de vitesse peut entraîner un retrait de points.",1,"Так.","Oui."],
+["при русі в колоні можна наближатись упритул, якщо водій попереду їде повільно","dans un convoi, on peut coller le véhicule précédent s’il roule lentement.",0,"Ні.","Non."],
+]);
+T('Алкоголь і випробувальний термін',[
+["ліміт алкоголю — 0,5 г/л у крові","la limite est de 0,5 g/l de sang.",1,"Так.","Oui."],
+["молоді водії в період випробування мають ліміт 0,2 г/л","les jeunes conducteurs ont une limite de 0,2 g/l.",1,"Так.","Oui."],
+["понад 0,8 г/л — це правопорушення, що тягне кримінальну відповідальність","au-delà de 0,8 g/l, c’est un délit.",1,"Так.","Oui."],
+["кава або їжа знижують концентрацію алкоголю","le café ou un repas font baisser l’alcoolémie.",0,"Лише час.","Seul le temps."],
+["деякі ліки (піктограма рівня 3) забороняють керування","certains médicaments (pictogramme niveau 3) interdisent de conduire.",1,"Так.","Oui."],
+["наркотики знижують увагу й можуть спричинити позбавлення права","les stupéfiants altèrent l’attention et peuvent entraîner le retrait du permis.",1,"Так.","Oui."],
+["відмова від продування не має наслідків","refuser le contrôle d’alcoolémie n’a aucune conséquence.",0,"Це правопорушення.","C’est une infraction."],
+]);
+T('Права та документи',[
+["у Франції посвідчення має 12 балів","le permis français compte 12 points.",1,"Так.","Oui."],
+["у новачка на початку 6 балів","un jeune conducteur commence avec 6 points.",1,"Так.","Oui."],
+["якщо балів 0, посвідчення недійсне","à 0 point, le permis est invalidé.",1,"Так.","Oui."],
+["курс повернення балів дозволяє повернути до 4 балів","un stage permet de récupérer jusqu’à 4 points.",1,"Так.","Oui."],
+["категорію B самостійно можна керувати з 18 років","on peut conduire seul avec le permis B à partir de 18 ans.",1,"Так.","Oui."],
+["обов’язково возити з собою посвідчення, carte grise і страховку","il faut avoir permis, carte grise et attestation d’assurance.",1,"Так.","Oui."],
+["технічний контроль потрібен щороку","le contrôle technique est annuel.",0,"Кожні 2 роки.","Tous les 2 ans."],
+["автомобіль без страховки може їздити, якщо водій обережний","un véhicule non assuré peut circuler si le conducteur est prudent.",0,"Ні.","Non."],
+["наклейка Crit’Air потрібна для в’їзду до деяких міських зон","la vignette Crit’Air est requise pour certaines zones urbaines.",1,"Так.","Oui."],
+]);
+T('Зупинка і стоянка',[
+["паркуватись на пішохідному переході заборонено","stationner sur un passage piéton est interdit.",1,"Так.","Oui."],
+["стоянка ближче 5 м до перехрестя вважається небезпечною","stationner à moins de 5 m d’une intersection est dangereux.",1,"Так.","Oui."],
+["стоянка в другому ряду (double file) допускається на кілька хвилин","le stationnement en double file est permis quelques minutes.",0,"Заборонено.","Interdit."],
+["паркувальний диск використовується у «синіх зонах»","le disque de stationnement sert dans les zones bleues.",1,"Так.","Oui."],
+["стоянка на місці для людей з інвалідністю дозволена всім на короткий час","la place handicapé peut être occupée brièvement par tous.",0,"Лише з картою.","Seulement avec la carte."],
+["у деяких вулицях діє чергування сторін стоянки (з 1-го по 15-те, з 16-го до кінця місяця)","dans certaines rues, le stationnement alterne côté selon la quinzaine.",1,"Так.","Oui."],
+["зупинка — тимчасова зупинка, де водій залишається поруч","l’arrêt est une immobilisation momentanée, le conducteur restant près du véhicule.",1,"Так.","Oui."],
+["блокування в’їзду у двір не вважається порушенням","bloquer l’entrée d’une cour n’est pas une infraction.",0,"Це порушення.","C’est une infraction."],
+["зупинка на залізничному переїзді заборонена","s’arrêter sur un passage à niveau est interdit.",1,"Так.","Oui."],
+]);
+T('Обгін і роз’їзд',[
+["обгін, як правило, виконується ліворуч","le dépassement s’effectue en principe par la gauche.",1,"Так.","Oui."],
+["обгін на суцільній лінії дозволений, якщо дорога порожня","on peut dépasser sur ligne continue si la route est vide.",0,"Ні.","Non."],
+["перед пішохідним переходом обганяти заборонено","dépasser juste avant un passage piéton est interdit.",1,"Так.","Oui."],
+["велосипедиста слід обганяти з відступом 1 м у населеному пункті й 1,5 м поза ним","on laisse 1 m d’écart à un cycliste en agglomération et 1,5 m hors agglomération.",1,"Так.","Oui."],
+["обгін вимагає подати сигнал і перевірити дзеркала","dépasser exige de signaler et de regarder dans les rétroviseurs.",1,"Так.","Oui."],
+["водій, якого обганяють, може прискоритись","le conducteur dépassé peut accélérer.",0,"Не має права.","Il ne le doit pas."],
+["обганяти можна на перетині без видимості","on peut dépasser à un croisement sans visibilité.",0,"Ні.","Non."],
+["автомобіль, що повертає ліворуч, можна обігнати праворуч","on peut dépasser par la droite un véhicule qui tourne à gauche.",1,"Так.","Oui."],
+]);
+T('Автомагістраль і особливі умови',[
+["розворот на автомагістралі заборонений","le demi-tour sur autoroute est interdit.",1,"Так.","Oui."],
+["аварійна смуга призначена для зупинки у разі потреби","la bande d’arrêt d’urgence sert aux arrêts de nécessité.",1,"Так.","Oui."],
+["на автомагістралі потрібно користуватись правою смугою, лівою для обгону","sur autoroute, on circule à droite et on dépasse à gauche.",1,"Так.","Oui."],
+["у тунелі дистанція між авто має бути не менше 50 м","dans un tunnel, on garde au moins 50 m entre véhicules.",1,"Так.","Oui."],
+["у разі поломки на автомагістралі слід користуватись жовтим жилетом і аварійним телефоном","en cas de panne sur autoroute, on met le gilet et on utilise la borne d’appel.",1,"Так.","Oui."],
+["пішоходи можуть ходити по аварійній смузі","les piétons peuvent marcher sur la bande d’arrêt d’urgence.",0,"Лише за огорожею.","Seulement derrière la glissière."],
+["при тумані на автомагістралі потрібно вмикати протитуманні фари","par brouillard sur autoroute, on allume les feux de brouillard.",1,"При видимості менше 50 м.","Visibilité inférieure à 50 m."],
+["з розгінної смуги водій має пропустити транспорт на автомагістралі","depuis la voie d’accélération, on cède aux véhicules de l’autoroute.",1,"Так.","Oui."],
+["на залізничному переїзді слід зупинитись при червоному миготливому світлі","au passage à niveau, on s’arrête devant un feu rouge clignotant.",1,"Так.","Oui."],
+["під час снігу можна не чистити дах авто","par temps de neige, on peut ne pas déneiger le toit.",0,"Потрібно очистити.","Il faut déneiger."],
+]);
+T('Світло і сигнали',[
+["вночі потрібно вмикати ближнє світло","la nuit, on allume les feux de croisement.",1,"Так.","Oui."],
+["дальнє світло потрібно переключати на ближнє при зустрічному русі","on passe en feux de croisement à la rencontre d’un autre véhicule.",1,"Так.","Oui."],
+["задню протитуманну фару вмикають, коли видимість менше 50 м","le feu de brouillard arrière s’allume si la visibilité est inférieure à 50 m.",1,"Так.","Oui."],
+["аварійка дозволяє припаркуватись у забороненому місці","les feux de détresse autorisent à se garer en interdit.",0,"Ні.","Non."],
+["клаксон у місті — лише в разі небезпеки","en ville, le klaxon n’est permis qu’en cas de danger.",1,"Так.","Oui."],
+["у дощ потрібно вмикати світло","sous la pluie, on allume ses feux.",1,"Так.","Oui."],
+["вказівник повороту потрібно вмикати заздалегідь","on signale son intention à l’avance.",1,"Так.","Oui."],
+["у тунелі ближнє світло вмикають лише вночі","dans un tunnel, on allume les feux seulement la nuit.",0,"Завжди.","Toujours."],
+]);
+T('Пішоходи і велосипедисти',[
+["пішохід на пішохідному переході має пріоритет","le piéton sur un passage est prioritaire.",1,"Так.","Oui."],
+["поза населеним пунктом пішохід йде по лівому краю","hors agglomération, le piéton marche à gauche.",1,"Так.","Oui."],
+["для дітей до 12 років на велосипеді шолом обов’язковий","le casque est obligatoire pour les cyclistes de moins de 12 ans.",1,"Так.","Oui."],
+["у «double sens cyclable» велосипедисти можуть їхати назустріч односторонньому руху","en double sens cyclable, les cyclistes peuvent rouler à contresens.",1,"Так.","Oui."],
+["електросамокати можна їздити по тротуару","les trottinettes électriques peuvent rouler sur le trottoir.",0,"Заборонено.","Interdit."],
+["велосипед вночі має світло й світловідбивачі","la nuit, un vélo doit avoir éclairage et catadioptres.",1,"Так.","Oui."],
+["водій має зменшити швидкість біля школи","près d’une école, on réduit sa vitesse.",1,"Так.","Oui."],
+["пішоходи можуть гуляти по проїзній частині в місті","les piétons peuvent se promener sur la chaussée en ville.",0,"Тільки в спеціальних зонах.","Seulement dans certaines zones."],
+]);
+T('ДТП і перша допомога',[
+["номер 15 у Франції — швидка (SAMU)","le 15 est le numéro du SAMU en France.",1,"Так.","Oui."],
+["номер 18 — пожежна служба","le 18 est le numéro des pompiers.",1,"Так.","Oui."],
+["номер 17 — поліція","le 17 est le numéro de la police.",1,"Так.","Oui."],
+["після ДТП спершу треба захистити місце, потім повідомити служби, а тоді допомагати","après un accident : protéger, alerter, secourir.",1,"Так.","Oui."],
+["при зупинці серця роблять 30 натискань і 2 вдихи","en cas d’arrêt cardiaque : 30 compressions pour 2 insufflations.",1,"Так.","Oui."],
+["потерпілого з травмою хребта слід швидко перемістити","il faut déplacer vite une victime avec trauma vertébral.",0,"Ні.","Non."],
+["при закупорюванні дихальних шляхів роблять 5 ударів по спині й 5 поштовхів у живіт","en cas d’étouffement : 5 claques dans le dos puis 5 compressions abdominales.",1,"Так.","Oui."],
+["непритомного, який дихає, кладуть у PLS","une victime inconsciente qui respire est placée en PLS.",1,"Так.","Oui."],
+["можна давати воду непритомному","on peut faire boire une victime inconsciente.",0,"Ні.","Non."],
+["перелом кінцівки слід іммобілізувати","on immobilise un membre fracturé.",1,"Так.","Oui."],
+["дефібрилятор (DAE) можна використовувати непрофесіоналам","un défibrillateur (DAE) peut être utilisé par un non-professionnel.",1,"Так.","Oui."],
+["після ДТП треба залишити постраждалого й поїхати","après un accident, on peut partir en laissant la victime.",0,"Ні.","Non."],
+]);
+T('Безпека руху і техніка водіння',[
+["ремінь безпеки обов’язковий на всіх місцях","la ceinture est obligatoire à toutes les places.",1,"Так.","Oui."],
+["дитину до 10 років потрібно перевозити в дитячому кріслі","un enfant de moins de 10 ans voyage dans un siège adapté.",1,"Так.","Oui."],
+["за кермом можна тримати телефон у руці","on peut tenir son téléphone en main en conduisant.",0,"Заборонено.","Interdit."],
+["втома збільшує ризик ДТП","la fatigue augmente le risque d’accident.",1,"Так.","Oui."],
+["перерва кожні 2 години рекомендована","une pause toutes les 2 heures est recommandée.",1,"Так.","Oui."],
+["ABS не дозволяє колесам блокуватись","l’ABS empêche le blocage des roues.",1,"Так.","Oui."],
+["при аквапланінгу слід різко гальмувати","en cas d’aquaplaning, il faut freiner brutalement.",0,"Ні.","Non."],
+["перевірка мертвої зони потрібна перед зміною смуги","avant de changer de voie, on vérifie l’angle mort.",1,"Так.","Oui."],
+["тиск у шинах слід перевіряти на холодних шинах","la pression des pneus se vérifie à froid.",1,"Так.","Oui."],
+["вантаж слід закріплювати","les bagages doivent être arrimés.",1,"Так.","Oui."],
+["у тумані слід збільшити дистанцію","par brouillard, on augmente les distances.",1,"Так.","Oui."],
+["у дощ гальмівний шлях зменшується","sous la pluie, la distance de freinage diminue.",0,"Збільшується.","Elle augmente."],
+["при засліпленні потрібно дивитись у край дороги","en cas d’éblouissement, regarder le bord de la route.",1,"Так.","Oui."],
+["водії можуть вживати їжу за кермом без обмежень","on peut manger au volant sans aucune limite.",0,"Це відволікає.","Cela distrait."],
+["на слизькій дорозі плавно кермувати й гальмувати","sur route glissante, on conduit et on freine en douceur.",1,"Так.","Oui."],
+["на швидкості 130 км/год авто за секунду проїжджає близько 36 м","à 130 km/h, on parcourt environ 36 m par seconde.",1,"Так.","Oui."],
+["ремінь безпеки не потрібен у населеному пункті","en ville, la ceinture n’est pas nécessaire.",0,"Потрібен.","Obligatoire."],
+["подушка безпеки замінює ремінь","l’airbag remplace la ceinture.",0,"Ні.","Non."],
+]);
+T('Технічний стан і документи',[
+["глибина протектора 1,6 мм — мінімум","1,6 mm de profondeur de sculpture est le minimum légal.",1,"Так.","Oui."],
+["справне світло й гальма потрібні постійно","feux et freins doivent être en bon état en permanence.",1,"Так.","Oui."],
+["несправні амортизатори не впливають на гальмування","des amortisseurs usés n’influencent pas le freinage.",0,"Впливають.","Ils l’influencent."],
+["рівень оливи варто перевіряти на рівній поверхні","on vérifie l’huile sur sol plat.",1,"Так.","Oui."],
+["лампа аварійного тиску оливи вимагає негайно зупинитись","le voyant de pression d’huile impose de s’arrêter rapidement.",1,"Так.","Oui."],
+["знос шин нерівномірний може означати проблему з геометрією","une usure irrégulière peut indiquer un problème de géométrie.",1,"Так.","Oui."],
+]);
+T('Ризик і поведінка',[
+["агресивна їзда небезпечна","la conduite agressive est dangereuse.",1,"Так.","Oui."],
+["поспіх збільшує ризик ДТП","la précipitation augmente le risque d’accident.",1,"Так.","Oui."],
+["перед довгою поїздкою потрібно відпочити","avant un long trajet, il faut être reposé.",1,"Так.","Oui."],
+["важка їжа перед поїздкою підвищує увагу","un repas lourd avant de conduire améliore l’attention.",0,"Викликає сонливість.","Il provoque la somnolence."],
+["водій відповідає за пасажирів-неповнолітніх","le conducteur est responsable de ses passagers mineurs.",1,"Так.","Oui."],
+["у складній ситуації слід зберігати спокій","dans une situation difficile, garder son calme.",1,"Так.","Oui."],
+["рутинні поїздки не потребують уваги","les trajets habituels ne demandent pas d’attention.",0,"Потребують.","Ils en demandent."],
+["після вживання ліків із піктограмою рівня 3 керувати не можна","avec un médicament niveau 3, il ne faut pas conduire.",1,"Так.","Oui."],
+]);
+T('Довкілля і економне водіння',[
+["економне водіння зменшує витрату палива","l’éco-conduite réduit la consommation.",1,"Так.","Oui."],
+["різкі розгони підвищують витрату пального","les accélérations brusques augmentent la consommation.",1,"Так.","Oui."],
+["на довгій зупинці краще вимкнути двигун","à l’arrêt prolongé, on coupe le moteur.",1,"Так.","Oui."],
+["зайвий багаж на даху збільшує витрату","un coffre de toit supplémentaire augmente la consommation.",1,"Так.","Oui."],
+["недостатній тиск у шинах зменшує витрату пального","des pneus sous-gonflés réduisent la consommation.",0,"Збільшують.","Ils l’augmentent."],
+["плавне водіння зменшує викиди CO₂","une conduite souple réduit les émissions de CO₂.",1,"Так.","Oui."],
+]);
+})();

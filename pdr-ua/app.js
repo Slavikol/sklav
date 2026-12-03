@@ -56,7 +56,7 @@ function home(){stopT();scrollTo(0,0);const s=stats(),all=Q.map(q=>s[q.id]).filt
  <p class="foot">${ua?T('foot_ua'):esc((lang!=='uk'&&pk.noteLoc)||pk.note)+'<br>'+T('foot')}<br><a href="#" id="rs" style="color:inherit">${T('reset')}</a></p>`;
  $('#th').onclick=toggleTheme;$('#ct').onclick=pickCountry;if($('#lg'))$('#lg').onclick=()=>{S('pdr_lang_'+cc,lang==='uk'?'loc':'uk');setCountry(cc);home()};
  $('#rs').onclick=e=>{e.preventDefault();if(confirm(T('resetQ'))){localStorage.removeItem('pdr_stats3');localStorage.removeItem('pdr_days');home()}};
- app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>run(shuffle(Q.filter(q=>q.t===TOPICS[b.dataset.t])),{mode:'train',title:TOPICS[b.dataset.t]}));
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>run(shuffle(Q.filter(q=>q.t===TOPICS[b.dataset.t])),{mode:'train',title:tn(TOPICS[b.dataset.t])}));
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,s=stats();
   if(a==='exam')run(shuffle(Q).slice(0,C.EXAM_QUESTIONS),{mode:'exam',end:Date.now()+C.EXAM_MINUTES*60000,title:T('examTitle')});
   if(a==='route')startRoute();
