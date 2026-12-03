@@ -71,6 +71,33 @@ const LV=[
  check(S,add){if(S.t<9&&S.me&&S.me.y-230<48&&S.v>20)add('rule',true)}}
 ];
 LV.forEach(l=>{l.path=l.player||[[215,590],[215,10]];l.player=new Path(l.path,l.round);if(!l.end)l.end=l.round?l.player.len-30:575;l.limit=50});
+// --- вправи: кожна ситуація у 5 умовах × 8 сценаріїв ---
+const CONDS=['day','dusk','night','rain','snow'],CIC=['☀️','🌇','🌙','🌧️','❄️'],NS=8,NV=CONDS.length*NS;
+const BRAKE={rain:120,snow:90};
+const VX={1:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],2:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],3:[0,-0.3,0.3,-0.6,0.6,0.9,-0.9],4:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],5:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],6:[0,-10,10,-20,20,-30,30],7:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],8:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],9:[0,-10,10,-20,20,-30,30],10:[0,-10,10,-20,20,-30,30],11:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],12:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],13:[0,-10,10,-20,20,-30,30],14:[0,-10,10,-20,20,-30,30],15:[0,-10,10,-20,20,-30,30],16:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],17:[0,-10,10,-20,20,-30,30],18:[0,-10,10,-20,20,-30,30],19:[0,-10,10,-20,20,-30,-40],20:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],21:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],22:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9]};
+function variant(base,v){const cond=CONDS[Math.floor(v/NS)],k=v%NS,L=Object.assign({},base,{cond,vi:v});delete L._p;delete L._pp;
+ if(!k)return L;
+ // x: зсув часу (с) або, для подій від положення водія, зсув точки спрацювання (px); значення з VX перевірені автопілотом
+ const byPos=[6,9,10,13,14,15,17,18,19].includes(base.id),x=window.__VX!=null?window.__VX:(VX[base.id]||[])[k-1]||0,d=byPos?0:x,dt=byPos?x:0,f=[1,1.1,.92,1.16,.86,1.05,1.12,.95][k],odd=k%2===1,cols=['#f5b800','#2563eb','#16a34a','#8b5cf6','#f8fafc','#0ea5e9','#db2777','#78716c'],id=base.id;
+ L.d=d;
+ if(base.lights&&id!==10&&base.lights[0].x){const l=base.lights[0];L.lights=[Object.assign({},l,{st:(t,S)=>l.st(((t-d)%150+150)%150,S)})]}
+ if(id===10){const trig=150+dt,yel=[2.5,3,2.2,2.8,3.2,2.4,3,2.6][k],red=[9,8,10,7.5,11,8.5,9.5,7][k];
+  L.lights=[{x:255,y:345,st:(t,S)=>{if(!S||S.s<trig&&S.lt==null)return'green';if(S.lt==null)S.lt=S.t;const x=S.t-S.lt;return x<yel?'yellow':x<red?'red':'green'}}]}
+ const sync=!!(base.lights&&id===1);
+ if(base.npcs)L.npcs=base.npcs.map(([pts,t0,sp,col,kind],i)=>[pts,t0+d+(sync||id===11?0:((k+i)%3)*.35),sp*(sync?1:f),kind?col:cols[(i*3+k)%8],kind]);
+ if(base.stat)L.stat=base.stat.map((o,i)=>Object.assign({},o,{col:cols[(i+k)%8],go:o.go<90?o.go+d:o.go}));
+ if(base.train){const b=base.barrier;L.train={t0:base.train.t0+d,v:base.train.v*f};L.barrier=t=>b(t-d)}
+ if(base.lead)L.lead={y:base.lead.y-dt/2,v:base.lead.v*f,stop:base.lead.stop+[0,30,-20,50,15,-30,40,65][k],wait:base.lead.wait+(k%4)*.7};
+ if(base.bus)L.bus=Object.assign({},base.bus,{trig:base.bus.trig+dt/2,v:base.bus.v*f});
+ if(base.peds)L.peds=base.peds.map(pd=>{const o=Array.isArray(pd)?{pts:pd[0],t0:pd[1],v:pd[2]}:Object.assign({},pd),flip=odd&&id!==18;
+  if(flip)o.pts=o.pts.slice().reverse();if(o.trig!=null)o.trig=Math.max(40,o.trig+dt*(id===19?.4:.7));else o.t0+=d;if(o.v>1)o.v*=id===19?1:f;return o});
+ return L}
+// погода й час доби поверх картинки
+function weather(c,L,S,me,camY){const t=S.t||0,top=-camY;if(!L.cond||L.cond==='day')return;
+ if(L.cond==='dusk'){c.fillStyle='rgba(120,50,20,.28)';c.fillRect(0,top,W,H)}
+ if(L.cond==='night'){const g=c.createRadialGradient(me.x,me.y-70,45,me.x,me.y-70,300);g.addColorStop(0,'rgba(5,10,30,.12)');g.addColorStop(1,'rgba(5,10,30,.8)');c.fillStyle=g;c.fillRect(0,top,W,H)}
+ if(L.cond==='rain'){c.fillStyle='rgba(30,50,90,.24)';c.fillRect(0,top,W,H);c.strokeStyle='rgba(200,220,255,.55)';c.lineWidth=1;c.beginPath();for(let i=0;i<90;i++){const x=(i*97+t*60)%W,y=top+(i*53+t*520)%H;c.moveTo(x,y);c.lineTo(x-3,y+13)}c.stroke()}
+ if(L.cond==='snow'){c.fillStyle='rgba(235,242,250,.34)';c.fillRect(0,top,W,H);c.fillStyle='rgba(255,255,255,.95)';for(let i=0;i<80;i++){const x=(i*89+Math.sin(t+i)*12+W)%W,y=top+(i*61+t*55)%H;c.beginPath();c.arc(x,y,1.2+i%3*.7,0,7);c.fill()}}}
 // --- малювання ---
 const imgs={};
 function sgnImg(k){if(imgs[k])return imgs[k];const i=new Image();let s=window.signSvg?window.signSvg(k,64):'';s=s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');i.src='data:image/svg+xml;utf8,'+encodeURIComponent(s);return imgs[k]=i}
@@ -127,19 +154,32 @@ window.startSim=function(root,onExit,prof,opt){
  const X=()=>(window.PRX&&(PRX[lang]||PRX.uk))||{};
  const langBtn=()=>alt?`<button class="btn ghost sm" id="lgp">${lang==='uk'?esc(opt.altLabel||alt.toUpperCase()):'UA'}</button>`:'<span></span>';
  const bindLang=redo=>{const b=root.querySelector('#lgp');if(b&&alt)b.onclick=()=>{lang=lang==='uk'?alt:'uk';opt.onLang&&opt.onLang(lang);redo()}};
- function menu(){stop();S=null;R=null;const done=LVS().filter(l=>prog[l.id]).length;
+ const pkey=(id,v)=>v?id+'.'+v:''+id;
+ const dn=id=>{let n=0;for(let v=0;v<NV;v++)if(prog[pkey(id,v)])n++;return n};
+ const firstNew=id=>{for(let v=0;v<NV;v++)if(!prog[pkey(id,v)])return v;return 0};
+ function randomEx(){const all=[];LVS().forEach(l=>{for(let v=0;v<NV;v++)if(!prog[pkey(l.id,v)])all.push([l.id,v])});const a=all.length?all[Math.floor(Math.random()*all.length)]:[LVS()[0].id,0];level(a[0],a[1],true)}
+ // список вправ однієї ситуації
+ function sit(id){stop();S=null;R=null;const l=LV.find(x=>x.id===id),x=X();
+  root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('levels'))}</button><b>${num(l)}. ${esc(LT(l,0))}</b>${langBtn()}</div>
+  <p class="mut" style="font-size:14px">${esc(LT(l,1))}<br>💡 ${esc(LT(l,2))}</p><p style="font-weight:700">✅ ${dn(id)}/${NV}</p>
+  <button class="btn" id="nx">▶ ${esc(x.exercise||'')} ${firstNew(id)+1}</button>
+  ${CONDS.map((cd,ci)=>`<p style="margin:14px 0 6px;font-weight:700">${CIC[ci]} ${esc(x[cd]||'')}${BRAKE[cd]?` <small class="mut">· ${esc(x.longBrake||'')}</small>`:''}</p><div class="exg">${Array.from({length:NS},(_,k)=>{const v=ci*NS+k;return`<button class="exb${prog[pkey(id,v)]?' ok':''}" data-v="${v}">${v+1}</button>`}).join('')}</div>`).join('')}</div>`;
+  root.querySelector('#bk').onclick=menu;root.querySelector('#nx').onclick=()=>level(id,firstNew(id));root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>level(id,+b.dataset.v));bindLang(()=>sit(id))}
+ function menu(){stop();S=null;R=null;const done=LVS().reduce((s,l)=>s+dn(l.id),0),total=LVS().length*NV,x=X();
   root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('menu'))}</button><b>🎮 ${esc(U('practice'))} ${esc(P.flag||'')}</b>${langBtn()}</div>
   <p class="mut" style="font-size:13px">${esc(U('rules'))}: <b>${esc(P.law)}</b>. ${esc(U('town'))}: ${P.town} ${esc(unitL())}.${MIR?' ⚠️ <b>'+esc(U('lefthand'))+'</b>':''}</p>
-  <p class="mut" style="font-size:14px">${esc(U('intro'))}</p><p style="font-weight:700">✅ ${done}/${LVS().length}</p>
-  <div class="grid">${LVS().map((l,ix)=>`<button class="topic" data-l="${l.id}"><span class="ti" style="background:#2563eb22">${ix+1}</span><div class="nm"><b>${esc(LT(l,0))}</b><small>${esc(LT(l,1))}</small></div><span>${prog[l.id]?'✅':'›'}</span></button>`).join('')}</div></div>`;
-  root.querySelector('#bk').onclick=()=>{stop();onExit()};root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>level(+b.dataset.l));bindLang(menu)}
- function level(id){stop();L=LV.find(x=>x.id===id);if(!L.deco)L.deco=decos(L);
-  root.innerHTML=`<div class="wrap2 drv"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('levels'))}</button><b>${num(L)}. ${esc(LT(L,0))}</b>${langBtn()}</div>
+  <p class="mut" style="font-size:14px">${esc(U('intro'))}</p><p style="font-weight:700">✅ ${done}/${total} · ${esc(x.exercises||'')}</p>
+  <button class="btn" id="rnd">🎲 ${esc(x.randomEx||'')}</button><p></p>
+  <div class="grid">${LVS().map((l,ix)=>`<button class="topic" data-l="${l.id}"><span class="ti" style="background:#2563eb22">${ix+1}</span><div class="nm"><b>${esc(LT(l,0))}</b><small>${esc(LT(l,1))}</small></div><span style="white-space:nowrap">${dn(l.id)===NV?'✅':dn(l.id)+'/'+NV}</span></button>`).join('')}</div></div>`;
+  root.querySelector('#bk').onclick=()=>{stop();onExit()};root.querySelector('#rnd').onclick=randomEx;root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>sit(+b.dataset.l));bindLang(menu)}
+ let rndMode=false;
+ function level(id,v=0,rm=false){stop();rndMode=rm;const base=LV.find(x=>x.id===id);if(!base.deco)base.deco=decos(base);L=variant(base,v);
+  root.innerHTML=`<div class="wrap2 drv"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('levels'))}</button><b>${num(L)}.${L.vi+1} ${esc(LT(L,0))}</b>${langBtn()}</div>
   <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><div id="ov" class="simov"></div></div>
   <div class="ctl"><button class="cb brake" id="bb">${esc(U('brake'))}</button><button class="cb sig" id="bl">◀ ${esc(U('left'))}</button><button class="cb sig" id="br">${esc(U('right'))} ▶</button><button class="cb gas" id="bg">${esc(U('gas'))}</button></div>
   <p class="mut center" style="font-size:12px;margin-top:8px">${esc(U('keys'))}</p></div>`;
   ctx=root.querySelector('#cv').getContext('2d');
-  root.querySelector('#bk').onclick=menu;bindLang(()=>level(id));
+  root.querySelector('#bk').onclick=()=>sit(id);bindLang(()=>level(id,v,rm));
   const hold=(id,k)=>{const b=root.querySelector(id);const on=e=>{e.preventDefault();keys[k]=1;b.classList.add('on')},off=()=>{keys[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))};
   hold('#bg','gas');hold('#bb','brake');
   root.querySelector('#bl').onclick=()=>{if(S)S.sig=S.sig==='L'?null:'L';upd()};root.querySelector('#br').onclick=()=>{if(S)S.sig=S.sig==='R'?null:'R';upd()};
@@ -147,7 +187,8 @@ window.startSim=function(root,onExit,prof,opt){
  const upd=()=>{if(!S)return;const l=root.querySelector('#bl'),r=root.querySelector('#br');if(l)l.classList.toggle('on',S.sig==='L');if(r)r.classList.toggle('on',S.sig==='R')};
  function reset(){S={t:0,s:0,prevS:0,v:0,sig:null,viol:[],crash:null,done:false,peds:[],npcs:[],trig:{},sigWarn:0,speedT:0};if(L.lead)S.lead={x:215,y:L.lead.y,a:-Math.PI/2,col:'#f5b800',wait:L.lead.wait,stopped:0};if(L.bus)S.bus={x:L.bus.x,y:L.bus.y,moving:false,go:null};}
  function intro(){reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';const r=refTxt(L);
-  ov.innerHTML=`<div class="simcard"><h3>${num(L)}. ${esc(LT(L,0))}</h3><p>${esc(LT(L,1))}</p><p class="mut" style="font-size:13px">💡 ${esc(LT(L,2))}${r?'<br>'+esc(U('article'))+' ('+esc(P.law)+'): '+esc(r):''}</p><button class="btn" id="go">${esc(U('go'))}</button></div>`;
+  const ci=CONDS.indexOf(L.cond);
+  ov.innerHTML=`<div class="simcard"><h3>${num(L)}.${L.vi+1} ${esc(LT(L,0))}</h3><p><b>${CIC[ci]} ${esc(X()[L.cond]||'')}</b>${BRAKE[L.cond]?' · '+esc(X().longBrake||''):''}</p><p>${esc(LT(L,1))}</p><p class="mut" style="font-size:13px">💡 ${esc(LT(L,2))}${r?'<br>'+esc(U('article'))+' ('+esc(P.law)+'): '+esc(r):''}</p><button class="btn" id="go">${esc(U('go'))}</button></div>`;
   ov.querySelector('#go').onclick=()=>{ov.style.display='none';start()}}
  function start(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else (R?finishExam():finish())};raf=requestAnimationFrame(loop)}
  const add=(key,grave,extra)=>{const k=/^sp/.test(key)?key:key;if(S.viol.some(v=>v.key===k))return;let text;
@@ -156,7 +197,7 @@ window.startSim=function(root,onExit,prof,opt){
  let toastT=0,toastMsg='';const toast=m=>{toastMsg=m;toastT=3.5};
  function step(dt){S.t+=dt;S.prevS=S.s;
   let lim=L.limit;if(L.limits)for(const [s0,l] of L.limits)if(S.s>=s0)lim=l;S.lim=mapLim(lim);
-  if(keys.gas)S.v+=70*dt;else S.v-=22*dt;if(keys.brake)S.v-=170*dt;S.v=Math.max(0,Math.min(105,S.v));S.brake=!!keys.brake&&S.v>1;
+  if(keys.gas)S.v+=70*dt;else S.v-=22*dt;if(keys.brake)S.v-=(BRAKE[L.cond]||170)*dt;S.v=Math.max(0,Math.min(105,S.v));S.brake=!!keys.brake&&S.v>1;
   S.s+=S.v*dt;S.kmh=S.v*.75;S.disp=S.kmh*P.uf;
   // актори
   S.npcs=(L.npcs||[]).map(([pts,t0,v,col,kind],i)=>{L._p=L._p||{};const p=L._p['n'+i]||(L._p['n'+i]=new Path(pts));const s=(S.t-t0)*v;if(s<0||s>p.len)return null;const a=p.at(s);return{x:a.x,y:a.y,a:a.a,col,kind}}).filter(Boolean);
@@ -171,7 +212,7 @@ window.startSim=function(root,onExit,prof,opt){
   for(const p of S.peds)if(!p.ball&&hit(p.x,p.y,15))S.crash='crashPed';
   if(S.train&&Math.abs(me.y-L.rail)<22&&me.x>S.train.x-5&&me.x<S.train.x+260)S.crash='crashTrain';
   // правила
-  L.check&&L.check(S,add);
+  if(L.check){const sh=(L.id===12||L.id===22)&&L.d||0;S.t-=sh;L.check(S,add);S.t+=sh}
   const over=S.disp-S.lim;if(over>4*P.uf)S.speedT+=dt;else S.speedT=Math.max(0,S.speedT-dt);if(S.speedT>1.6){add('sp'+S.lim,false,Math.round(S.disp));S.speedT=0}
   if(R){const bad=S.crash||R.viol.some(v=>v.grave);if(bad){S.done=true;return}if(S.s>=L.end){if(R.i+1>=R.list.length){S.done=true;return}nextSeg()}return}
   if(S.crash||S.s>=L.end)S.done=true}
@@ -197,23 +238,26 @@ window.startSim=function(root,onExit,prof,opt){
   S.npcs.forEach(n=>actor(c,n));S.peds.forEach(p=>person(c,p));
   const me=S.me||L.player.at(0);drawCar(c,me.x,me.y,me.a,'#e11d2e',{brake:S.brake,sig:MIR?(S.sig==='L'?'R':S.sig==='R'?'L':null):S.sig,t:S.t});
   if(L.fog){const g=c.createRadialGradient(me.x,me.y-40,50,me.x,me.y-40,230);g.addColorStop(0,'rgba(215,222,230,0)');g.addColorStop(1,'rgba(215,222,230,.94)');c.fillStyle=g;c.fillRect(0,-camY,W,H)}
+  weather(c,L,S,me,camY);
   c.restore();
   c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(10,10,100,46,10);c.fill();c.fillStyle='#fff';c.font='700 22px system-ui';c.fillText(Math.round(S.disp||0),20,40);c.font='11px system-ui';c.fillStyle='#94a3b8';c.fillText(unitL(),60,40);
   const lm=S.lim||mapLim(L.limit);c.fillStyle='#fff';c.beginPath();c.arc(W-34,34,22,0,7);c.fill();c.strokeStyle='#d9202c';c.lineWidth=5;c.stroke();c.fillStyle='#111';c.font='800 18px Arial';c.textAlign='center';c.fillText(lm,W-34,40);c.textAlign='left';
   if(S.sig){c.fillStyle='#fb923c';c.font='700 20px system-ui';if(Math.floor((S.t||0)*3)%2===0)c.fillText(S.sig==='L'?'◀':'▶',S.sig==='L'?120:138,40)}
+  if(!R&&L.cond&&L.cond!=='day'){c.font='600 12px system-ui';const t=CIC[CONDS.indexOf(L.cond)]+' '+(X()[L.cond]||'')+(BRAKE[L.cond]?' · '+(X().longBrake||''):''),w=Math.min(W-20,c.measureText(t).width+20);c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(10,62,w,26,8);c.fill();c.fillStyle='#fff';c.fillText(t,20,79,W-40)}
   if(R){const x=X();c.font='700 12px system-ui';const head=`${x.segment} ${R.i+1}/${R.list.length} · ${LT(L,0)}`;c.font='600 12px system-ui';const words=('🗣 '+LT(L,1)).split(' '),lines=[''];for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(c.measureText(t).width>W-40&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t}
    const hh=24+lines.length*15;c.fillStyle='rgba(30,58,138,.92)';c.beginPath();c.roundRect(10,62,W-20,hh,10);c.fill();c.fillStyle='#bfdbfe';c.font='700 11px system-ui';c.fillText(head.length>60?head.slice(0,58)+'…':head,20,77);c.fillStyle='#fff';c.font='600 12px system-ui';lines.forEach((t,i)=>c.fillText(t,20,93+i*15));
    if(R.fade>0){c.fillStyle='rgba(15,23,42,'+Math.min(1,R.fade*2)+')';c.fillRect(0,62+hh+4,W,H);R.fade-=.016}}
   if(toastT>0){toastT-=.016;c.font='600 13px system-ui';const words=toastMsg.split(' '),lines=[''];for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(c.measureText(t).width>W-48&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t}
    const hh=lines.length*17+16;c.fillStyle='rgba(15,23,42,.92)';c.beginPath();c.roundRect(12,H-hh-14,W-24,hh,10);c.fill();c.fillStyle='#fff';c.textAlign='center';lines.forEach((t,i)=>c.fillText(t,W/2,H-hh+8+i*17));c.textAlign='left'}}
  function finish(){stop();window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);const g=S.viol.filter(v=>v.grave).length,m=S.viol.length-g,pass=!S.crash&&g===0&&m<=1;
-  if(pass){prog[L.id]=1;save()}
+  if(pass){prog[pkey(L.id,L.vi)]=1;save()}
+  const hasNext=rndMode||L.vi+1<NV||nextL(L.id);
   const ov=root.querySelector('#ov');ov.style.display='flex';
   ov.innerHTML=`<div class="simcard"><div class="big ${pass?'pass':'fail'}" style="font-size:30px">${S.crash?'💥 '+esc(U('accident')):(pass?'✅ '+esc(U('passed')):'❌ '+esc(U('failed')))}</div>${S.crash?`<p><b>${esc(U(S.crash))}</b></p>`:''}
   <div style="font-size:14px">${S.viol.length?S.viol.map(v=>`<div style="text-align:left;margin:4px 0">${v.grave?'⛔':'⚠️'} ${esc(v.text)}</div>`).join(''):(S.crash?'💡 '+esc(LT(L,2)):esc(U('clean')))}</div>
   <p class="mut" style="font-size:12px">${esc(U('grade'))}</p>
-  <button class="btn" id="again">${esc(U('again'))}</button><p></p>${nextL(L.id)?`<button class="btn ghost" id="nxt">${esc(U('next'))} →</button><p></p>`:''}<button class="btn ghost" id="lv">${esc(U('list'))}</button></div>`;
-  ov.querySelector('#again').onclick=()=>{ov.style.display='none';intro()};const nx=ov.querySelector('#nxt');if(nx)nx.onclick=()=>level(nextL(L.id).id);ov.querySelector('#lv').onclick=menu}
+  <button class="btn" id="again">${esc(U('again'))}</button><p></p>${hasNext?`<button class="btn ghost" id="nxt">${esc(U('next'))} →</button><p></p>`:''}<button class="btn ghost" id="lv">${esc(U('list'))}</button></div>`;
+  ov.querySelector('#again').onclick=()=>{ov.style.display='none';intro()};const nx=ov.querySelector('#nxt');if(nx)nx.onclick=()=>rndMode?randomEx():L.vi+1<NV?level(L.id,L.vi+1):level(nextL(L.id).id);ov.querySelector('#lv').onclick=()=>sit(L.id)}
 
  // повний екран для практичного іспиту (на iPhone Safari працює лише CSS-режим .drv)
  const fsOn=()=>typeof document!=='undefined'&&(document.fullscreenElement||document.webkitFullscreenElement);
@@ -260,5 +304,5 @@ window.startSim=function(root,onExit,prof,opt){
   <p></p><button class="btn" id="again">${esc(U('again'))}</button><p></p><button class="btn ghost" id="lv">${esc(U('list'))}</button></div>`;
   const ri=R.ri;ov.querySelector('#again').onclick=()=>drive(ri);ov.querySelector('#lv').onclick=examMenu}
  if(opt.exam)examMenu();else menu();
- return{level,menu,keys,LV,examMenu,drive,get S(){return S},get R(){return R}}};
+ return{level,sit,randomEx,NV,variant,menu,keys,LV,get L(){return L},examMenu,drive,get S(){return S},get R(){return R}}};
 })();

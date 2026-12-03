@@ -71,3 +71,6 @@ h3{margin:0 0 10px;font-size:19px;line-height:1.38}
 .drv>p{display:none}
 .cb,.drv .simbox canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .fshint{display:block!important;font-size:13px;background:#f59e0b22;border:1px solid #f59e0b;border-radius:12px;padding:10px;text-align:left}
+.exg{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.exb{font:inherit;font-weight:700;padding:10px 0;border-radius:10px;border:1px solid #64748b55;background:var(--card);color:var(--tx);cursor:pointer}
+.exb.ok{background:#16a34a;border-color:#16a34a;color:#fff}
