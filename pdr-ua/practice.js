@@ -97,6 +97,8 @@ function drawWorld(c,L,S){c.fillStyle='#6fae55';c.fillRect(0,0,W,H);
   if(closed){const on=Math.floor(S.t*3)%2===0;[[bx+LW/2+18,by-6],[bx+LW/2+18,by+8]].forEach((p,i)=>{c.fillStyle=(i?on:!on)?'#ef4444':'#5a2020';c.beginPath();c.arc(p[0],p[1],5,0,7);c.fill()})}}
 }
 // --- гра ---
+// roundRect немає на iPhone з iOS < 16 і старих Android-браузерах — без цього гра не малюється
+if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.max(0,Math.min(+r||0,w/2,h/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 window.startSim=function(root,onExit,prof,opt){
  opt=opt||{};
  const P=Object.assign({code:'ua',name:'Україна',law:'ПДР України',town:50,school:30,home:20,unit:'км/год',uf:1,left:false,skip:[],refs:null},prof||{});
@@ -132,7 +134,7 @@ window.startSim=function(root,onExit,prof,opt){
   <div class="grid">${LVS().map((l,ix)=>`<button class="topic" data-l="${l.id}"><span class="ti" style="background:#2563eb22">${ix+1}</span><div class="nm"><b>${esc(LT(l,0))}</b><small>${esc(LT(l,1))}</small></div><span>${prog[l.id]?'✅':'›'}</span></button>`).join('')}</div></div>`;
   root.querySelector('#bk').onclick=()=>{stop();onExit()};root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>level(+b.dataset.l));bindLang(menu)}
  function level(id){stop();L=LV.find(x=>x.id===id);if(!L.deco)L.deco=decos(L);
-  root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('levels'))}</button><b>${num(L)}. ${esc(LT(L,0))}</b>${langBtn()}</div>
+  root.innerHTML=`<div class="wrap2 drv"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('levels'))}</button><b>${num(L)}. ${esc(LT(L,0))}</b>${langBtn()}</div>
   <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><div id="ov" class="simov"></div></div>
   <div class="ctl"><button class="cb brake" id="bb">${esc(U('brake'))}</button><button class="cb sig" id="bl">◀ ${esc(U('left'))}</button><button class="cb sig" id="br">${esc(U('right'))} ▶</button><button class="cb gas" id="bg">${esc(U('gas'))}</button></div>
   <p class="mut center" style="font-size:12px;margin-top:8px">${esc(U('keys'))}</p></div>`;
@@ -217,13 +219,18 @@ window.startSim=function(root,onExit,prof,opt){
  const fsOn=()=>typeof document!=='undefined'&&(document.fullscreenElement||document.webkitFullscreenElement);
  const fsEnter=()=>{if(typeof document==='undefined'||fsOn())return;const d=document.documentElement,f=d&&(d.requestFullscreen||d.webkitRequestFullscreen);if(f)try{const p=f.call(d);p&&p.catch&&p.catch(()=>{})}catch(e){}};
  const fsExit=()=>{if(!fsOn())return;const f=document.exitFullscreen||document.webkitExitFullscreen;if(f)try{const p=f.call(document);p&&p.catch&&p.catch(()=>{})}catch(e){}};
+ // підказка для телефонів: показуємо, поки сайт відкрито у звичайній вкладці браузера
+ const fsHint=()=>{if(typeof document==='undefined'||typeof matchMedia!=='function'||typeof navigator==='undefined')return'';
+  if(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches&&!fsOn()||!matchMedia('(pointer: coarse)').matches)return'';
+  const d=document.documentElement,api=d&&(d.requestFullscreen||d.webkitRequestFullscreen),ios=/iPhone|iPod/.test(navigator.userAgent),t=ios||!api&&/Mac|iPad/.test(navigator.userAgent)?X().hintIos:(!api?X().hint:'');
+  return t?`<p class="fshint">${esc(t)}</p>`:''};
  const ek='pdr_drive'+(UAP?'':'_'+P.code);
  const best=()=>{try{return JSON.parse(localStorage.getItem(ek)||'{}')}catch{return{}}};
  const allowed=a=>a.filter(i=>!P.skip.includes(i));
  const ROUTES=()=>[['r1',X().r1,allowed([1,2,6,13,4,15,7,12,17,9,5])],['r2',X().r2,allowed([3,14,8,18,21,16,19,11,20,10,22])],['r3',X().r3,allowed(LV.map(l=>l.id))],['rr',X().rr,null]];
  function examMenu(){stop();fsExit();S=null;R=null;const x=X(),b=best();
   root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('menu'))}</button><b>🚗 ${esc(x.drExam)} ${esc(P.flag||'')}</b>${langBtn()}</div>
-  <p class="mut" style="font-size:14px">${esc(x.rules)}</p><div class="grid">${ROUTES().map(([k,n,l],i)=>`<button class="topic" data-r="${i}"><span class="ti" style="background:#16a34a22">🛣</span><div class="nm"><b>${esc(n)}</b><small>📍 ${l?l.length:12}</small></div><span>${b[k]?'✅':'›'}</span></button>`).join('')}</div>
+  <p class="mut" style="font-size:14px">${esc(x.rules)}</p>${fsHint()}<div class="grid">${ROUTES().map(([k,n,l],i)=>`<button class="topic" data-r="${i}"><span class="ti" style="background:#16a34a22">🛣</span><div class="nm"><b>${esc(n)}</b><small>📍 ${l?l.length:12}</small></div><span>${b[k]?'✅':'›'}</span></button>`).join('')}</div>
   ${opt.extra?`<p></p><button class="btn ghost" id="ex">${esc(opt.extra.label)}</button>`:''}</div>`;
   root.querySelector('#bk').onclick=()=>{stop();onExit()};const e=root.querySelector('#ex');if(e&&opt.extra)e.onclick=opt.extra.run;
   root.querySelectorAll('[data-r]').forEach(bt=>bt.onclick=()=>drive(+bt.dataset.r));bindLang(examMenu)}
@@ -234,14 +241,15 @@ window.startSim=function(root,onExit,prof,opt){
   <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><div id="ov" class="simov"></div></div>
   <div class="ctl"><button class="cb brake" id="bb">${esc(U('brake'))}</button><button class="cb sig" id="bl">◀ ${esc(U('left'))}</button><button class="cb sig" id="br">${esc(U('right'))} ▶</button><button class="cb gas" id="bg">${esc(U('gas'))}</button></div>
   <p class="mut center" style="font-size:12px;margin-top:8px">${esc(U('keys'))}</p></div>`;
-  ctx=root.querySelector('#cv').getContext('2d');root.querySelector('#bk').onclick=examMenu;bindLang(()=>drive(ri));root.querySelector('#fs').onclick=e=>{e.currentTarget&&e.currentTarget.blur();fsOn()?fsExit():fsEnter()};
+  ctx=root.querySelector('#cv').getContext('2d');root.querySelector('#bk').onclick=examMenu;bindLang(()=>drive(ri));if(typeof document!=='undefined'&&document.documentElement&&!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen){const b=root.querySelector('#fs');if(b)b.style.display='none'}
+  root.querySelector('#fs').onclick=e=>{e.currentTarget&&e.currentTarget.blur();fsOn()?fsExit():fsEnter()};
   const hold=(id,k)=>{const b=root.querySelector(id);const on=e=>{e.preventDefault();keys[k]=1;b.classList.add('on')},off=()=>{keys[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))};
   hold('#bg','gas');hold('#bb','brake');
   root.querySelector('#bl').onclick=()=>{if(S)S.sig=S.sig==='L'?null:'L';upd()};root.querySelector('#br').onclick=()=>{if(S)S.sig=S.sig==='R'?null:'R';upd()};
   keys.gas=0;keys.brake=0;window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
   reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';
-  ov.innerHTML=`<div class="simcard"><h3>${esc(name)}</h3><p>${esc(X().rules)}</p><button class="btn" id="go">${esc(U('go'))}</button></div>`;
-  ov.querySelector('#go').onclick=()=>{ov.style.display='none';toastT=0;startDrive()}}
+  ov.innerHTML=`<div class="simcard"><h3>${esc(name)}</h3><p>${esc(X().rules)}</p>${fsHint()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
+  ov.querySelector('#go').onclick=()=>{fsEnter();ov.style.display='none';toastT=0;startDrive()}}
  function startDrive(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else finishExam()};raf=requestAnimationFrame(loop)}
  function finishExam(){stop();const x=X(),g=R.viol.filter(v=>v.grave).length,m=R.viol.length-g,pass=!S.crash&&g===0&&m<=3;
   if(pass){const b=best();b[R.key]=1;try{localStorage.setItem(ek,JSON.stringify(b))}catch{}}
