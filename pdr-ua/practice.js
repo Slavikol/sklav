@@ -186,8 +186,11 @@ window.startSim=function(root,onExit,prof,opt){
  const say=(parts,now)=>{if(muted)return;if(now)hush();[].concat(parts).map(clean).filter(Boolean).forEach(t=>queue.push(t));pump()};
  const speedWord=()=>U('speed').split(':')[0].trim()+'.';
  // усе, що інструктор може сказати поточною мовою (з цього списку робляться записи)
- const phrases=()=>{const o=new Set(),was=lang,add=t=>{t=clean(t);if(t)o.add(t)};for(const l of [lang]){LVS().forEach(v=>{add(LT(v,1));add(LT(v,2))});const x=X();['begin','good','examOk','examFail','careful'].forEach(k=>add(x[k]));['passed','failed','accident','crashCar','crashPed','crashTrain','sigL','sigR','dist'].forEach(k=>add(U(k)));add(speedWord())}return[...o]};
+ const phrases=()=>{const o=new Set(),was=lang,add=t=>{t=clean(t);if(t)o.add(t)};for(const l of [lang]){LVS().forEach(v=>{add(LT(v,1));add(LT(v,2))});const x=X();['begin','good','examOk','examFail','careful','beltWarn'].forEach(k=>add(x[k]));['passed','failed','accident','crashCar','crashPed','crashTrain','sigL','sigR','dist'].forEach(k=>add(U(k)));add(speedWord())}return[...o]};
  const canSound=!!(ACtx||TTS);
+ const click=(freq,vol)=>{if(!ac||muted)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.035);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.04)}catch(e){}};
+ let tickPhase=-1;
+ const ticker=()=>{if(!S||!S.sig){tickPhase=-1;return}const p=Math.floor(S.t*3)%2;if(p!==tickPhase){tickPhase=p;click(p?1100:1500)}};
  const sndSvg=()=>`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h3l4-4v12l-4-4H2z"/>${muted?'<path d="M12 7l4 4M16 7l-4 4"/>':'<path d="M12 6c1.5 1.5 1.5 4.500 0 6M14 3.500c3 3 3 8 0 11"/>'}</svg>`;
  const sndBtn=()=>canSound?`<button class="btn ghost sm" id="snd" aria-label="sound">${sndSvg()}</button>`:'';
  const bindSnd=()=>{const b=root.querySelector('#snd');if(b&&canSound)b.onclick=()=>{muted=!muted;if(muted)hush();else wake();try{localStorage.setItem('pdr_voice',muted?'off':'on')}catch(e){}b.innerHTML=sndSvg();b.blur&&b.blur()}};
@@ -237,7 +240,7 @@ window.startSim=function(root,onExit,prof,opt){
   ov.querySelector('#go').onclick=()=>{ov.style.display='none';wake();say([LT(L,1),BRAKE[L.cond]?X().careful:''],true);start()}}
  function start(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else (R?finishExam():finish())};raf=requestAnimationFrame(loop)}
  const add=(key,grave,extra)=>{const k=/^sp/.test(key)?key:key;if(S.viol.some(v=>v.key===k))return;let text;
-  if(key==='rule'){text=LT(L,2);const r=refTxt(L);if(r)text+=' ('+r+')'}else if(key==='sig')text=U(extra==='L'?'sigL':'sigR');else if(key==='dist')text=U('dist');else text=U('speed').replace('{v}',extra).replace('{l}',S.lim).replace(/\{u\}/g,unitL());
+  if(key==='belt')text=X().beltWarn;else if(key==='rule'){text=LT(L,2);const r=refTxt(L);if(r)text+=' ('+r+')'}else if(key==='sig')text=U(extra==='L'?'sigL':'sigR');else if(key==='dist')text=U('dist');else text=U('speed').replace('{v}',extra).replace('{l}',S.lim).replace(/\{u\}/g,unitL());
   S.viol.push({key:k,text,grave});if(R)R.viol.push({text,grave,seg:R.i+1,title:LT(L,0)});toast((grave?'⛔ ':'⚠️ ')+text);say(/^sp/.test(key)?speedWord():text,true)};
  let toastT=0,toastMsg='';const toast=m=>{toastMsg=m;toastT=3.5};
  function acts(L,S,dt){
@@ -249,7 +252,8 @@ window.startSim=function(root,onExit,prof,opt){
   S.peds=(L.peds||[]).map((pd,i)=>{const o=Array.isArray(pd)?{pts:pd[0],t0:pd[1],v:pd[2]}:pd;L._pp=L._pp||{};const p=L._pp['p'+i]||(L._pp['p'+i]=new Path(o.pts));let t0=o.t0;if(o.trig!=null){if(S.trig[i]==null&&S.s>=o.trig)S.trig[i]=S.t;t0=S.trig[i]==null?1e9:S.trig[i]}const s=(S.t-t0)*o.v;if(s<0||s>p.len||o.v<.01)return null;const a=p.at(s);return{x:a.x,y:a.y,a:a.a,bike:o.bike,ball:o.ball,worker:o.worker}}).filter(Boolean);
   if(L.train){const s=(S.t-L.train.t0)*L.train.v-260;S.train=s>-300&&s<W+40?{x:s}:null}
  }
- function step(dt){S.t+=dt;S.prevS=S.s;if(R&&R.prev){R.prev.S.t+=dt;acts(R.prev.L,R.prev.S,dt)}
+ function step(dt){if(R&&!R.belt){if(keys.gas&&!R.beltWarn){R.beltWarn=1;add('belt',false)}return}
+  ticker();S.t+=dt;S.prevS=S.s;if(R&&R.prev){R.prev.S.t+=dt;acts(R.prev.L,R.prev.S,dt)}
   let lim=L.limit;if(L.limits)for(const [s0,l] of L.limits)if(S.s>=s0)lim=l;S.lim=mapLim(lim);
   if(keys.gas)S.v+=70*dt;else S.v-=22*dt;if(keys.brake)S.v-=(BRAKE[L.cond]||170)*dt;S.v=Math.max(0,Math.min(105,S.v));S.brake=!!keys.brake&&S.v>1;
   S.s+=S.v*dt;S.kmh=S.v*.75;S.disp=S.kmh*P.uf;
@@ -370,7 +374,7 @@ window.startSim=function(root,onExit,prof,opt){
   R={ri,key,name,list,i:0,viol:[],fade:0};L=LV.find(x=>x.id===list[0]);if(!L.deco)L.deco=decos(L);
   fsEnter();
   root.innerHTML=`<div class="wrap2 drv"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('list'))}</button><b>🚗 ${esc(name)}</b><span class="row" style="gap:6px">${sndBtn()}<button class="btn ghost sm" id="fs" aria-label="fullscreen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>${langBtn()}</span></div>
-  <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><div id="ov" class="simov"></div></div>
+  <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><button class="beltbtn" id="belt" style="display:none">🔒 ${esc(X().belt)}</button><div id="ov" class="simov"></div></div>
   <div class="ctl"><button class="cb brake" id="bb">${esc(U('brake'))}</button><button class="cb sig" id="bl">◀ ${esc(U('left'))}</button><button class="cb sig" id="br">${esc(U('right'))} ▶</button><button class="cb gas" id="bg">${esc(U('gas'))}</button></div>
   <p class="mut center" style="font-size:12px;margin-top:8px">${esc(U('keys'))}</p></div>`;
   ctx=sharp();bindSnd();root.querySelector('#bk').onclick=examMenu;bindLang(()=>drive(ri));if(typeof document!=='undefined'&&document.documentElement&&!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen){const b=root.querySelector('#fs');if(b)b.style.display='none'}
@@ -381,7 +385,8 @@ window.startSim=function(root,onExit,prof,opt){
   keys.gas=0;keys.brake=0;window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
   reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';
   ov.innerHTML=`<div class="simcard"><h3>${esc(name)}</h3><p>${esc(X().rules)}</p>${fsHint()}${noVoice()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
-  ov.querySelector('#go').onclick=()=>{fsEnter();ov.style.display='none';toastT=0;wake();say([X().begin,LT(L,1)],true);startDrive()}}
+  ov.querySelector('#go').onclick=()=>{fsEnter();ov.style.display='none';toastT=0;wake();say([X().begin,LT(L,1)],true);startDrive();showBelt()}}
+ function showBelt(){const b=root.querySelector('#belt'),run=R;if(!b)return;b.style.display='';b.onclick=()=>{if(R!==run||run.belt)return;run.belt=1;wake();click(300,.25);setTimeout(()=>click(900,.2),90);b.textContent='✅ '+X().belted;b.className='beltbtn done';b.blur&&b.blur();setTimeout(()=>{b.style.display='none'},2000)}}
  function startDrive(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else finishExam()};raf=requestAnimationFrame(loop)}
  function finishExam(){stop();const x=X(),g=R.viol.filter(v=>v.grave).length,m=R.viol.length-g,pass=!S.crash&&g===0&&m<=3;
   say([S.crash?U(S.crash):'',pass?x.examOk:x.examFail],!!S.crash);
