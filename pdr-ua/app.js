@@ -1,15 +1,17 @@
 (()=>{
-const Q=window.QUESTIONS,C=window.CONFIG,app=document.getElementById('app'),$=s=>document.querySelector(s);
+let Q=window.QUESTIONS,C=window.CONFIG;const app=document.getElementById('app'),$=s=>document.querySelector(s);
 const L=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
-Q.forEach(q=>q.id=hash(q.q+'|'+(q.k||'')));
+const P=window.PACKS;P.ua=Object.assign(P.ua||{},{code:'ua',name:'Україна',flag:'🇺🇦',questions:window.QUESTIONS,cfg:window.CONFIG,meta:{},note:'',full:true});
+Object.values(P).forEach(p=>p.questions.forEach(q=>q.id=hash(q.q+'|'+(q.k||''))));
+let cc=L('pdr_country','ua');if(!P[cc])cc='ua';
 const META={'Загальні положення':['📘','#2563eb'],'Обов’язки водія':['🪪','#7c3aed'],'Швидкість і дистанція':['⚡','#f59e0b'],'Світлофори і регулювальник':['🚦','#16a34a'],
  'Знаки: попереджувальні':['⚠️','#ef4444'],'Знаки: пріоритет і заборони':['⛔','#dc2626'],'Знаки: наказові та інформаційні':['ℹ️','#0ea5e9'],'Розмітка':['🛣️','#64748b'],
  'Перехрестя':['✖️','#8b5cf6'],'Перехрестя: схеми':['🚙','#0891b2'],'Обгін і роз’їзд':['🏎️','#ea580c'],'Маневрування':['↪️','#0d9488'],'Зупинка і стоянка':['🅿️','#2563eb'],
  'Пішоходи і велосипедисти':['🚶','#16a34a'],'Залізничні переїзди':['🚆','#b45309'],'Світло і сигнали':['💡','#eab308'],'Буксирування і перевезення':['🚛','#475569'],
  'ДТП і перша допомога':['🚑','#e11d48'],'Безпека руху і техніка водіння':['🛡️','#059669'],'Технічний стан і документи':['🔧','#6366f1'],'Автомагістраль і особливі умови':['🏔️','#0369a1'],'Розташування на дорозі і сигнали':['🧭','#0d9488'],'Навчальна їзда, житлові зони, тварини':['🏡','#65a30d'],'Основи безпечного водіння':['🧠','#7c3aed']};
-const meta=t=>META[t]||['📗','#2563eb'];
-const TOPICS=Object.keys(META).filter(t=>Q.some(q=>q.t===t)).concat([...new Set(Q.map(q=>q.t))].filter(t=>!META[t]));
+let TOPICS=[];const meta=t=>(P[cc].meta[t])||META[t]||['📗','#2563eb'];
+const setCountry=c=>{cc=c;S('pdr_country',c);Q=P[c].questions;C=P[c].cfg;const M=Object.assign({},META,P[c].meta);TOPICS=Object.keys(M).filter(t=>Q.some(q=>q.t===t)).concat([...new Set(Q.map(q=>q.t))].filter(t=>!M[t]))};setCountry(cc);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const stats=()=>L('pdr_stats3',{});
@@ -22,21 +24,25 @@ const sv=(k,px)=>window.signSvg(k,px);
 let timer=null;const stopT=()=>{clearInterval(timer);timer=null;window.onkeydown=null};
 const isSign=q=>q.k&&q.k.startsWith('sg'),isMark=q=>q.k&&q.k.startsWith('mk'),isScene=q=>q.k&&q.k.startsWith('sc');
 
-function home(){stopT();scrollTo(0,0);const s=stats(),all=Object.values(s),done=all.length,okc=all.filter(v=>v.last).length,wrong=all.filter(v=>v.last===false).length,acc=done?Math.round(okc/done*100):0;
+function pickCountry(){const m=document.createElement('div');m.className='modal';const ready=c=>!!P[c];
+ m.innerHTML=`<div class="card" style="text-align:left"><h3 style="text-align:center">Оберіть країну</h3><div class="cl">${window.COUNTRIES.map(([c,f,n])=>`<button class="cb2 ${c===cc?'cur':''}" data-c="${c}" ${ready(c)?'':'disabled'}>${f} <b>${n}</b>${ready(c)?`<small>${P[c].questions.length} питань</small>`:'<small>скоро</small>'}</button>`).join('')}</div><button class="btn" id="c">Закрити</button></div>`;
+ document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.id==='c')m.remove()};
+ m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{setCountry(b.dataset.c);m.remove();home()})}
+function home(){stopT();scrollTo(0,0);const s=stats(),all=Q.map(q=>s[q.id]).filter(Boolean),done=all.length,okc=all.filter(v=>v.last).length,wrong=all.filter(v=>v.last===false).length,acc=done?Math.round(okc/done*100):0,pk=P[cc],ua=!!pk.full;
  const nS=Q.filter(isSign).length,nM=Q.filter(isMark).length,nC=Q.filter(isScene).length;
- app.innerHTML=`<div class="hero"><div class="row"><div><div class="logo">🚗 ПДР Тест</div><div class="tag">Підготовка до іспиту в ТСЦ · Україна</div></div><button class="theme" id="th">${document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}</button></div>
- <div class="pic">${['stop','yield','main','speed:50','pedCross'].map(k=>sv(k)).join('')}</div></div>
+ app.innerHTML=`<div class="hero"><div class="row"><div><div class="logo">🚗 ПДР Тест</div><div class="tag">${ua?'Підготовка до іспиту в ТСЦ':'Теорія водійського іспиту'} · ${pk.name}</div></div><div style="display:flex;gap:8px"><button class="theme" id="ct" title="Країна">${pk.flag}</button><button class="theme" id="th">${document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}</button></div></div>
+ <div class="pic">${['stop','yield','main','speed:50'].concat(ua?['pedCross']:[]).map(k=>sv(k)).join('')}</div></div>
  <div class="stats"><div class="stat"><b>${done}/${Q.length}</b><span>вивчено</span></div><div class="stat"><b>${acc}%</b><span>правильних</span></div><div class="stat"><b>${streak()}🔥</b><span>днів поспіль</span></div></div>
- <div class="grid"><button class="tile main" data-a="exam"><span class="ic">⏱</span><div><b>Іспит як у ТСЦ</b><small>${C.EXAM_QUESTIONS} питань · ${C.EXAM_MINUTES} хв · до ${C.EXAM_MAX_ERRORS} помилок</small></div></button>
- <button class="tile main" data-a="route" style="background:linear-gradient(135deg,#0891b2,#2563eb)"><span class="ic">🚦</span><div><b>Маршрут: практика</b><small>12 ситуацій за кермом, оцінка помилок</small></div></button>
- <button class="tile main" data-a="sim" style="background:linear-gradient(135deg,#16a34a,#0891b2)"><span class="ic">🎮</span><div><b>Практика: живі ситуації</b><small>Керуйте авто: світлофори, пішоходи, переїзд</small></div></button>
+ <div class="grid"><button class="tile main" data-a="exam"><span class="ic">⏱</span><div><b>${ua?'Іспит як у ТСЦ':'Іспит (теорія)'}</b><small>${C.EXAM_QUESTIONS} питань · ${C.EXAM_MINUTES} хв · до ${C.EXAM_MAX_ERRORS} помилок</small></div></button>
+ ${ua?`<button class="tile main" data-a="route" style="background:linear-gradient(135deg,#0891b2,#2563eb)"><span class="ic">🚦</span><div><b>Маршрут: практика</b><small>12 ситуацій за кермом, оцінка помилок</small></div></button>
+ <button class="tile main" data-a="sim" style="background:linear-gradient(135deg,#16a34a,#0891b2)"><span class="ic">🎮</span><div><b>Практика: живі ситуації</b><small>Керуйте авто: світлофори, пішоходи, переїзд</small></div></button>`:''}
  <div class="grid g2"><button class="tile" data-a="rand"><span class="ic" style="background:#dbeafe">🎲</span><b>Тренування</b><small>Випадкові питання</small></button>
  <button class="tile" data-a="mist"><span class="ic" style="background:#fee2e2">❗</span><b>Мої помилки</b><small>${wrong?wrong+' для повторення':'Поки порожньо'}</small></button></div>
-  <button class="tile" data-a="ref"><div class="row"><div><b>📖 Довідник знаків і розмітки</b><small>Усі знаки з поясненнями — для швидкого вивчення</small></div><span style="font-size:22px">›</span></div></button>
+  ${ua?`<button class="tile" data-a="ref"><div class="row"><div><b>📖 Довідник знаків і розмітки</b><small>Усі знаки з поясненнями — для швидкого вивчення</small></div><span style="font-size:22px">›</span></div></button>`:''}
  <button class="tile" data-a="new"><div class="row"><div><b>🆕 Нові питання</b><small>${Q.length-done} ще не бачили</small></div><span style="font-size:22px">›</span></div></button></div>
  <h2>Теми <small>${TOPICS.length}</small></h2><div class="grid">${TOPICS.map((t,i)=>{const x=topicStat(t),[ic,c]=meta(t);return`<button class="topic" data-t="${i}"><span class="ti" style="background:${c}22">${ic}</span><div class="nm"><b>${esc(t)}</b><div class="pbar"><i style="width:${x.d/x.n*100}%"></i></div></div><small>${x.ok}/${x.n}</small></button>`}).join('')}</div>
- <p class="foot">Навчальний застосунок, не є офіційним матеріалом МВС України.<br>Питання складені за змістом ПДР — звіряйтесь із чинною редакцією.<br><a href="#" id="rs" style="color:inherit">Скинути прогрес</a></p>`;
- $('#th').onclick=toggleTheme;
+ <p class="foot">${ua?'Навчальний застосунок, не є офіційним матеріалом МВС України.<br>Питання складені за змістом ПДР — звіряйтесь із чинною редакцією.':esc(pk.note)+'<br>Навчальний застосунок, не є офіційним матеріалом. Питання складені українською за змістом місцевих правил — звіряйтесь із чинною редакцією.'}<br><a href="#" id="rs" style="color:inherit">Скинути прогрес</a></p>`;
+ $('#th').onclick=toggleTheme;$('#ct').onclick=pickCountry;
  $('#rs').onclick=e=>{e.preventDefault();if(confirm('Скинути весь прогрес?')){localStorage.removeItem('pdr_stats3');localStorage.removeItem('pdr_days');home()}};
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>run(shuffle(Q.filter(q=>q.t===TOPICS[b.dataset.t])),{mode:'train',title:TOPICS[b.dataset.t]}));
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,s=stats();
