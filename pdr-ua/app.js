@@ -41,34 +41,51 @@ function pickCountry(){const m=document.createElement('div');m.className='modal'
  document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.id==='c')m.remove()};
  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{setCountry(b.dataset.c);m.remove();home()})}
 const ua0=()=>cc==='ua';
-function home(){stopT();const simL=lang!=='uk'&&window.PRL?window.PRL[P[cc].lc]:null;scrollTo(0,0);const s=stats(),all=Q.map(q=>s[q.id]).filter(Boolean),done=all.length,okc=all.filter(v=>v.last).length,wrong=all.filter(v=>v.last===false).length,acc=done?Math.round(okc/done*100):0,pk=P[cc],ua=!!pk.full;
+function home(){stopT();const X=(window.PRX&&(window.PRX[lang!=='uk'?P[cc].lc:'uk']||window.PRX.uk));const simL=lang!=='uk'&&window.PRL?window.PRL[P[cc].lc]:null;scrollTo(0,0);const s=stats(),all=Q.map(q=>s[q.id]).filter(Boolean),done=all.length,okc=all.filter(v=>v.last).length,wrong=all.filter(v=>v.last===false).length,acc=done?Math.round(okc/done*100):0,pk=P[cc],ua=!!pk.full;
  const nS=Q.filter(isSign).length,nM=Q.filter(isMark).length,nC=Q.filter(isScene).length;
  app.innerHTML=`<div class="hero"><div class="row"><div><div class="logo">🚗 ${T('logo')}</div><div class="tag">${ua?T('tag_ua'):T('tag')} · ${lang!=='uk'&&pk.nameLoc||pk.name}</div></div><div style="display:flex;gap:8px"><button class="theme" id="ct" title="${T('country')}">${pk.flag}</button>${pk.lcLabel&&pk.questions.some(x=>x.loc)?`<button class="theme" id="lg" title="${T('lang')}">${lang==='uk'?pk.lcLabel:'UA'}</button>`:''}<button class="theme" id="th">${document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}</button></div></div>
  <div class="pic">${['stop','yield','main','speed:50'].concat(ua?['pedCross']:[]).map(k=>sv(k)).join('')}</div></div>
  <div class="stats"><div class="stat"><b>${done}/${Q.length}</b><span>${T('learned')}</span></div><div class="stat"><b>${acc}%</b><span>${T('correct')}</span></div><div class="stat"><b>${streak()}🔥</b><span>${T('streak')}</span></div></div>
- <div class="grid"><button class="tile main" data-a="exam"><span class="ic">⏱</span><div><b>${ua?T('examU'):T('examT')}</b><small>${T('examS',{n:C.EXAM_QUESTIONS,m:C.EXAM_MINUTES,e:C.EXAM_MAX_ERRORS})}</small></div></button>
- ${ua?`<button class="tile main" data-a="route" style="background:linear-gradient(135deg,#0891b2,#2563eb)"><span class="ic">🚦</span><div><b>Маршрут: практика</b><small>12 ситуацій за кермом, оцінка помилок</small></div></button>`:''}
- <button class="tile main" data-a="sim" style="background:linear-gradient(135deg,#16a34a,#0891b2)"><span class="ic">🎮</span><div><b>${simL?simL.u.practice+': 22':'Практика: живі ситуації'}</b><small>${simL?simL.l[1][0]+' · '+simL.l[2][0]+' · '+simL.l[11][0]:'22 ситуації: світлофори, пішоходи, переїзд, спецтранспорт'}</small></div></button>
- <div class="grid g2"><button class="tile" data-a="rand"><span class="ic" style="background:#dbeafe">🎲</span><b>${T('train')}</b><small>${T('trainS')}</small></button>
- <button class="tile" data-a="mist"><span class="ic" style="background:#fee2e2">❗</span><b>${T('mist')}</b><small>${wrong?T('mistN',{n:wrong}):T('mistNone')}</small></button></div>
-  ${ua?`<button class="tile" data-a="ref"><div class="row"><div><b>📖 Довідник знаків і розмітки</b><small>Усі знаки з поясненнями — для швидкого вивчення</small></div><span style="font-size:22px">›</span></div></button>`:''}
- <button class="tile" data-a="new"><div class="row"><div><b>🆕 ${T('newQ')}</b><small>${T('newS',{n:Q.length-done})}</small></div><span style="font-size:22px">›</span></div></button></div>
- <h2>${T('topics')} <small>${TOPICS.length}</small></h2><div class="grid">${TOPICS.map((t,i)=>{const x=topicStat(t),[ic,c]=meta(t);return`<button class="topic" data-t="${i}"><span class="ti" style="background:${c}22">${ic}</span><div class="nm"><b>${esc(tn(t))}</b><div class="pbar"><i style="width:${x.d/x.n*100}%"></i></div></div><small>${x.ok}/${x.n}</small></button>`}).join('')}</div>
+ <div class="grid">${[['theory','📚',X.theory,X.thSub,'#7c3aed,#4f46e5'],['sim','🎮',X.practice,X.prSub,'#16a34a,#0891b2'],['exam','⏱',X.thExam,T('examS',{n:C.EXAM_QUESTIONS,m:C.EXAM_MINUTES,e:C.EXAM_MAX_ERRORS}),'#2563eb,#7c3aed'],['drive','🚗',X.drExam,X.drSub,'#ea580c,#db2777']].map(([k,ic,n,d,g])=>`<button class="tile main" data-a="${k}" style="background:linear-gradient(135deg,${g})"><span class="ic">${ic}</span><div><b>${esc(n)}</b><small>${esc(d)}</small></div></button>`).join('')}</div>
  <p class="foot">${ua?T('foot_ua'):esc((lang!=='uk'&&pk.noteLoc)||pk.note)+'<br>'+T('foot')}<br><a href="#" id="rs" style="color:inherit">${T('reset')}</a></p>`;
  $('#th').onclick=toggleTheme;$('#ct').onclick=pickCountry;if($('#lg'))$('#lg').onclick=()=>{S('pdr_lang_'+cc,lang==='uk'?'loc':'uk');setCountry(cc);home()};
  $('#rs').onclick=e=>{e.preventDefault();if(confirm(T('resetQ'))){localStorage.removeItem('pdr_stats3');localStorage.removeItem('pdr_days');home()}};
+ bind()}
+
+
+
+// обробники кнопок (головна й теорія)
+function bind(){
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>run(shuffle(Q.filter(q=>q.t===TOPICS[b.dataset.t])),{mode:'train',title:tn(TOPICS[b.dataset.t])}));
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,s=stats();
   if(a==='exam')run(shuffle(Q).slice(0,C.EXAM_QUESTIONS),{mode:'exam',end:Date.now()+C.EXAM_MINUTES*60000,title:T('examTitle')});
-  if(a==='route')startRoute();
-  if(a==='sim'){stopT();const cd=(window.COUNTRIES||[]).find(x=>x[0]===cc)||[];window.startSim(app,home,ua0()?null:Object.assign({name:cd[2]||'',flag:cd[1]||''},(window.SIM||{})[cc]||{code:cc,law:'ПДР країни'}),ua0()?{lang:'uk'}:{lang:lang==='uk'?'uk':P[cc].lc,alt:P[cc].lc,altLabel:P[cc].lcLabel,onLang:l=>{S('pdr_lang_'+cc,l==='uk'?'uk':'loc');setCountry(cc)}})}
+  if(a==='sim')openSim(false);
+  if(a==='drive')openSim(true);
+  if(a==='theory')theory();
   if(a==='rand')run(shuffle(Q).slice(0,20),{mode:'train',title:T('train')});
   if(a==='mist'){const l=Q.filter(q=>s[q.id]&&s[q.id].last===false);l.length?run(shuffle(l),{mode:'train',title:T('mist')}):alert(T('noMist'))}
   if(a==='new'){const l=Q.filter(q=>!s[q.id]);l.length?run(shuffle(l).slice(0,20),{mode:'train',title:T('newQ')}):alert(T('noNew'))}
   if(a==='signs')run(shuffle(Q.filter(isSign)).slice(0,30),{mode:'train',title:'Знаки'});
   if(a==='marks')run(shuffle(Q.filter(isMark)),{mode:'train',title:'Розмітка'});
   if(a==='scenes')run(shuffle(Q.filter(isScene)).slice(0,30),{mode:'train',title:'Хто проїде першим'});
-  if(a==='ref')reference()})}
+  if(a==='ref')reference()})
+}
+
+// Теорія: тести за темами та режими тренування
+function theory(){stopT();scrollTo(0,0);const X=window.PRX[lang!=='uk'?P[cc].lc:'uk']||window.PRX.uk,s=stats(),done=Q.filter(q=>s[q.id]).length,wrong=Q.filter(q=>s[q.id]&&s[q.id].last===false).length,ua=!!P[cc].full;
+ app.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(window.PRL?(window.PRL[lang!=='uk'?P[cc].lc:'uk']||window.PRL.uk).u.menu:'Меню')}</button><b>📚 ${esc(X.theory)}</b><span></span></div>
+ <div class="grid g2"><button class="tile" data-a="rand"><span class="ic" style="background:#dbeafe">🎲</span><b>${T('train')}</b><small>${T('trainS')}</small></button>
+ <button class="tile" data-a="mist"><span class="ic" style="background:#fee2e2">❗</span><b>${T('mist')}</b><small>${wrong?T('mistN',{n:wrong}):T('mistNone')}</small></button></div>
+ <div class="grid">${ua?`<button class="tile" data-a="ref"><div class="row"><div><b>📖 Довідник знаків і розмітки</b><small>Усі знаки з поясненнями — для швидкого вивчення</small></div><span style="font-size:22px">›</span></div></button>`:''}
+ <button class="tile" data-a="new"><div class="row"><div><b>🆕 ${T('newQ')}</b><small>${T('newS',{n:Q.length-done})}</small></div><span style="font-size:22px">›</span></div></button></div>
+ <h2>${T('topics')} <small>${TOPICS.length}</small></h2><div class="grid">${TOPICS.map((t,i)=>{const x=topicStat(t),[ic,c]=meta(t);return`<button class="topic" data-t="${i}"><span class="ti" style="background:${c}22">${ic}</span><div class="nm"><b>${esc(tn(t))}</b><div class="pbar"><i style="width:${x.d/x.n*100}%"></i></div></div><small>${x.ok}/${x.n}</small></button>`}).join('')}</div></div>`;
+ $('#bk').onclick=home;bind()}
+// запуск практики / практичного іспиту
+function openSim(exam){stopT();scrollTo(0,0);const cd=(window.COUNTRIES||[]).find(x=>x[0]===cc)||[];
+ const prof=ua0()?null:Object.assign({name:cd[2]||'',flag:cd[1]||''},(window.SIM||{})[cc]||{code:cc,law:'ПДР країни'});
+ const o=ua0()?{lang:'uk'}:{lang:lang==='uk'?'uk':P[cc].lc,alt:P[cc].lc,altLabel:P[cc].lcLabel,onLang:l=>{S('pdr_lang_'+cc,l==='uk'?'uk':'loc');setCountry(cc)}};
+ o.exam=exam;if(exam&&ua0())o.extra={label:'🚦 Маршрут із рішеннями (знаки, хто перший)',run:()=>startRoute()};
+ window.startSim(app,home,prof,o)}
 
 // Практика: маршрут із рішеннями (навчальна оцінка, не офіційні критерії ТСЦ)
 function startRoute(){stopT();const P=window.ROUTE_POOL||[],pick=(g,n)=>shuffle(P.filter(x=>x.g===g)).slice(0,n);

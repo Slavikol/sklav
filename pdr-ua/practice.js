@@ -121,10 +121,11 @@ window.startSim=function(root,onExit,prof,opt){
  const stop=()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku)};
  const kd=e=>{const k=e.key;if(k==='ArrowUp'||k==='w')keys.gas=1;if(k==='ArrowDown'||k==='s'||k===' ')keys.brake=1;if((k==='ArrowLeft'||k==='q')&&!e.repeat){S&&(S.sig=S.sig==='L'?null:'L');upd()}if((k==='ArrowRight'||k==='e')&&!e.repeat){S&&(S.sig=S.sig==='R'?null:'R');upd()}if(['ArrowUp','ArrowDown',' '].includes(k))e.preventDefault()};
  const ku=e=>{const k=e.key;if(k==='ArrowUp'||k==='w')keys.gas=0;if(k==='ArrowDown'||k==='s'||k===' ')keys.brake=0};
- let S=null,L=null,ctx=null;
+ let S=null,L=null,ctx=null,R=null;const SEG=580;
+ const X=()=>(window.PRX&&(PRX[lang]||PRX.uk))||{};
  const langBtn=()=>alt?`<button class="btn ghost sm" id="lgp">${lang==='uk'?esc(opt.altLabel||alt.toUpperCase()):'UA'}</button>`:'<span></span>';
  const bindLang=redo=>{const b=root.querySelector('#lgp');if(b&&alt)b.onclick=()=>{lang=lang==='uk'?alt:'uk';opt.onLang&&opt.onLang(lang);redo()}};
- function menu(){stop();S=null;const done=LVS().filter(l=>prog[l.id]).length;
+ function menu(){stop();S=null;R=null;const done=LVS().filter(l=>prog[l.id]).length;
   root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('menu'))}</button><b>🎮 ${esc(U('practice'))} ${esc(P.flag||'')}</b>${langBtn()}</div>
   <p class="mut" style="font-size:13px">${esc(U('rules'))}: <b>${esc(P.law)}</b>. ${esc(U('town'))}: ${P.town} ${esc(unitL())}.${MIR?' ⚠️ <b>'+esc(U('lefthand'))+'</b>':''}</p>
   <p class="mut" style="font-size:14px">${esc(U('intro'))}</p><p style="font-weight:700">✅ ${done}/${LVS().length}</p>
@@ -146,10 +147,10 @@ window.startSim=function(root,onExit,prof,opt){
  function intro(){reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';const r=refTxt(L);
   ov.innerHTML=`<div class="simcard"><h3>${num(L)}. ${esc(LT(L,0))}</h3><p>${esc(LT(L,1))}</p><p class="mut" style="font-size:13px">💡 ${esc(LT(L,2))}${r?'<br>'+esc(U('article'))+' ('+esc(P.law)+'): '+esc(r):''}</p><button class="btn" id="go">${esc(U('go'))}</button></div>`;
   ov.querySelector('#go').onclick=()=>{ov.style.display='none';start()}}
- function start(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else finish()};raf=requestAnimationFrame(loop)}
+ function start(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else (R?finishExam():finish())};raf=requestAnimationFrame(loop)}
  const add=(key,grave,extra)=>{const k=/^sp/.test(key)?key:key;if(S.viol.some(v=>v.key===k))return;let text;
   if(key==='rule'){text=LT(L,2);const r=refTxt(L);if(r)text+=' ('+r+')'}else if(key==='sig')text=U(extra==='L'?'sigL':'sigR');else if(key==='dist')text=U('dist');else text=U('speed').replace('{v}',extra).replace('{l}',S.lim).replace(/\{u\}/g,unitL());
-  S.viol.push({key:k,text,grave});toast((grave?'⛔ ':'⚠️ ')+text)};
+  S.viol.push({key:k,text,grave});if(R)R.viol.push({text,grave,seg:R.i+1,title:LT(L,0)});toast((grave?'⛔ ':'⚠️ ')+text)};
  let toastT=0,toastMsg='';const toast=m=>{toastMsg=m;toastT=3.5};
  function step(dt){S.t+=dt;S.prevS=S.s;
   let lim=L.limit;if(L.limits)for(const [s0,l] of L.limits)if(S.s>=s0)lim=l;S.lim=mapLim(lim);
@@ -170,8 +171,10 @@ window.startSim=function(root,onExit,prof,opt){
   // правила
   L.check&&L.check(S,add);
   const over=S.disp-S.lim;if(over>4*P.uf)S.speedT+=dt;else S.speedT=Math.max(0,S.speedT-dt);if(S.speedT>1.6){add('sp'+S.lim,false,Math.round(S.disp));S.speedT=0}
+  if(R){const bad=S.crash||R.viol.some(v=>v.grave);if(bad){S.done=true;return}if(S.s>=L.end){if(R.i+1>=R.list.length){S.done=true;return}nextSeg()}return}
   if(S.crash||S.s>=L.end)S.done=true}
- function extras(c){
+ function nextSeg(){const v=S.v,turn=!!L.round;R.i++;L=LV.find(x=>x.id===R.list[R.i]);if(!L.deco)L.deco=decos(L);reset();S.v=turn?0:v;S.s=0;S.me=L.player.at(0);R.fade=turn?.7:0;upd()}
+ function extras(c,L){
   if(L.cyc){c.fillStyle='#b91c1c';c.fillRect(CX-LW/2,L.cyc-14,LW,28);c.fillStyle='#fff';for(let i=0;i<7;i++){c.fillRect(CX-LW/2+i*10+2,L.cyc-18,6,5);c.fillRect(CX-LW/2+i*10+2,L.cyc+13,6,5)}}
   if(L.zebraV){c.fillStyle='#fff';for(let i=0;i<7;i++)c.fillRect(L.zebraV-14,CY-LW/2+i*10+2,28,6)}
   if(L.busStop){c.fillStyle='#4b5563';c.fillRect(CX+LW/2,L.busStop-55,22,110);c.fillStyle='#facc15';c.fillRect(CX+LW/2+22,L.busStop-40,5,80)}
@@ -183,16 +186,22 @@ window.startSim=function(root,onExit,prof,opt){
  function person(c,p){if(p.ball){c.fillStyle='#ef4444';c.beginPath();c.arc(p.x,p.y,5,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();return}
   if(p.bike){c.strokeStyle='#111';c.lineWidth=2;[-8,8].forEach(d=>{c.beginPath();c.arc(p.x+d,p.y,4.5,0,7);c.stroke()});c.beginPath();c.moveTo(p.x-8,p.y);c.lineTo(p.x+8,p.y);c.stroke()}
   drawPed(c,p.x,p.y,S.t);if(p.worker){c.fillStyle='#fde047';c.beginPath();c.arc(p.x,p.y,4,0,7);c.fill()}}
- function draw(){if(!ctx)return;const c=ctx;if(!S)reset();c.save();if(MIR){c.translate(W,0);c.scale(-1,1)}drawWorld(c,L,S);extras(c);
+ function draw(){if(!ctx)return;const c=ctx;if(!S)reset();c.save();if(MIR){c.translate(W,0);c.scale(-1,1)}let camY=0;if(R){const m=S.me||L.player.at(0);camY=450-m.y;c.fillStyle='#6fae55';c.fillRect(0,0,W,H);c.translate(0,camY);
+   const dum={t:0,s:0};[[R.i+1,-SEG],[R.i-1,SEG]].forEach(([k,off])=>{const id=R.list[k];if(!id)return;const N=LV.find(x=>x.id===id);if(!N.deco)N.deco=decos(N);c.save();c.translate(0,off);drawWorld(c,N,dum);extras(c,N);c.restore()})}
+  if(R&&R.i===0){c.fillStyle='#4b5563';c.fillRect(CX-LW/2,H-12,LW,SEG);c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([14,12]);c.beginPath();c.moveTo(CX,H);c.lineTo(CX,H+SEG);c.stroke();c.setLineDash([])}
+  drawWorld(c,L,S);extras(c,L);
   if(L.train&&S.train){c.fillStyle='#374151';c.fillRect(S.train.x,L.rail-15,260,30);c.fillStyle='#9ca3af';for(let i=0;i<9;i++)c.fillRect(S.train.x+8+i*28,L.rail-9,18,18);c.fillStyle='#fde047';c.fillRect(S.train.x+256,L.rail-10,4,6);c.fillRect(S.train.x+256,L.rail+4,4,6)}
   if(!S.npcs.length&&(L.stat||L.lead||L.bus)&&S.t===0){(L.stat||[]).forEach(o=>actor(c,{x:o.x,y:o.y,a:o.a!=null?o.a:-Math.PI/2,col:o.col}));if(S.lead)actor(c,S.lead);if(S.bus)actor(c,{x:S.bus.x,y:S.bus.y,col:'#facc15',kind:'bus'})}
   S.npcs.forEach(n=>actor(c,n));S.peds.forEach(p=>person(c,p));
   const me=S.me||L.player.at(0);drawCar(c,me.x,me.y,me.a,'#e11d2e',{brake:S.brake,sig:MIR?(S.sig==='L'?'R':S.sig==='R'?'L':null):S.sig,t:S.t});
-  if(L.fog){const g=c.createRadialGradient(me.x,me.y-40,50,me.x,me.y-40,230);g.addColorStop(0,'rgba(215,222,230,0)');g.addColorStop(1,'rgba(215,222,230,.94)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  if(L.fog){const g=c.createRadialGradient(me.x,me.y-40,50,me.x,me.y-40,230);g.addColorStop(0,'rgba(215,222,230,0)');g.addColorStop(1,'rgba(215,222,230,.94)');c.fillStyle=g;c.fillRect(0,-camY,W,H)}
   c.restore();
   c.fillStyle='rgba(15,23,42,.82)';c.beginPath();c.roundRect(10,10,100,46,10);c.fill();c.fillStyle='#fff';c.font='700 22px system-ui';c.fillText(Math.round(S.disp||0),20,40);c.font='11px system-ui';c.fillStyle='#94a3b8';c.fillText(unitL(),60,40);
   const lm=S.lim||mapLim(L.limit);c.fillStyle='#fff';c.beginPath();c.arc(W-34,34,22,0,7);c.fill();c.strokeStyle='#d9202c';c.lineWidth=5;c.stroke();c.fillStyle='#111';c.font='800 18px Arial';c.textAlign='center';c.fillText(lm,W-34,40);c.textAlign='left';
   if(S.sig){c.fillStyle='#fb923c';c.font='700 20px system-ui';if(Math.floor((S.t||0)*3)%2===0)c.fillText(S.sig==='L'?'◀':'▶',S.sig==='L'?120:138,40)}
+  if(R){const x=X();c.font='700 12px system-ui';const head=`${x.segment} ${R.i+1}/${R.list.length} · ${LT(L,0)}`;c.font='600 12px system-ui';const words=('🗣 '+LT(L,1)).split(' '),lines=[''];for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(c.measureText(t).width>W-40&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t}
+   const hh=24+lines.length*15;c.fillStyle='rgba(30,58,138,.92)';c.beginPath();c.roundRect(10,62,W-20,hh,10);c.fill();c.fillStyle='#bfdbfe';c.font='700 11px system-ui';c.fillText(head.length>60?head.slice(0,58)+'…':head,20,77);c.fillStyle='#fff';c.font='600 12px system-ui';lines.forEach((t,i)=>c.fillText(t,20,93+i*15));
+   if(R.fade>0){c.fillStyle='rgba(15,23,42,'+Math.min(1,R.fade*2)+')';c.fillRect(0,62+hh+4,W,H);R.fade-=.016}}
   if(toastT>0){toastT-=.016;c.font='600 13px system-ui';const words=toastMsg.split(' '),lines=[''];for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(c.measureText(t).width>W-48&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t}
    const hh=lines.length*17+16;c.fillStyle='rgba(15,23,42,.92)';c.beginPath();c.roundRect(12,H-hh-14,W-24,hh,10);c.fill();c.fillStyle='#fff';c.textAlign='center';lines.forEach((t,i)=>c.fillText(t,W/2,H-hh+8+i*17));c.textAlign='left'}}
  function finish(){stop();window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);const g=S.viol.filter(v=>v.grave).length,m=S.viol.length-g,pass=!S.crash&&g===0&&m<=1;
@@ -203,6 +212,40 @@ window.startSim=function(root,onExit,prof,opt){
   <p class="mut" style="font-size:12px">${esc(U('grade'))}</p>
   <button class="btn" id="again">${esc(U('again'))}</button><p></p>${nextL(L.id)?`<button class="btn ghost" id="nxt">${esc(U('next'))} →</button><p></p>`:''}<button class="btn ghost" id="lv">${esc(U('list'))}</button></div>`;
   ov.querySelector('#again').onclick=()=>{ov.style.display='none';intro()};const nx=ov.querySelector('#nxt');if(nx)nx.onclick=()=>level(nextL(L.id).id);ov.querySelector('#lv').onclick=menu}
- menu();
- return{level,menu,keys,LV,get S(){return S}}};
+
+ const ek='pdr_drive'+(UAP?'':'_'+P.code);
+ const best=()=>{try{return JSON.parse(localStorage.getItem(ek)||'{}')}catch{return{}}};
+ const allowed=a=>a.filter(i=>!P.skip.includes(i));
+ const ROUTES=()=>[['r1',X().r1,allowed([1,2,6,13,4,15,7,12,17,9,5])],['r2',X().r2,allowed([3,14,8,18,21,16,19,11,20,10,22])],['r3',X().r3,allowed(LV.map(l=>l.id))],['rr',X().rr,null]];
+ function examMenu(){stop();S=null;R=null;const x=X(),b=best();
+  root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('menu'))}</button><b>🚗 ${esc(x.drExam)} ${esc(P.flag||'')}</b>${langBtn()}</div>
+  <p class="mut" style="font-size:14px">${esc(x.rules)}</p><div class="grid">${ROUTES().map(([k,n,l],i)=>`<button class="topic" data-r="${i}"><span class="ti" style="background:#16a34a22">🛣</span><div class="nm"><b>${esc(n)}</b><small>📍 ${l?l.length:12}</small></div><span>${b[k]?'✅':'›'}</span></button>`).join('')}</div>
+  ${opt.extra?`<p></p><button class="btn ghost" id="ex">${esc(opt.extra.label)}</button>`:''}</div>`;
+  root.querySelector('#bk').onclick=()=>{stop();onExit()};const e=root.querySelector('#ex');if(e&&opt.extra)e.onclick=opt.extra.run;
+  root.querySelectorAll('[data-r]').forEach(bt=>bt.onclick=()=>drive(+bt.dataset.r));bindLang(examMenu)}
+ function drive(ri){stop();const [key,name,fixed]=ROUTES()[ri];let list=fixed;if(!list){list=allowed(LV.map(l=>l.id));for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}list=list.slice(0,12)}
+  R={ri,key,name,list,i:0,viol:[],fade:0};L=LV.find(x=>x.id===list[0]);if(!L.deco)L.deco=decos(L);
+  root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('list'))}</button><b>🚗 ${esc(name)}</b>${langBtn()}</div>
+  <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><div id="ov" class="simov"></div></div>
+  <div class="ctl"><button class="cb brake" id="bb">${esc(U('brake'))}</button><button class="cb sig" id="bl">◀ ${esc(U('left'))}</button><button class="cb sig" id="br">${esc(U('right'))} ▶</button><button class="cb gas" id="bg">${esc(U('gas'))}</button></div>
+  <p class="mut center" style="font-size:12px;margin-top:8px">${esc(U('keys'))}</p></div>`;
+  ctx=root.querySelector('#cv').getContext('2d');root.querySelector('#bk').onclick=examMenu;bindLang(()=>drive(ri));
+  const hold=(id,k)=>{const b=root.querySelector(id);const on=e=>{e.preventDefault();keys[k]=1;b.classList.add('on')},off=()=>{keys[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))};
+  hold('#bg','gas');hold('#bb','brake');
+  root.querySelector('#bl').onclick=()=>{if(S)S.sig=S.sig==='L'?null:'L';upd()};root.querySelector('#br').onclick=()=>{if(S)S.sig=S.sig==='R'?null:'R';upd()};
+  keys.gas=0;keys.brake=0;window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
+  reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';
+  ov.innerHTML=`<div class="simcard"><h3>${esc(name)}</h3><p>${esc(X().rules)}</p><button class="btn" id="go">${esc(U('go'))}</button></div>`;
+  ov.querySelector('#go').onclick=()=>{ov.style.display='none';toastT=0;startDrive()}}
+ function startDrive(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else finishExam()};raf=requestAnimationFrame(loop)}
+ function finishExam(){stop();const x=X(),g=R.viol.filter(v=>v.grave).length,m=R.viol.length-g,pass=!S.crash&&g===0&&m<=3;
+  if(pass){const b=best();b[R.key]=1;try{localStorage.setItem(ek,JSON.stringify(b))}catch{}}
+  const ov=root.querySelector('#ov');ov.style.display='flex';
+  ov.innerHTML=`<div class="simcard"><div class="big ${pass?'pass':'fail'}" style="font-size:28px">${S.crash?'💥 '+esc(U('accident')):(pass?'✅ '+esc(U('passed')):'❌ '+esc(U('failed')))}</div>
+  <p><b>${esc(x.segment)} ${Math.min(R.i+1,R.list.length)}/${R.list.length}</b></p>${S.crash?`<p>${esc(U(S.crash))} (${esc(LT(L,0))})<br>💡 ${esc(LT(L,2))}</p>`:''}
+  <div style="font-size:13px">${R.viol.length?R.viol.map(v=>`<div style="text-align:left;margin:5px 0">${v.grave?'⛔':'⚠️'} <b>${v.seg}. ${esc(v.title)}:</b> ${esc(v.text)}</div>`).join(''):(S.crash?'':esc(U('clean')))}</div>
+  <p></p><button class="btn" id="again">${esc(U('again'))}</button><p></p><button class="btn ghost" id="lv">${esc(U('list'))}</button></div>`;
+  const ri=R.ri;ov.querySelector('#again').onclick=()=>drive(ri);ov.querySelector('#lv').onclick=examMenu}
+ if(opt.exam)examMenu();else menu();
+ return{level,menu,keys,LV,examMenu,drive,get S(){return S},get R(){return R}}};
 })();
