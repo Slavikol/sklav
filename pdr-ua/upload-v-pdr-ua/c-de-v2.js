@@ -1,0 +1,68 @@
+// Німеччина (2-й блок): ПЕРЕВІРЕНО за StVO (gesetze-im-internet.de, §§ 27–46; завантажено 3 грудня 2026).
+(()=>{
+const V=window.mkVer('de',{uk:['Вірно','Невірно'],loc:['Richtig','Falsch']},'StVO');
+V('Світлофори і регулювальник',[
+["світлофори мають перевагу над правилами переваги й знаками пріоритету","Lichtzeichen gehen Vorrangregeln und Vorrang regelnden Verkehrszeichen vor.",1,"§ 37 Abs. 1"],
+["за 10 м до світлофора зупинятись заборонено, якщо авто його закриває","Bis zu 10 m vor einem Lichtzeichen darf man nicht halten, wenn es dadurch verdeckt wird.",1,"§ 37 Abs. 1"],
+["послідовність кольорів світлофора: зелений, жовтий, червоний, червоний із жовтим, зелений; червоний зверху, жовтий посередині, зелений знизу","Wechsellichtzeichen haben die Farbfolge Grün – Gelb – Rot – Rot und Gelb – Grün.",1,"§ 37 Abs. 2"],
+["жовтий означає «перед перехрестям чекай наступного сигналу»","Gelb ordnet an: „Vor der Kreuzung auf das nächste Zeichen warten“.",1,"§ 37 Abs. 2 Nr. 1"],
+["червоний означає «стоп перед перехрестям»","Rot ordnet an: „Halt vor der Kreuzung“.",1,"§ 37 Abs. 2 Nr. 1"],
+["після зупинки на червоний праворуч можна повернути, якщо поруч з червоним є табличка із зеленою стрілкою","Nach dem Anhalten ist das Abbiegen nach rechts auch bei Rot erlaubt, wenn ein Grünpfeil angebracht ist.",1,"§ 37 Abs. 2 Nr. 1"],
+["при повороті за зеленою стрілкою слід їхати з правої смуги й не створювати небезпеки для інших","Wer ein Fahrzeug führt, darf nur aus dem rechten Fahrstreifen abbiegen und darf niemanden behindern oder gefährden.",1,"§ 37 Abs. 2 Nr. 1"],
+["зелена стрілка зліва за перехрестям означає, що зустрічний рух зупинено червоним","Ein grüner Pfeil links hinter der Kreuzung zeigt an, dass der Gegenverkehr durch Rotlicht angehalten ist.",1,"§ 37 Abs. 2 Nr. 1"],
+["на зелений можна їхати, а ліворуч повертати лише не заважаючи трамваям","Grün: Der Verkehr ist freigegeben; links nur, wenn er Schienenfahrzeuge nicht behindert.",1,"§ 37 Abs. 2 Nr. 1"],
+["жодне із цих сигналів не звільняє від обов’язку бути уважним","Keines dieser Zeichen entbindet von der Sorgfaltspflicht.",1,"§ 37 Abs. 2 Nr. 1"],
+["світлофор може показувати лише жовтий і червоний кольори","Lichtzeichenanlagen können auf die Farbfolge Gelb-Rot beschränkt sein.",1,"§ 37 Abs. 2 Nr. 3"],
+["для кожної з кількох розмічених смуг може подаватися свій сигнал","Für jeden von mehreren markierten Fahrstreifen kann ein eigenes Lichtzeichen gegeben werden.",1,"§ 37 Abs. 2 Nr. 4"],
+["якщо сигнал діє лише для пішоходів чи лише для велосипедистів, це показує відповідний символ","Gelten die Lichtzeichen nur für zu Fuß Gehende oder Rad Fahrende, wird das durch das Sinnbild angezeigt.",1,"§ 37 Abs. 2 Nr. 5"],
+["якщо зелений змінюється на червоний, коли пішохід уже переходить, він має продовжити перехід швидко","Wechselt Grün auf Rot, haben zu Fuß Gehende ihren Weg zügig fortzusetzen.",1,"§ 37 Abs. 2 Nr. 5"],
+["велосипедист виконує сигнали світлофорів для руху транспорту, якщо немає окремих для велосипедів","Wer ein Rad fährt, hat die Lichtzeichen für den Fahrverkehr zu beachten.",1,"§ 37 Abs. 2 Nr. 6"],
+["червоні перехресні діагоналі над смугою означають «смугою користуватись не можна»","Rote gekreuzte Schrägbalken ordnen an: „Der Fahrstreifen darf nicht benutzt werden“.",1,"§ 37 Abs. 3"],
+["зелена стрілка вниз над смугою — «смуга вільна для руху»","Ein grüner, nach unten gerichteter Pfeil bedeutet: Der Verkehr auf dem Fahrstreifen ist freigegeben.",1,"§ 37 Abs. 3"],
+["жовта блимаюча стрілка по діагоналі вниз — «перебудуйся у напрямку стрілки»","Ein gelb blinkender, schräg nach unten gerichteter Pfeil ordnet an: „Fahrstreifen in Pfeilrichtung wechseln“.",1,"§ 37 Abs. 3"]]);
+V('ДТП і перша допомога',[
+["учасник ДТП негайно зупиняється, убезпечує рух, з’ясовує наслідки й допомагає потерпілим","Nach einem Verkehrsunfall: unverzüglich halten, den Verkehr sichern, Unfallfolgen feststellen, Verletzten helfen.",1,"§ 34 Abs. 1 Nr. 1–4"],
+["при незначній шкоді слід негайно звільнити проїзну частину","Bei geringfügigem Schaden unverzüglich beiseite fahren.",1,"§ 34 Abs. 1 Nr. 2"],
+["учасник ДТП на вимогу називає ім’я й адресу та показує посвідчення й техпаспорт, і дає відомості про страхування","Auf Verlangen Name, Anschrift, Führerschein, Fahrzeugschein und Angaben zur Haftpflichtversicherung.",1,"§ 34 Abs. 1 Nr. 5"],
+["слід залишатись на місці ДТП, доки не встановлено особи та участь, або чекати розумний час і залишити свої дані","Am Unfallort bleiben, bis die Feststellungen ermöglicht sind, oder angemessene Zeit warten und Namen und Anschrift hinterlassen.",1,"§ 34 Abs. 1 Nr. 6"],
+["слід прибирати сліди ДТП лише після потрібних встановлень","Unfallspuren dürfen nicht beseitigt werden, bevor die notwendigen Feststellungen getroffen worden sind.",1,"§ 34 Abs. 3"],
+["учасником ДТП вважається кожен, чия поведінка могла сприяти ДТП","Beteiligt ist jede Person, deren Verhalten nach den Umständen zum Unfall beigetragen haben kann.",1,"§ 34 Abs. 2"]]);
+V('Автомагістраль і особливі умови',[
+["синє миготіння разом із сиреною дозволене лише коли потрібна найвища поспішність: порятунок життя, відвернення небезпеки чи переслідування","Blaues Blinklicht zusammen mit dem Einsatzhorn nur bei höchster Eile.",1,"§ 38 Abs. 1"],
+["синє миготіння із сиреною означає: «усі інші негайно звільніть дорогу»","Es ordnet an: „Alle übrigen Verkehrsteilnehmer haben sofort freie Bahn zu schaffen“.",1,"§ 38 Abs. 1"],
+["синє миготіння без сирени дозволене лише обладнаним ТЗ для попередження на місці ДТП, при виїздах чи супроводі","Blaues Blinklicht allein nur zur Warnung an Unfall- oder Einsatzstellen, bei Einsatzfahrten oder Begleitung.",1,"§ 38 Abs. 2"],
+["жовте миготіння попереджає про небезпеку; може бути стаціонарним або на ТЗ","Gelbes Blinklicht warnt vor Gefahren.",1,"§ 38 Abs. 3"],
+["жовте миготіння на ТЗ дозволене для попередження про роботи, ДТП, дуже повільні чи негабаритні ТЗ","Von Fahrzeugen aus nur vor Arbeits- oder Unfallstellen, ungewöhnlich langsamen oder breiten/langen Fahrzeugen.",1,"§ 38 Abs. 3"],
+["пішохідні групи дітей і молоді ідуть тротуарами, де це можливо","Kinder- und Jugendgruppen zu Fuß müssen, soweit möglich, die Gehwege benutzen.",1,"§ 27 Abs. 1"],
+["понад 15 велосипедистів можуть створити замкнену групу й їхати по двоє поруч по проїзній частині","Mehr als 15 Rad Fahrende dürfen einen geschlossenen Verband bilden und zu zweit nebeneinander fahren.",1,"§ 27 Abs. 1"],
+["замкнена група мусить за потреби лишати проміжки для іншого руху","Verbände müssen in angemessenen Abständen Zwischenräume für den übrigen Verkehr frei lassen.",1,"§ 27 Abs. 2"],
+["по мостах колони не ходять у ногу","Auf Brücken darf nicht im Gleichschritt marschiert werden.",1,"§ 27 Abs. 6"],
+["свійських тварин, що можуть створити небезпеку, слід тримати подалі від дороги; їх ведуть придатні особи","Haus- und Stalltiere, die den Verkehr gefährden können, sind von der Straße fernzuhalten.",1,"§ 28 Abs. 1"],
+["з автомобіля тварин водити заборонено, з велосипеда — лише собак","Es ist verboten, Tiere von Kraftfahrzeugen aus zu führen; von Fahrrädern aus nur Hunde.",1,"§ 28 Abs. 1"],
+["при гоні худоби спереду має бути біле світло, що не засліплює, а в кінці червоне","Beim Treiben von Vieh vorn weißes, nicht blendendes Licht, am Ende rotes.",1,"§ 28 Abs. 2"],
+["заходи, що використовують дорогу понад звичне (наприклад, перегони), потребують дозволу","Veranstaltungen, für die Straßen mehr als verkehrsüblich in Anspruch genommen werden, bedürfen der Erlaubnis.",1,"§ 29 Abs. 2"],
+["ТЗ із габаритами чи навантаженням понад дозволені межі потребують дозволу на рух","Verkehr mit Fahrzeugen, deren Abmessungen, Achslasten oder Gesamtmassen die zugelassenen Grenzen überschreiten, bedarf der Erlaubnis.",1,"§ 29 Abs. 3"],
+["вантажівкам понад 7,5 т і причепам до них у неділі й свята з 0:00 до 22:00 їхати з комерційним вантажем заборонено","An Sonn- und Feiertagen von 0.00 bis 22.00 Uhr dürfen Lkw über 7,5 t gewerbliche Güterbeförderung nicht durchführen.",1,"§ 30 Abs. 3"],
+["зайвий шум і шкідливі викиди заборонені; не можна без потреби тримати мотор працюючим чи гучно грюкати дверима","Unnötiger Lärm und vermeidbare Abgasbelästigungen sind verboten.",1,"§ 30 Abs. 1"],
+["безцільно їздити туди-сюди в населеному пункті, коли це заважає іншим, заборонено","Unnützes Hin- und Herfahren ist innerhalb geschlossener Ortschaften verboten, wenn andere belästigt werden.",1,"§ 30 Abs. 1"],
+["спорт і ігри на проїзній частині, узбіччі та велодоріжках заборонені, окрім позначених знаком","Sport und Spiel auf der Fahrbahn, den Seitenstreifen und auf Radwegen sind nicht erlaubt.",1,"§ 31 Abs. 1"],
+["заборонено забруднювати дорогу чи залишати на ній предмети, що можуть створити небезпеку; винний усуває їх негайно й позначає","Es ist verboten, die Straße zu beschmutzen oder Gegenstände dort liegen zu lassen; unverzüglich beseitigen und kenntlich machen.",1,"§ 32 Abs. 1"],
+["торгівля й гучномовці на дорозі заборонені, а також реклама поза населеним пунктом, що відволікає","Verboten ist der Betrieb von Lautsprechern und das Anbieten von Waren auf der Straße.",1,"§ 33 Abs. 1"],
+["рекламу, схожу на дорожні знаки, розміщувати заборонено","Einrichtungen, die Verkehrszeichen gleichen oder mit ihnen verwechselt werden können, dürfen nicht angebracht werden.",1,"§ 33 Abs. 2"],
+["поліція, пожежна, митниця й деякі інші служби звільнені від правил руху, якщо цього нагально вимагає виконання службових завдань","Polizei, Feuerwehr, Zolldienst sind von den Vorschriften befreit, soweit dies zur Erfüllung hoheitlicher Aufgaben dringend geboten ist.",1,"§ 35 Abs. 1"]]);
+V('Знаки: пріоритет і заборони',[
+["знаки поділяються на попереджувальні, заборонно-наказові й вказівні","Verkehrszeichen sind Gefahrzeichen, Vorschriftzeichen und Richtzeichen.",1,"§ 39 Abs. 2"],
+["знаки мають перевагу над загальними правилами руху","Regelungen durch Verkehrszeichen gehen den allgemeinen Verkehrsregeln vor.",1,"§ 39 Abs. 2"],
+["знаки зазвичай стоять праворуч, а для окремих смуг — над ними","Als Schilder stehen sie regelmäßig rechts; gelten sie nur für einzelne Fahrstreifen, sind sie darüber angebracht.",1,"§ 39 Abs. 2"],
+["додаткові таблички — теж знаки; чорні символи на білому тлі з чорною рамкою, зазвичай під знаком","Zusatzzeichen sind Verkehrszeichen und stehen in der Regel unter dem Verkehrszeichen.",1,"§ 39 Abs. 3"],
+["у населеному пункті поза дорогами з пріоритетом слід очікувати зони 30 та велозони","Innerhalb geschlossener Ortschaften ist abseits der Vorfahrtstraßen mit Tempo 30-Zonen zu rechnen.",1,"§ 39 Abs. 1a"],
+["розмітка зазвичай біла; тимчасова — жовта і скасовує білу","Markierungen sind grundsätzlich weiß; als vorübergehend gültige gelb; dann heben sie die weißen auf.",1,"§ 39 Abs. 5"],
+["знаки на ТЗ діють і під час руху й мають перевагу над стаціонарними","Verkehrszeichen an einem Fahrzeug gelten auch in Bewegung und gehen ortsfesten vor.",1,"§ 39 Abs. 6"],
+["попереджувальні знаки закликають до підвищеної уваги, насамперед до зниження швидкості","Gefahrzeichen mahnen zu erhöhter Aufmerksamkeit, insbesondere zur Verringerung der Geschwindigkeit.",1,"§ 40 Abs. 1"],
+["поза населеним пунктом попереджувальні знаки зазвичай стоять за 150–250 м до небезпеки","Außerhalb geschlossener Ortschaften stehen sie im Allgemeinen 150 bis 250 m vor den Gefahrstellen.",1,"§ 40 Abs. 2"],
+["у населеному пункті попереджувальні знаки стоять зазвичай коротко перед небезпечним місцем","Innerhalb geschlossener Ortschaften stehen sie im Allgemeinen kurz vor der Gefahrstelle.",1,"§ 40 Abs. 3"],
+["вимоги заборонно-наказових знаків слід виконувати з місця, де вони стоять","Vorschriftzeichen stehen dort, wo oder von wo an die Anordnung zu befolgen ist.",1,"§ 41 Abs. 2"],
+["вказівні знаки можуть містити розпорядження — їх теж слід виконувати","Richtzeichen können auch Ge- oder Verbote enthalten; sie sind zu befolgen.",1,"§ 42 Abs. 1, 2"],
+["бар’єри, стовпчики й червоно-білі огородження — транспортні пристрої; позначені ними ділянки не можна проїжджати","Die durch Verkehrseinrichtungen gekennzeichneten Straßenflächen darf man nicht befahren.",1,"§ 43 Abs. 3"],
+["пристрої організації руху мають перевагу над загальними правилами","Regelungen durch Verkehrseinrichtungen gehen den allgemeinen Verkehrsregeln vor.",1,"§ 43 Abs. 2"]]);
+})();

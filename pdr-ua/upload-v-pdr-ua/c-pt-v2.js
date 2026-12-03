@@ -1,0 +1,65 @@
+// Португалія (2-й блок): ПЕРЕВІРЕНО за републікацією Código da Estrada (DL 114/94 у ред. DL 102-B/2020, ansr.pt; завантажено 3 грудня 2026). Пізніші зміни слід звіряти окремо.
+(()=>{
+const V=window.mkVer('pt',{uk:['Вірно','Невірно'],loc:['Verdadeiro','Falso']},'Código da Estrada');
+V('Перехрестя і пріоритет',[
+["на перехресті водій дає дорогу ТЗ, що наближаються праворуч","Nos cruzamentos o condutor deve ceder a passagem aos veículos que se lhe apresentem pela direita.",1,"art. 30.º n.º 1"],
+["водій, що виїжджає з паркінгу, АЗС або приватної ділянки, завжди дає дорогу","Deve sempre ceder a passagem o condutor que saia de um parque de estacionamento, zona de abastecimento ou prédio.",1,"art. 31.º n.º 1 a"],
+["той, хто в’їжджає на автомагістраль по з’їзду, завжди дає дорогу","Deve ceder a passagem quem entre numa autoestrada pelos ramais de acesso.",1,"art. 31.º n.º 1 b"],
+["той, хто в’їжджає на кільце, завжди дає дорогу","Deve ceder a passagem quem entre numa rotunda.",1,"art. 31.º n.º 1 c"],
+["слід давати дорогу ТЗ, що виїжджають із залізничного переїзду","Todo o condutor é obrigado a ceder a passagem aos veículos que saiam de uma passagem de nível.",1,"art. 31.º n.º 2"],
+["військовим і поліцейським колонам слід давати дорогу","Os condutores devem ceder a passagem às colunas militares e escoltas policiais.",1,"art. 32.º n.º 1"],
+["на перехрестях слід давати дорогу транспорту на рейках","Nos cruzamentos devem ceder passagem aos veículos que se desloquem sobre carris.",1,"art. 32.º n.º 2"],
+["велосипедам, що перетинають дорогу на позначених переходах, слід давати дорогу","Os condutores devem ceder passagem aos velocípedes nas passagens assinaladas.",1,"art. 32.º n.º 3"],
+["якщо роз’їзд неможливий, дорогу дає той, хто приїхав пізніше, а на крутому схилі — той, хто спускається","Deve ceder a passagem o condutor que chegar depois ao troço, ou o que desce em via de forte inclinação.",1,"art. 33.º n.º 1 b"],
+["великі ТЗ (ширші за 2 м або довші за 8 м) мають зменшити швидкість і зупинитись, якщо треба, щоб полегшити роз’їзд","Veículos de largura superior a 2 m ou comprimento superior a 8 m devem diminuir a velocidade e parar, se necessário.",1,"art. 34.º n.º 1"],
+["уповільнитись і при потребі зупинитись слід, коли автобус громадського транспорту в населеному пункті рушає з зупинки","Nas localidades, devem abrandar quando os veículos de transporte coletivo retomem a marcha.",1,"art. 20.º n.º 1"],
+["водії громадського транспорту мають показати намір рушити безпосередньо перед рушанням","Os condutores de transporte coletivo não podem retomar a marcha sem assinalar a intenção.",1,"art. 20.º n.º 2"],
+["авто зі спецсигналами в службовому виїзді можуть відступати від правил, але мають поважати вказівки регулювальника","Os condutores em missão urgente podem deixar de observar regras e sinais, mas devem respeitar as ordens dos agentes.",1,"art. 64.º n.º 1"],
+["будь-який водій має дати дорогу автомобілям у службовому виїзді","Qualquer condutor deve ceder a passagem aos veículos em serviço de urgência.",1,"art. 65.º n.º 1"],
+["у випадку заторів слід притиснутись якнайправіше, навіть на узбіччя, щоб пропустити спецавто","Os demais condutores devem encostar-se o mais possível à direita, ocupando, se necessário, a berma.",1,"art. 65.º n.º 2"]]);
+V('Обгін і роз’їзд',[
+["обгін виконують зліва","A ultrapassagem deve efetuar-se pela esquerda.",1,"art. 36.º n.º 1"],
+["справа обганяють ТЗ, що показав лівий поворот чи зупиняється зліва на односторонній дорозі","Deve fazer-se pela direita a ultrapassagem de veículos que pretendam mudar de direção para a esquerda.",1,"art. 37.º n.º 1"],
+["той, кого обганяють, має полегшити обгін, змістившись правіше, і не збільшувати швидкість","Todo o condutor deve facultar a ultrapassagem, desviando-se para a direita e não aumentando a velocidade.",1,"art. 39.º n.º 1"],
+["повільний ТЗ поза населеним пунктом (на дорозі з однією смугою на напрямок) тримає від попереднього ТЗ не менше 50 м","Em vias com uma via de trânsito por sentido, veículos lentos mantêm distância não inferior a 50 m.",1,"art. 40.º n.º 1"],
+["при заторах у паралельних рядах водій не може переходити в правий ряд, крім повороту, зупинки чи стоянки","Os condutores não podem sair da respetiva fila para outra mais à direita, salvo para mudar de direção, parar ou estacionar.",1,"art. 15.º n.º 1"],
+["коли один ряд їде швидше за інший у паралельному русі, це не вважається обгоном","O facto de os veículos de uma fila circularem mais rapidamente não é ultrapassagem.",1,"art. 42.º"],
+["перед правим поворотом слід наблизитись до правого краю й виконати маневр найкоротшим шляхом","Para mudar de direção à direita deve aproximar-se do limite direito e efetuar a manobra no trajeto mais curto.",1,"art. 43.º n.º 1"],
+["розворот заборонений на горбах, у поворотах з обмеженою видимістю, на мостах, залізничних переїздах, у тунелях та при великому русі","É proibido inverter o sentido de marcha nas lombas, curvas, pontes, passagens de nível, túneis e com grande intensidade de trânsito.",1,"art. 45.º n.º 1"],
+["їхати заднім ходом дозволено лише як допоміжний маневр, повільно й найкоротшим шляхом","A marcha atrás só é permitida como manobra auxiliar e deve efetuar-se lentamente e no menor trajeto.",1,"art. 46.º n.º 1"],
+["подавати сигнал слід перед зменшенням швидкості, зупинкою, стоянкою, зміною напряму чи смуги, обгоном і розворотом","O condutor deve assinalar a intenção ao reduzir a velocidade, parar, estacionar, mudar de direção ou via, ultrapassar ou inverter.",1,"art. 21.º n.º 1"],
+["сигнал слід тримати протягом маневру й вимкнути одразу після завершення","O sinal deve manter-se durante a manobra e cessar logo que concluída.",1,"art. 21.º n.º 2"],
+["надто повільно їхати так, що це створює неприємності іншим, не можна","Os condutores não devem transitar em marcha cuja lentidão cause embaraço injustificado.",1,"art. 26.º n.º 1"],
+["на перехрестях і кільцях рух організовується так, щоб залишати ліворуч центральну частину або острівці","Nos cruzamentos e rotundas o trânsito faz-se por forma a dar a esquerda à parte central.",1,"art. 16.º n.º 1"],
+["ТЗ можуть їхати по узбіччі й тротуару лише для доступу до будівель; велосипеди дітей до 10 років можуть їздити тротуаром","Os veículos só podem circular nas bermas ou passeios se o acesso a prédios o exigir; velocípedes de crianças até 10 anos podem circular nos passeios.",1,"art. 17.º n.º 1, 3"],
+["дистанція до авто попереду має дозволяти уникнути аварії при раптовій зупинці, з урахуванням вразливих учасників","O condutor deve manter distância suficiente para evitar acidentes em caso de súbita paragem do que o precede.",1,"art. 18.º n.º 1"],
+["видимість вважається зниженою, якщо водій не бачить проїзну частину на всю ширину щонайменше на 50 м","A visibilidade é reduzida quando o condutor não possa avistar a faixa de rodagem em toda a largura numa extensão de pelo menos 50 m.",1,"art. 19.º"]]);
+V('Автомагістраль і особливі умови',[
+["на автомагістралях і підʼїздах заборонені пішоходи, тварини, мопеди, мотоцикли до 50 см³, трактори та ТЗ, що не можуть їхати понад 60 км/год","Nas autoestradas é proibido o trânsito de peões, animais, ciclomotores, veículos agrícolas e veículos que não atinjam 60 km/h.",1,"art. 72.º n.º 1"],
+["на автомагістраль і з неї заїжджають та виїжджають лише через призначені під’їзди","A entrada e saída das autoestradas faz-se unicamente pelos acessos a tal fim destinados.",1,"art. 73.º n.º 1"],
+["при наявності смуги розгону водій в’їжджає по ній, регулюючи швидкість, щоб без перешкод вписатись","Se existir via de aceleração, deve utilizá-la, regulando a velocidade.",1,"art. 73.º n.º 2"],
+["на автомагістралі з трьома й більше смугами вантажівки й зчіпки довші за 7 м їдуть двома правими смугами","Veículos pesados de mercadorias e conjuntos com mais de 7 m só podem utilizar as duas vias mais à direita.",1,"art. 74.º n.º 1"],
+["через залізничний переїзд можна почати проїзд лише переконавшись, що не доведеться зупинятися на ньому","O condutor só pode iniciar o atravessamento depois de se certificar de que não terá de se imobilizar.",1,"art. 67.º n.º 1"],
+["на переїзд не можна в’їжджати, коли захисні засоби опущені чи рухаються, або коли заборонено знаками чи працівниками залізниці","O condutor não deve entrar na passagem de nível enquanto os meios de proteção estejam atravessados ou em movimento.",1,"art. 67.º n.º 2"],
+["при вимушеній зупинці на переїзді слід негайно прибрати ТЗ або вжити заходів, щоб потяги помітили перешкоду","Em caso de imobilização forçada na passagem de nível, deve promover a imediata remoção.",1,"art. 68.º n.º 1"],
+["на позначених паркінгах не можна перетинати лінії розмітки для інших цілей, ніж стоянка","Nos parques os condutores não podem atravessar as linhas de demarcação para fins diversos do estacionamento.",1,"art. 70.º n.º 1"],
+["паркінг може бути закріплений за певними категоріями ТЗ, обмежений у часі чи платний","Os parques podem ser afetos a veículos de certas categorias, limitados no tempo ou sujeitos a taxa.",1,"art. 70.º n.º 2"],
+["на паркінгах заборонено ставити ТЗ для продажу чи реклами, а також інші категорії, ніж виділено","Nos parques é proibido estacionar veículos destinados à venda ou publicidade.",1,"art. 71.º n.º 1 a"],
+["виділені смуги для певних видів транспорту іншим ТЗ використовувати заборонено","É proibida a utilização das vias reservadas pelos condutores de quaisquer outros veículos.",1,"art. 77.º n.º 1"],
+["аварійну сигналізацію вмикають, коли ТЗ становить особливу небезпеку, при раптовому зниженні швидкості","Devem ser utilizadas as luzes avisadoras de perigo em caso de súbita redução da velocidade.",1,"art. 63.º n.º 1, 2"],
+["викидати предмети з авто водієві та пасажирам заборонено","É proibido ao condutor e passageiros atirar objetos para o exterior do veículo.",1,"art. 79.º n.º 2"],
+["авто, що дуже димить чи розливає олію, на дорозі рухатись не можна","É proibido o trânsito de veículos que emitam fumos ou derramem óleo.",1,"art. 79.º n.º 1"],
+["після ДТП водій передає іншим учасникам своє ім’я, дані власника, страхову компанію й номер поліса","O condutor interveniente em acidente deve fornecer identificação, do proprietário, da seguradora e número da apólice.",1,"art. 89.º n.º 1"],
+["водій, що носить окуляри чи лінзи за записом у посвідченні, використовує їх під час керування","O condutor com uso de lentes averbado deve usá-las durante a condução.",1,"art. 86.º n.º 1"],
+["час керування й відпочинку професійних водіїв може бути обмежений з міркувань безпеки","Para condutores profissionais podem ser definidos tempos de condução e descanso.",1,"art. 83.º"]]);
+V('Зупинка і стоянка',[
+["входити, виходити, вантажити чи відчиняти двері можна лише коли ТЗ повністю зупинений","É proibido entrar, sair ou abrir as portas sem que o veículo esteja completamente imobilizado.",1,"art. 53.º n.º 1"],
+["вхід і вихід людей та завантаження виконують якнайшвидше й без небезпеки для інших","A entrada ou saída de pessoas e as operações de carga devem fazer-se o mais rapidamente possível.",1,"art. 53.º n.º 2"],
+["вантаж слід завантажувати й розвантажувати з тильного боку чи з боку краю проїзної частини, біля якого стоїть ТЗ","A carga e descarga devem ser feitas pela retaguarda ou pelo lado do limite da faixa de rodagem junto do qual o veículo esteja.",1,"art. 56.º n.º 1"],
+["ТЗ, завантажений так, що створює небезпеку чи перешкоду, рухатись не може","É proibido o trânsito de veículos carregados por forma a constituir perigo ou embaraço.",1,"art. 56.º n.º 2"],
+["ТЗ з вагою чи розмірами понад встановлені межі на дорозі їхати не можуть без особливого дозволу","Não podem transitar veículos cujos pesos ou dimensões excedam os limites, salvo autorização especial.",1,"art. 57.º n.º 1; art. 58.º n.º 1"],
+["лампи й світловідбивачі, обов’язкові на авто, визначаються регламентом; не можна використовувати червоне світло вперед, а біле назад (за винятком задньої передачі та номера)","É proibida a utilização de luz vermelha para a frente ou branca para a retaguarda, salvo exceções.",1,"art. 59.º n.º 2"],
+["протитуманні фари не можна вмикати без погодних чи видимісних причин","É proibido o uso das luzes de nevoeiro sempre que as condições não o justifiquem.",1,"art. 61.º n.º 2"],
+["рух із несправними фарами дозволений, якщо працюють хоча б обидва ближні або лівий ближній","O trânsito de veículos com avaria nas luzes é permitido quando disponham de pelo menos dois médios ou o médio esquerdo.",1,"art. 62.º n.º 2"],
+["авто, що створює шум понад граничний рівень, їздити не може","É proibido o trânsito de veículos que emitam ruídos superiores aos limites.",1,"art. 80.º n.º 2"]]);
+})();

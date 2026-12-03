@@ -1,0 +1,56 @@
+// Латвія (2-й блок): ПЕРЕВІРЕНО за Ceļu satiksmes noteikumi (MK 2015. gada 2. jūnija noteikumi Nr. 279, зміни до 24.03.2026; likumi.lv; завантажено 3 грудня 2026).
+(()=>{
+const V=window.mkVer('lv',{uk:['Вірно','Невірно'],loc:['Patiesi','Nepatiesi']},'MK noteikumi Nr. 279');
+V('Перехрестя і пріоритет',[
+["при перестроюванні слід дати дорогу ТЗ, що їдуть поруч, не змінюючи напрямку","Pārkārtojoties jādod ceļš transportlīdzekļiem, kas brauc blakus.",1,"p. 68"],
+["при одночасному перестроюванні поступається той, хто зліва, дорогу має той, що праворуч","Vienlaikus pārkārtojoties jādod ceļš transportlīdzeklim, kas atrodas pa labi.",1,"p. 68"],
+["поза перехрестями пасажирський громадський транспорт на трамвайній колії має перевагу","Ārpus krustojumiem sabiedriskajiem transportlīdzekļiem pa tramvaja ceļu ir priekšroka.",1,"p. 69"],
+["трамвайну колію, відокремлену від проїзної частини, перетинати дозволено лише в призначених місцях","Atdalītu tramvaja sliežu ceļa klātni drīkst šķērsot tikai paredzētajās vietās.",1,"p. 74"],
+["якщо траєкторії перетинаються, а порядок не врегульований, дорогу дає той, до кого ТЗ наближається справа","Ja trajektorijas krustojas, ceļu dod tas, kuram transportlīdzeklis tuvojas no labās puses.",1,"p. 78"],
+["при лівому повороті чи розвороті слід дати дорогу зустрічним, що їдуть прямо чи повертають праворуч, за рівнозначною дорогою","Nogriežoties pa kreisi jādod ceļš pretim braucošajiem, kas brauc taisni vai pa labi.",1,"p. 136"],
+["якщо на дорозі нема знаків і водій не може визначити, чи є покриття (темно, бруд, сніг), слід вважати, що він на другорядній","Ja vadītājs nevar noteikt, vai ceļam ir segums, jāuzskata, ka viņš atrodas uz mazāk svarīga ceļa.",1,"p. 138"],
+["виїжджаючи з житлової зони, водій дає дорогу іншим учасникам","Izbraucot no dzīvojamās zonas jādod ceļš citiem.",1,"p. 143"],
+["двори багатоквартирних будинків підпадають під правила житлової зони","Dzīvojamās zonas prasības attiecas arī uz daudzdzīvokļu namu pagalmiem.",1,"p. 144"],
+["у житловій зоні заборонено стояти з працюючим двигуном понад п’ять хвилин","Dzīvojamā zonā aizliegts stāvēt ar iedarbinātu motoru ilgāk par piecām minūtēm.",1,"p. 142.2"],
+["у житлову зону заборонено в’їжджати вантажівкам з повною масою понад 5 т, крім потреби вантаження","Dzīvojamā zonā aizliegts iebraukt kravas automobiļiem, kuru pilna masa pārsniedz 5 t.",1,"p. 142.3"],
+["перед нерегульованим пішохідним переходом слід зменшити швидкість чи зупинитись, щоб пропустити пішоходів","Tuvojoties neregulējamai gājēju pārejai jāsamazina ātrums vai jāaptur transportlīdzeklis.",1,"p. 145"],
+["коли для пішоходів загоряється дозвільний сигнал, водій дозволяє завершити перехід пішоходам, велосипедистам і самокатникам","Pie atļaujošā signāla jādod iespēja gājējiem, velosipēdistiem pabeigt brauktuves šķērsošanu.",1,"p. 148"],
+["перед переїздом слід переконатися, що потяг не наближається, і врахувати шлагбаум, світлофор, знаки й вказівки черговий","Pirms pārbrauktuves jāpārliecinās, vai netuvojas vilciens.",1,"p. 153"],
+["на переїзд заборонено в’їжджати при закритому шлагбаумі чи заборонному сигналі, навіть якщо шлагбаум відсутній","Aizliegts uzbraukt uz pārbrauktuves, ja barjera aizvērta vai deg aizlieguma signāls.",1,"p. 154"],
+["перед переїздом зупиняються біля стоп-лінії, а за її відсутності — не ближче 5 м до шлагбаума","Jāaptur pie stoplīnijas, bet ja tās nav — ne tuvāk par 5 m pirms barjeras.",1,"p. 155"],
+["на переїзд не можна в’їжджати, якщо за ним утворився затор або на ньому стоїть інший ТЗ","Aizliegts uzbraukt uz pārbrauktuves, ja aiz tās izveidojies sastrēgums.",1,"p. 156"],
+["при вимушеній зупинці на переїзді слід висадити пасажирів і зробити все для його звільнення","Piespiedu apstāšanās gadījumā jāizsēdina pasažieri un jāatbrīvo pārbrauktuve.",1,"p. 157"],
+["через переїзд заборонено перевозити нестабільні ТЗ чи машини, не підготовлені для перевезення (сільськогосподарські, будівельні)","Aizliegts vest pāri pārbrauktuvei transportēšanai nesagatavotas mašīnas.",1,"p. 158.1"],
+["габарити понад 5 м завширшки чи 4,5 м заввишки та маса понад 52 т проїжджають переїзд за дозволом начальника дистанції","Šādi transportlīdzekļi šķērso pārbrauktuvi ar dzelzceļa distances priekšnieka atļauju.",1,"p. 159"]]);
+V('Обгін і роз’їзд',[
+["поза населеним пунктом їдуть якомога ближче до правого краю проїзної частини","Ārpus apdzīvotām vietām jābrauc iespējami tuvāk brauktuves labajai malai.",1,"p. 85"],
+["крайню ліву смугу поза населеним пунктом використовують лише коли інші зайняті, для лівого повороту чи розвороту","Kreiso malējo joslu atļauts izmantot tikai ja citas ir aizņemtas vai lai nogrieztos pa kreisi.",1,"p. 85"],
+["вантажівки з масою понад 3,5 т у населеному пункті на дорозі з трьома смугами в один бік використовують ліву смугу лише для повороту, розвороту чи зупинки на односторонній дорозі","Kravas automobiļiem virs 3,5 t kreisajā joslā atļauts iebraukt tikai lai nogrieztos pa kreisi, apgrieztos vai apturētu.",1,"p. 87"],
+["ТЗ, що не можуть їхати швидше за 40 км/год, трактори і спецтехніка їдуть лише правою смугою","Transportlīdzekļi līdz 40 km/h brauc tikai pa labo malējo joslu.",1,"p. 88"],
+["смугою громадського транспорту іншим їхати чи зупинятись у ній заборонено, за винятком дозволених категорій","Pa joslu pasažieru sabiedriskajiem transportlīdzekļiem pārējiem braukt aizliegts, izņemot atļautos.",1,"p. 92"],
+["по тротуарах, пішохідних і велодоріжках, велосмугах механічним ТЗ їхати заборонено, окрім комунальних служб","Pa ietvēm, gājēju un velosipēdu ceļiem mehāniskajiem transportlīdzekļiem braukt aizliegts.",1,"p. 98"],
+["при інтенсивному русі, коли всі смуги зайняті, змінювати смугу можна лише для повороту, розвороту, об’їзду чи зупинки","Intensīvas satiksmes apstākļos mainīt joslu atļauts, tikai lai nogrieztos, apgrieztos vai apturētu.",1,"p. 97"],
+["той, кого обганяють, не повинен заважати обгону, збільшуючи швидкість","Apdzenamā transportlīdzekļa vadītājam aizliegts traucēt apdzīšanu.",1,"p. 108"],
+["для привернення уваги обганяного можна подавати світловий сигнал ближнім–дальнім згідно з п. 170","Atļauts signalizēt ar lukturu gaismu pārslēgšanu saskaņā ar 170. punktu.",1,"p. 112"],
+["дистанція має дозволити уникнути зіткнення, коли ТЗ попереду гальмує, та бути безпечною бічною","Jāizvēlas tāda distance, lai priekšā braucošajam bremzējot būtu iespējams izvairīties no sadursmes.",1,"p. 105"],
+["поза населеним пунктом вантажівки й зчіпки тримають дистанцію в метрах не менше за половину швидкості (км/год)","Ārpus apdzīvotām vietām distance metros ne mazāka par pusi no ātruma.",1,"p. 106"],
+["дальнє світло перемикають на ближнє у населеному пункті на достатньо освітленій дорозі й за 150 м до зустрічного","Tālās gaismas jāpārslēdz apdzīvotās vietās pietiekami apgaismotā ceļā un 150 m pirms pretimbraucošā.",1,"p. 163"]]);
+V('Зупинка і стоянка',[
+["ТЗ ставлять в один ряд паралельно до краю проїзної частини","Transportlīdzekļus atļauts novietot vienā rindā paralēli brauktuves malai.",1,"p. 116"],
+["мотоцикли без коляски, мопеди, велосипеди та електросамокати можна ставити в два ряди","Motociklus bez blakusvāģa, mopēdus, velosipēdus atļauts novietot divās rindās.",1,"p. 116"],
+["за наявності смуги уповільнення водій заздалегідь перебудовується в неї і знижує швидкість лише там","Ja ir bremzēšanas josla, jāpārkārtojas tajā un ātrumu samazināt tikai uz tās.",1,"p. 79"],
+["якщо є смуга розгону, водій їде нею й вливається в потік, даючи дорогу тим, хто їде дорогою","Ja ir ieskrējiena josla, jābrauc pa to un jāiekļaujas plūsmā, dodot ceļu.",1,"p. 80"],
+["розвертатися заборонено на пішохідних переходах, у тунелях, на мостах, віадуках, переїздах та там, де видимість менша за 100 м","Apgriezties aizliegts uz gājēju pārejām, tuneļos, tiltos, pārbrauktuvēs un kur redzamība mazāka par 100 m.",1,"p. 81"],
+["їхати заднім ходом не можна заважаючи іншим; за потреби слід просити допомоги","Braucot atpakaļgaitā nedrīkst traucēt citus; vajadzības gadījumā jālūdz citu personu palīdzība.",1,"p. 82"],
+["аварійну сигналізацію вмикають при примусовій зупинці в забороненому місці, при поганій видимості й інших визначених випадках","Avārijas gaismas jāiededz piespiedu apstāšanās gadījumā vietās, kur apstāties vai stāvēt aizliegts.",1,"p. 173.1"],
+["аварійну сигналізацію вмикають також, коли водія засліплюють, при буксируванні чи при певних несправностях","Braucot avārijas gaismas jāiededz, ja vadītājs tiek apžilbināts, velkot, vai ar bojājumiem.",1,"p. 174"],
+["знак аварійної зупинки виставляють не ближче 15 м у населеному пункті й 100 м поза населеним пунктом","Avārijas zīme jāizliek ne mazākā attālumā kā 15 m apdzīvotās vietās un 100 m ārpus tām.",1,"p. 175"],
+["при буксируванні у буксируваного ТЗ мають горіти аварійні вогні, а якщо їх нема — виставляється знак аварійної зупинки","Velkamajam transportlīdzeklim jāiededz avārijas signalizācija vai jāpiestiprina avārijas zīme.",1,"p. 171"],
+["жорсткий зчіп при буксируванні не довший за 4 м, гнучкий — 4–6 м та позначений","Cietā sakabe ne vairāk par 4 m, lokanā 4 līdz 6 m un apzīmēta.",1,"p. 178"],
+["передні протитуманні фари можна вмикати при поганій видимості окремо чи разом із ближнім світлом","Priekšējos miglas lukturus atļauts iedegt nepietiekamas redzamības apstākļos.",1,"p. 167.1"],
+["задні протитуманні можна вмикати лише при густому тумані, сильному дощі чи снігу","Pakaļējos miglas lukturus atļauts iedegt tikai ja ir bieza migla, intensīvi līst vai snieg.",1,"p. 168"],
+["прожектори й поворотні ліхтарі дозволені лише оперативному транспорту, якщо не засліплюють інших","Prožektorus atļauts iedegt tikai operatīvajiem transportlīdzekļiem, ja netiek apžilbināti citi.",1,"p. 169"],
+["вдень для привернення уваги можна коротко ввімкнути дальнє світло","Diennakts gaišajā laikā — ar īslaicīgu tālās gaismas lukturu ieslēgšanu.",1,"p. 170.1"],
+["вночі для привернення уваги — кілька разів коротко перемкнути ближнє–дальнє, якщо це не засліплює","Diennakts tumšajā laikā ar vairākkārtēju (tuvā–tālā) pārslēgšanu, ja netiek apžilbināti.",1,"p. 170.2"],
+["пасажирів не можна перевозити більше, ніж дозволено; сидіти слід лише на призначених місцях","Transportlīdzeklī nedrīkst pārvadāt lielāku pasažieru skaitu, nekā paredzēts.",1,"p. 183"]]);
+})();

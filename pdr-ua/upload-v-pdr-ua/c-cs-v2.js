@@ -1,0 +1,58 @@
+// Чехія (2-й блок): ПЕРЕВІРЕНО за zákon č. 361/2000 Sb. (zakonyprolidi.cz; завантажено 3 грудня 2026).
+(()=>{
+const V=window.mkVer('cs',{uk:['Вірно','Невірно'],loc:['Pravda','Nepravda']},'zákon č. 361/2000 Sb.');
+V('Безпека руху і техніка водіння',[
+["пасажир під час їзди має бути пристебнутий ременем, якщо місце ним обладнане","Přepravovaná osoba je povinna být za jízdy připoutána bezpečnostním pásem.",1,"§ 9 odst. 1 a"],
+["пасажир на мотоциклі чи мопеді має шолом затвердженого типу, правильно надітий і застебнутий","Přepravovaná osoba na motocyklu užívá ochrannou přílbu řádně připevněnou.",1,"§ 9 odst. 1 b"],
+["пасажир не повинен заважати водієві й має слухатись його вказівок","Přepravovaná osoba neohrožuje bezpečnost provozu a dbá pokynů řidiče.",1,"§ 9 odst. 1 c, d"],
+["ремінь не обов’язковий для особи старшої 18 років і нижчої за 150 см, а також за медичною довідкою","Povinnost pásu neplatí pro osobu starší 18 let a menší než 150 cm.",1,"§ 9 odst. 2"],
+["водій відповідає за те, щоб число перевезених осіб старше 12 років не перевищувало число місць","Řidič nesmí připustit, aby počet přepravovaných osob starších 12 let překročil počet povolených míst.",1,"§ 48 odst. 1"],
+["у кабіні вантажівки чи спецавто людей возять лише на дозволених місцях","Odstavec 2 platí i pro přepravu osob v kabině řidiče nákladního automobilu.",1,"§ 48 odst. 3"],
+["на спецзасобі не можна перевозити людей молодших 15 років","Ve zvláštním motorovém vozidle nesmějí být přepravovány osoby mladší 15 let.",1,"§ 48 odst. 4"],
+["у причепі, не призначеному для перевезення осіб, люди їхати не можуть, окрім винятків","V jiném přípojném vozidle je přeprava osob zakázána.",1,"§ 48 odst. 5"],
+["на АЗС водієві й пасажирам заборонено курити, поводитися з відкритим вогнем та ремонтувати двигун; перед заправкою глушать мотор і вимикають запалювання","V prostoru čerpací stanice je zakázáno kouřit a seřizovat motor; před čerpáním zastavit motor.",1,"§ 44 odst. 1"],
+["якщо для обігріву використовують автономний обігрівач, його вимикають ще перед заїздом на АЗС","Nezávislé topení se vypne již před příjezdem k čerpací stanici.",1,"§ 44 odst. 1"],
+["служби з правом пріоритетного проїзду мають перевагу на АЗС і не вмикають спецсигналів","Řidiči vozidel s právem přednostní jízdy mají při čerpání přednost.",1,"§ 44 odst. 2"],
+["у тунелі при поломці чи ДТП водій негайно глушить мотор і вживає заходів безпеки","V tunelu je řidič povinen neprodleně vypnout motor a učinit vhodná opatření.",1,"§ 46 odst. 1 a, b"],
+["у тунелі водій має повідомити про зупинку поліцію чи особу, що відповідає за нагляд за тунелем","Řidič je povinen oznámit zastavení vozidla policii nebo osobě vykonávající dohled nad tunelem.",1,"§ 46 odst. 1 c"],
+["у тунелі при поломці заборонено курити й використовувати відкритий вогонь","V případech uvedených v odstavci 1 nesmí řidič ani přepravovaná osoba kouřit.",1,"§ 46 odst. 2"],
+["дорожня пригода — подія на дорозі з загибеллю, пораненням або шкодою майну, пов’язана з рухом ТЗ","Dopravní nehoda je událost v provozu, při níž dojde k usmrcení nebo zranění osoby nebo ke škodě.",1,"§ 47 odst. 1"],
+["учасник ДТП негайно зупиняється й після ДТП не вживає алкоголь до встановлення стану","Řidič je povinen neprodleně zastavit vozidlo a zdržet se požití alkoholu po nehodě.",1,"§ 47 odst. 2 a, b"],
+["той, хто створив перешкоду руху, мусить негайно її усунути, а якщо не може — позначити й повідомити поліцію","Kdo způsobil překážku, musí ji neprodleně odstranit; není-li možné, označit a ohlásit policii.",1,"§ 45 odst. 1, 2"],
+["перешкоду позначають так, щоб її бачили вчасно: червоним прапорцем, бар’єром, направляючою дошкою чи ТЗ з оранжевим маячком","Překážka musí být označena tak, aby ji jiný účastník mohl včas zpozorovat, například červeným praporkem.",1,"§ 45 odst. 3"]]);
+V('Автомагістраль і особливі умови',[
+["правила автомагістралі діють і на дорозі для моторних ТЗ","Ustanovení o provozu na dálnici platí i na silnici pro motorová vozidla.",1,"§ 38"],
+["обмеження руху вантажівок понад 7500 кг на автомагістралі й дорозі I класу: неділя й свята 13:00–22:00","Na dálnici a silnici I. třídy je zakázána jízda nákladním automobilům nad 7 500 kg v neděli 13.00–22.00.",1,"§ 43 odst. 1 a"],
+["влітку (1.7–31.8) у суботу 7:00–13:00 для таких вантажівок також діє заборона","V sobotu v období od 1. července do 31. srpna 7.00–13.00.",1,"§ 43 odst. 1 b"],
+["влітку в п’ятницю 17:00–21:00 такі вантажівки також обмежені","V pátek v období od 1. července do 31. srpna 17.00–21.00.",1,"§ 43 odst. 1 c"],
+["вантажівки понад 3500 кг із причепом підпадають під ту ж заборону","Nákladní automobily nad 3500 kg s přípojným vozidlem.",1,"§ 43 odst. 1"],
+["при буксируванні максимальна швидкість — 60 км/год","Při vlečení motorového vozidla se smí jet rychlostí nejvýše 60 km/h.",1,"§ 34 odst. 1"],
+["моторне авто можна буксирувати на канаті лише коли в нього справні кермо й гальма","Motorové vozidlo se smí vléci na laně jen s bezvadným řízením a brzdami.",1,"§ 34 odst. 2"],
+["при буксируванні на тросі між авто має бути щонайменше 2,5 м, на жорсткій тязі — щонайменше 1 м, не більше 6 м","Při vlečení: nejvýše 6 m; lano nejméně 2,5 m; tyč nejméně 1 m.",1,"§ 34 odst. 4"],
+["зв’язок позначають: жорстка тяга — червоно-білі смуги 75 мм, трос — червоний прапорець чи щиток 30×30 см","Tyč příčnými červenými a bílými pruhy 75 mm, lano červeným praporkem.",1,"§ 34 odst. 4"],
+["водії буксирувального та буксируваного авто домовляються про спосіб порозуміння заздалегідь","Řidiči vlečného a vlečeného vozidla si předem dohodnou způsob dorozumívání.",1,"§ 34 odst. 5"],
+["у житловій, пішохідній зоні пішоходи можуть користуватися проїзною частиною на всю ширину","V obytné a pěší zóně smějí chodci užívat komunikaci v celé šířce.",1,"§ 39 odst. 3"],
+["діти можуть грати на дорозі лише в житловій зоні","Hry dětí na komunikaci jsou dovoleny jen v obytné zóně.",1,"§ 39 odst. 3"],
+["у пішохідну зону в’їзд дозволений лише ТЗ, вказаним на нижній частині знака","Do pěší zóny je povolen vjezd jen vozidlům vyznačeným ve spodní části značky.",1,"§ 39 odst. 4"],
+["при вирушанні з прилеглої території чи доріжки водій дає дорогу всім, хто рухається по дорозі, а також організованим групам пішоходів","Při vjíždění z místa mimo komunikaci musí dát řidič přednost vozidlům a chodcům po komunikaci.",1,"§ 23 odst. 1"],
+["автомобіль, що виїжджає на дорогу, має бути очищений, щоб не бруднити її","Vozidla vjíždějící na komunikaci musí být předem očištěna.",1,"§ 23 odst. 3"]]);
+V('Перехрестя і пріоритет',[
+["їздять по правому боці проїзної частини, якомога ближче до краю, якщо немає інших обставин","Na pozemní komunikaci se jezdí vpravo, při pravém okraji vozovky.",1,"§ 11 odst. 1"],
+["на узбіччя водій моторного ТЗ в’їжджає лише при зупинці й стоянці або, якщо необхідно, при об’їзді та маневрах","Na krajnici smí řidič vjet jen při zastavení a stání nebo nutném objíždění.",1,"§ 11 odst. 2"],
+["поза населеним пунктом на дорозі з двома й більше смугами їдуть правою смугою","Mimo obec se jezdí v pravém jízdním pruhu.",1,"§ 12 odst. 1"],
+["у населеному пункті водій може користуватись будь-якою смугою; швидший ряд не вважається обгоном","V obci smí řidič užívat kteréhokoliv pruhu; nepovažuje se za předjíždění.",1,"§ 12 odst. 2"],
+["водій у крайній лівій смузі має звільнити її, якщо вона заважає швидшому ТЗ у населеному пункті, окрім ліворуч чи розвороту","Řidič v levém krajním pruhu ho musí co nejdříve uvolnit.",1,"§ 12 odst. 2"],
+["вантажівка понад 3500 кг, зчіпка довша за 7 м чи велосипед ліву смугу використовують лише для обгону, об’їзду, розвороту, повороту","Nákladní automobil nad 3500 kg a cyklista smí levý krajní pruh užít jen k předjíždění.",1,"§ 12 odst. 2"],
+["при об’їзді ТЗ, що стоїть, чи перешкоди водій не повинен створювати небезпеку зустрічним чи тим, хто позаду, і подає сигнал","Při objíždění nesmí ohrozit ani omezit protijedoucí řidiče; dává znamení o změně směru.",1,"§ 16"],
+["зустрічні роз’їжджаються праворуч, вчасно й достатньо; якщо не можуть — поступається той, з чийого боку перешкода","Řidiči protijedoucích vozidel se vyhýbají vpravo; dá přednost ten, na jehož straně je překážka.",1,"§ 20"],
+["якщо одному з водіїв потрібно їхати заднім ходом, їде той, кому легше й безпечніше","Musí-li jeden couvat, učiní tak ten, pro něhož je to snazší nebo méně nebezpečné.",1,"§ 20"],
+["при повороті водій подає сигнал, не загрожує позаду їдучим і дотримується підвищеної обережності","Při odbočování musí řidič dávat znamení, neohrozit řidiče za ním a dbát zvýšené opatrnosti.",1,"§ 21 odst. 1"],
+["перед правим поворотом слід стати якомога ближче до правого краю проїзної частини","Před odbočováním vpravo se musí zařadit co nejblíže k pravému okraji vozovky.",1,"§ 21 odst. 3"],
+["перед лівим поворотом слід стати якнайдалі ліворуч у своїй частині проїзної частини","Před odbočováním vlevo se musí zařadit co nejdále vlevo v části vozovky pro jeho směr.",1,"§ 21 odst. 3"],
+["знак повороту подають завчасно, до початку маневру, з урахуванням тих, що позаду","Znamení o změně směru musí řidič dávat včas před započetím jízdního úkonu.",1,"§ 30 odst. 2"],
+["якщо покажчиків немає чи вони несправні, подають сигнал витягнутою рукою; зігнута вгору рука означає протилежний бік","Není-li vozidlo vybaveno směrovými světly, dává se znamení upažením.",1,"§ 30 odst. 3"],
+["звуковий сигнал подають лише для відвернення небезпеки; поза населеним пунктом ще й щоб попередити обганяного","Zvukové výstražné znamení jen k odvrácení nebezpečí; mimo obec i k upozornění předjížděného.",1,"§ 31 odst. 1"],
+["замість звукового можна давати світловий сигнал коротким миготінням дальнього світла або перемиканням","Světelné výstražné znamení krátkým rozsvícením dálkového světla.",1,"§ 31 odst. 2"],
+["коли потрібно попередити про небезпеку (різке гальмування чи зупинка), вмикають аварійну сигналізацію","Dává se světelné výstražné znamení zapnutím výstražného světelného zařízení.",1,"§ 31 odst. 3"],
+["аварійну сигналізацію використовують лише стільки, скільки необхідно","Výstražné znamení se užívá jen po dobu nezbytně nutnou.",1,"§ 31 odst. 4"]]);
+})();
