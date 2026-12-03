@@ -213,11 +213,15 @@ window.startSim=function(root,onExit,prof,opt){
   <button class="btn" id="again">${esc(U('again'))}</button><p></p>${nextL(L.id)?`<button class="btn ghost" id="nxt">${esc(U('next'))} →</button><p></p>`:''}<button class="btn ghost" id="lv">${esc(U('list'))}</button></div>`;
   ov.querySelector('#again').onclick=()=>{ov.style.display='none';intro()};const nx=ov.querySelector('#nxt');if(nx)nx.onclick=()=>level(nextL(L.id).id);ov.querySelector('#lv').onclick=menu}
 
+ // повний екран для практичного іспиту (на iPhone Safari працює лише CSS-режим .drv)
+ const fsOn=()=>typeof document!=='undefined'&&(document.fullscreenElement||document.webkitFullscreenElement);
+ const fsEnter=()=>{if(typeof document==='undefined'||fsOn())return;const d=document.documentElement,f=d&&(d.requestFullscreen||d.webkitRequestFullscreen);if(f)try{const p=f.call(d);p&&p.catch&&p.catch(()=>{})}catch(e){}};
+ const fsExit=()=>{if(!fsOn())return;const f=document.exitFullscreen||document.webkitExitFullscreen;if(f)try{const p=f.call(document);p&&p.catch&&p.catch(()=>{})}catch(e){}};
  const ek='pdr_drive'+(UAP?'':'_'+P.code);
  const best=()=>{try{return JSON.parse(localStorage.getItem(ek)||'{}')}catch{return{}}};
  const allowed=a=>a.filter(i=>!P.skip.includes(i));
  const ROUTES=()=>[['r1',X().r1,allowed([1,2,6,13,4,15,7,12,17,9,5])],['r2',X().r2,allowed([3,14,8,18,21,16,19,11,20,10,22])],['r3',X().r3,allowed(LV.map(l=>l.id))],['rr',X().rr,null]];
- function examMenu(){stop();S=null;R=null;const x=X(),b=best();
+ function examMenu(){stop();fsExit();S=null;R=null;const x=X(),b=best();
   root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('menu'))}</button><b>🚗 ${esc(x.drExam)} ${esc(P.flag||'')}</b>${langBtn()}</div>
   <p class="mut" style="font-size:14px">${esc(x.rules)}</p><div class="grid">${ROUTES().map(([k,n,l],i)=>`<button class="topic" data-r="${i}"><span class="ti" style="background:#16a34a22">🛣</span><div class="nm"><b>${esc(n)}</b><small>📍 ${l?l.length:12}</small></div><span>${b[k]?'✅':'›'}</span></button>`).join('')}</div>
   ${opt.extra?`<p></p><button class="btn ghost" id="ex">${esc(opt.extra.label)}</button>`:''}</div>`;
@@ -225,11 +229,12 @@ window.startSim=function(root,onExit,prof,opt){
   root.querySelectorAll('[data-r]').forEach(bt=>bt.onclick=()=>drive(+bt.dataset.r));bindLang(examMenu)}
  function drive(ri){stop();const [key,name,fixed]=ROUTES()[ri];let list=fixed;if(!list){list=allowed(LV.map(l=>l.id));for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}list=list.slice(0,12)}
   R={ri,key,name,list,i:0,viol:[],fade:0};L=LV.find(x=>x.id===list[0]);if(!L.deco)L.deco=decos(L);
-  root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('list'))}</button><b>🚗 ${esc(name)}</b>${langBtn()}</div>
+  fsEnter();
+  root.innerHTML=`<div class="wrap2 drv"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('list'))}</button><b>🚗 ${esc(name)}</b><span class="row" style="gap:6px"><button class="btn ghost sm" id="fs" aria-label="fullscreen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>${langBtn()}</span></div>
   <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><div id="ov" class="simov"></div></div>
   <div class="ctl"><button class="cb brake" id="bb">${esc(U('brake'))}</button><button class="cb sig" id="bl">◀ ${esc(U('left'))}</button><button class="cb sig" id="br">${esc(U('right'))} ▶</button><button class="cb gas" id="bg">${esc(U('gas'))}</button></div>
   <p class="mut center" style="font-size:12px;margin-top:8px">${esc(U('keys'))}</p></div>`;
-  ctx=root.querySelector('#cv').getContext('2d');root.querySelector('#bk').onclick=examMenu;bindLang(()=>drive(ri));
+  ctx=root.querySelector('#cv').getContext('2d');root.querySelector('#bk').onclick=examMenu;bindLang(()=>drive(ri));root.querySelector('#fs').onclick=e=>{e.currentTarget&&e.currentTarget.blur();fsOn()?fsExit():fsEnter()};
   const hold=(id,k)=>{const b=root.querySelector(id);const on=e=>{e.preventDefault();keys[k]=1;b.classList.add('on')},off=()=>{keys[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))};
   hold('#bg','gas');hold('#bb','brake');
   root.querySelector('#bl').onclick=()=>{if(S)S.sig=S.sig==='L'?null:'L';upd()};root.querySelector('#br').onclick=()=>{if(S)S.sig=S.sig==='R'?null:'R';upd()};

@@ -62,3 +62,10 @@ h3{margin:0 0 10px;font-size:19px;line-height:1.38}
 .cb2 small{opacity:.6;font-size:12px}.cb2.cur{outline:2px solid #2563eb}.cb2:disabled{opacity:.45;cursor:default}
 
 .wrap2 .topic .nm{min-width:0;flex:1}.wrap2 .topic .nm small{display:block;white-space:normal}
+/* практичний іспит на весь екран */
+.wrap2.drv{position:fixed;inset:0;z-index:100;max-width:none;margin:0;padding:6px 8px 8px;display:flex;flex-direction:column;background:var(--bg)}
+.drv>.row{margin:0 0 6px!important;flex:none}
+.drv .simbox{flex:1;min-height:0;width:100%;max-width:none!important}
+.drv .simbox canvas{width:100%!important;height:100%!important;object-fit:contain;background:transparent!important}
+.drv .ctl{flex:none;width:100%;max-width:520px;margin:8px auto 0}
+.drv>p{display:none}
