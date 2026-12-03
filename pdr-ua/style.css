@@ -74,3 +74,6 @@ h3{margin:0 0 10px;font-size:19px;line-height:1.38}
 .exg{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .exb{font:inherit;font-weight:700;padding:10px 0;border-radius:10px;border:1px solid #64748b55;background:var(--card);color:var(--tx);cursor:pointer}
 .exb.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+.drv>.row>.btn,.drv>.row>span .btn{flex:none;width:auto;white-space:nowrap;padding:7px 10px;font-size:14px;line-height:20px}
+.drv>.row>b{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.drv>.row>span{flex:none}
