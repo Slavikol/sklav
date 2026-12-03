@@ -3,7 +3,7 @@
 const left7={7:'Поверніть праворуч на перехресті (у країні лівосторонній рух: дорога дзеркальна). Увімкніть правий покажчик заздалегідь і дайте дорогу зустрічному транспорту.'};
 const left7t={7:'Правий поворот у лівосторонньому русі перетинає зустрічну смугу: поступіться зустрічним, що їдуть прямо чи повертають ліворуч.'};
 const S={};
-const D=(c,o)=>S[c]=Object.assign({code:c,town:50,school:30,unit:'км/год',uf:1,left:false,skip:[],refs:{}},o);
+const D=(c,o)=>S[c]=Object.assign({code:c,town:50,school:30,home:20,unit:'км/год',uf:1,left:false,skip:[],refs:{}},o);
 D('de',{law:'StVO',refs:{light:'§ 37 Abs. 2 StVO',ped:'§ 26 StVO',equal:'§ 8 Abs. 1 StVO',stop:'§ 8 Abs. 2 StVO',rail:'§ 19 StVO',speed:'§ 3 Abs. 3 StVO',left:'§ 9 Abs. 4 StVO'}});
 D('at',{law:'StVO 1960',refs:{light:'§ 38 StVO',ped:'§ 9 Abs. 2 StVO',equal:'§ 19 Abs. 1 StVO',stop:'§ 19 Abs. 4 StVO',speed:'§ 20 Abs. 2 StVO',left:'§ 19 Abs. 5 StVO'}});
 D('ch',{law:'VRV / SVG',refs:{ped:'Art. 6 Abs. 1 VRV',stop:'Art. 15 Abs. 2 VRV',speed:'Art. 4a Abs. 1 VRV'}});
@@ -30,7 +30,7 @@ D('ee',{law:'Liiklusseadus',refs:{light:'§ 58',ped:'§ 35 lg 4',stop:'§ 57 lg 
 D('lv',{law:'Ceļu satiksmes noteikumi (MK nr. 279)',refs:{light:'p. 53–54',ped:'p. 145',equal:'p. 133',stop:'p. 132',rail:'p. 153–155',speed:'p. 101',left:'p. 136'}});
 D('lt',{law:'Kelių eismo taisyklės (Литва)'});
 D('md',{law:'Regulamentul circulației rutiere (Молдова)'});
-D('gb',{law:'The Highway Code (Велика Британія)',unit:'mph',uf:0.6214,town:30,school:20,left:true,skip:[3],refs:{stop:'Rule 171'},tasks:left7,tips:left7t,titles:{7:'Правий поворот'},
+D('gb',{law:'The Highway Code (Велика Британія)',unit:'mph',uf:0.6214,town:30,school:20,home:20,left:true,skip:[3],refs:{stop:'Rule 171'},tasks:left7,tips:left7t,titles:{7:'Правий поворот'},
  refsNote:'Швидкості в милях за годину (mph): 30 mph у населеному пункті, 20 mph біля шкіл.'});
 D('ie',{law:'Rules of the Road (Ірландія)',left:true,skip:[3],tasks:left7,tips:left7t,titles:{7:'Правий поворот'}});
 window.SIM=S;

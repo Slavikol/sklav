@@ -1,0 +1,58 @@
+// Тексти практики. PR(мова, [інтерфейс...], {рівень:[назва, завдання, правило]})
+(()=>{
+const K=['menu','practice','rules','town','lefthand','intro','kmh','brake','left','right','gas','keys','go','again','next','list','levels','passed','failed','accident','clean','grade','article','speed','dist','sigL','sigR','crashCar','crashPed','crashTrain'];
+window.PRL={};
+window.PR=(lang,ui,l)=>{const u={};K.forEach((k,i)=>u[k]=ui[i]);window.PRL[lang]={u,l}};
+PR('uk',['Меню','Практика','Правила','У населеному пункті','Лівосторонній рух','Ви за кермом: газ, гальмо й покажчики. Машини, пішоходи та світлофори рухаються самі, порушення рахуються автоматично.','км/год','ГАЛЬМО','Лівий','Правий','ГАЗ','Клавіші: ↑ газ, ↓ гальмо, ← → покажчики','Поїхали','Ще раз','Наступний рівень','До списку','Рівні','Склали','Не склали','ДТП','Порушень немає. Чудово!','Щоб скласти: без ДТП, без грубих порушень і не більше 1 звичайного.','Стаття','Перевищення швидкості: {v} {u} при обмеженні {l}','Замала дистанція до авто попереду','Не ввімкнули лівий покажчик заздалегідь','Не ввімкнули правий покажчик заздалегідь','Зіткнення з транспортом','Наїзд на людину','Зіткнення з поїздом'],{
+1:['Світлофор','Проїдьте перехрестя за сигналами світлофора.','На червоний зупиніться перед стоп-лінією.'],
+2:['Пішохідний перехід','Проїдьте нерегульований перехід.','Пропустіть пішоходів на переході.'],
+3:['Рівнозначне перехрестя','Проїдьте перехрестя без знаків прямо.','Дайте дорогу транспорту справа.'],
+4:['Знак «Стоп»','Ви на другорядній дорозі зі знаком «Стоп».','Повністю зупиніться й дайте дорогу головній.'],
+5:['Переїзд зі шлагбаумом','Проїдьте залізничний переїзд.','При закритому шлагбаумі чекайте перед стоп-лінією.'],
+6:['Школа','Дотримуйтесь обмежень, біля школи може вийти дитина.','Біля школи не більше {school} {u}; пропустіть дитину.'],
+7:['Поворот ліворуч','Поверніть ліворуч, увімкнувши покажчик.','Повертаючи ліворуч, пропустіть зустрічних.'],
+'7m':['Поворот праворуч','Поверніть праворуч, увімкнувши покажчик.','Перетинаючи зустрічну смугу, пропустіть зустрічних.'],
+8:['Дай дорогу','Ви під’їжджаєте до знака «Дати дорогу».','Пропустіть транспорт на головній; зупинка потрібна лише за потреби.'],
+9:['Поворот праворуч і пішоходи','Поверніть праворуч. Увімкніть правий покажчик.','Повертаючи, пропустіть пішоходів, які переходять дорогу, на яку ви їдете.'],
+'9m':['Поворот ліворуч і пішоходи','Поверніть ліворуч. Увімкніть лівий покажчик.','Повертаючи, пропустіть пішоходів, які переходять дорогу, на яку ви їдете.'],
+10:['Жовтий сигнал','Перед перехрестям загоряється жовтий.','Якщо можна зупинитися плавно, на жовтий не їдьте.'],
+11:['Спецтранспорт','Вам зелений, але чути сирену.','Пропустіть спецтранспорт із маячком і сиреною.'],
+12:['Затор за перехрестям','Зелений горить, але попереду черга.','Не виїжджайте на перехрестя, якщо доведеться на ньому зупинитися.'],
+13:['Дистанція','Їдьте за авто, яке може зупинитися.','Тримайте безпечну дистанцію.'],
+14:['Велопереїзд','Дорогу перетинає велодоріжка.','Пропустіть велосипедистів на переїзді.'],
+15:['Автобус від зупинки','Автобус показує поворот і рушає.','У населеному пункті дайте автобусу виїхати із зупинки.'],
+16:['Переїзд без шлагбаума','Блимають червоні сигнали переїзду.','Поки блимає червоний, не виїжджайте на переїзд.'],
+17:['Житлова зона','Люди ходять по дорозі.','Їдьте не швидше {home} {u} і пропускайте пішоходів.'],
+18:['Дорожні роботи','Тимчасове обмеження й робітники.','Знизьте швидкість до {school} {u} і будьте готові зупинитися.'],
+19:['М’яч на дорозі','Біля узбіччя граються діти.','Побачили м’яч — гальмуйте: за ним може вибігти дитина.'],
+20:['Головна дорога','Ви на головній дорозі, інші чекають.','Маючи перевагу, не зупиняйтеся без потреби.'],
+21:['Поворот на зелений','Поверніть ліворуч на зелений.','На зелений при повороті пропустіть зустрічних.'],
+'21m':['Поворот на зелений','Поверніть праворуч на зелений.','На зелений при повороті пропустіть зустрічних.'],
+22:['Туман і зупинене авто','Погана видимість, попереду авто з аварійкою.','У тумані їдьте так, щоб встигнути зупинитися.']});
+PR('en',['Menu','Practice','Rules','Built-up area','Drive on the left','You are driving: accelerator, brake and indicators. Other road users and lights move on their own; mistakes are counted automatically.','km/h','BRAKE','Left','Right','GO','Keys: ↑ accelerate, ↓ brake, ← → indicators','Start','Again','Next level','Back to list','Levels','Passed','Failed','Crash','No mistakes. Great!','To pass: no crash, no serious fault and at most 1 minor fault.','Rule','Speeding: {v} {u}, limit {l}','Too close to the car ahead','Left indicator not used in time','Right indicator not used in time','Collision with a vehicle','You hit a person','Collision with a train'],{
+1:['Traffic lights','Pass the junction obeying the lights.','Stop at the stop line on red.'],
+2:['Pedestrian crossing','Pass an uncontrolled crossing.','Give way to pedestrians on the crossing.'],
+3:['Equal junction','Drive straight over an unmarked junction.','Give way to traffic from the right.'],
+4:['STOP sign','You are on the minor road with a STOP sign.','Stop completely and give way to the main road.'],
+5:['Level crossing with barrier','Cross the railway.','Wait at the line while the barrier is down.'],
+6:['School zone','Keep to the limits; a child may step out.','Max {school} {u} near the school; give way to children.'],
+7:['Turn left','Turn left and signal.','Turning left, give way to oncoming traffic.'],
+'7m':['Turn right','Turn right and signal.','Turning right, give way to oncoming traffic.'],
+8:['Give way','You approach a Give way sign.','Give way to traffic on the main road.'],
+9:['Right turn and pedestrians','Turn right and signal.','Give way to pedestrians crossing the road you turn into.'],
+'9m':['Left turn and pedestrians','Turn left and signal.','Give way to pedestrians crossing the road you turn into.'],
+10:['Amber light','The light turns amber as you approach.','Stop on amber if you can do so safely.'],
+11:['Emergency vehicle','You have green but hear a siren.','Give way to emergency vehicles.'],
+12:['Queue beyond the junction','Green light, but traffic is queuing ahead.','Do not enter the junction unless your exit is clear.'],
+13:['Following distance','Follow a car that may stop.','Keep a safe distance.'],
+14:['Cycle crossing','A cycle track crosses the road.','Give way to cyclists on the crossing.'],
+15:['Bus pulling out','A bus signals and moves off.','Let the bus pull out in built-up areas when safe.'],
+16:['Level crossing, lights only','The red lights are flashing.','Never cross while the red lights flash.'],
+17:['Residential zone','People walk in the road.','Max {home} {u} and give way to pedestrians.'],
+18:['Roadworks','Temporary limit and workers.','Slow to {school} {u} and be ready to stop.'],
+19:['Ball in the road','Children are playing nearby.','A ball means a child may follow: brake.'],
+20:['Priority road','You are on the main road; others wait.','Do not stop without need when you have priority.'],
+21:['Turning on green','Turn left on green.','On a turn across traffic, give way to oncoming vehicles.'],
+'21m':['Turning on green','Turn right on green.','On a turn across traffic, give way to oncoming vehicles.'],
+22:['Fog and stopped car','Poor visibility, a car with hazard lights ahead.','In fog drive so you can stop in time.']});
+})();
