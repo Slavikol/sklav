@@ -20,53 +20,61 @@ const sigCheck=(S,add,d,from,to)=>{if(S.s>=from&&S.s<to&&S.sig!==need(d)&&!S.sig
 const pedHit=(S,y,x0=165,x1=235)=>S.peds.some(p=>p.x>x0&&p.x<x1&&Math.abs(p.y-y)<34);
 const inBox=S=>S.s>=255&&S.s<=345;
 const redLine=(L,S,add)=>{const l=L.lights[0];if(S.prevS<255&&S.s>=255&&l.st(S.t,S)==='red')add('rule',true)};
+// Порушення «не пропустив» — лише коли ви виїжджаєте на смугу, а учасник на ній або ще під’їжджає.
+// Хто вже проїхав чи пройшов вашу смугу, а також той, повз кого вже проїхали ви, не рахується.
+// машина впоперек: d — скільки їй лишилось до вашої смуги (від’ємне — вже минула)
+const crossCar=(S,n,ahead=85)=>{const me=S.me,c=Math.cos(n.a);if(!me||Math.abs(c)<.9||Math.abs(me.y-n.y)>26)return false;const d=(me.x-n.x)*Math.sign(c);return d>-24&&d<ahead};
+// зустрічна під час повороту ліворуч (їде вниз по смузі x=185)
+const oncoming=S=>{const me=S.me;return!!me&&Math.abs(me.x-185)<22&&me.y>255&&me.y<345&&S.npcs.some(n=>Math.abs(n.x-185)<5&&me.y-n.y>-26&&me.y-n.y<95)};
+// пішохід або велосипедист: на вашій половині чи йде до неї, і ви саме перетинаєте його смугу
+const onWay=(S,y)=>{const me=S.me;return!!me&&Math.abs(me.y-y)<30&&S.peds.some(p=>!p.ball&&Math.abs(p.y-y)<34&&(p.x>192&&p.x<238||p.x>165&&p.x<=192&&Math.cos(p.a)>.3||p.x>=238&&p.x<250&&Math.cos(p.a)<-.3))};
 const GREEN=()=>[{x:255,y:345,st:()=>'green'}];
 const E='#f5b800',Bl='#2563eb',Gr='#16a34a',Vi='#8b5cf6';
 const WE=[[-30,315],[430,315]],EW=[[430,285],[-30,285]];
 const LV=[
 {id:1,junction:true,lights:[{x:255,y:345,st:cyc([['red',7],['green',6],['yellow',2]])}],
  npcs:[[WE,2.0,90,E],[EW,2.8,90,Bl],[WE,3.6,90,Gr],[EW,4.4,90,Vi]],check(S,add){redLine(this,S,add)}},
-{id:2,zebra:300,peds:[[[[140,300],[262,300]],2.5,25],[[[262,308],[140,308]],11,25]],check(S,add){if(S.s>=245&&S.s<=335&&pedHit(S,300))add('rule',true)}},
-{id:3,junction:true,npcs:[[EW,1.6,76,E],[WE,9,80,Bl]],check(S,add){const n=S.npcs[0];if(n&&inBox(S)&&n.x>120&&n.x<330)add('rule',true)}},
+{id:2,zebra:300,peds:[[[[140,300],[262,300]],2.5,25],[[[262,308],[140,308]],11,25]],check(S,add){if(onWay(S,300))add('rule',true)}},
+{id:3,junction:true,npcs:[[EW,2.0,76,E],[WE,9,80,Bl]],check(S,add){if(S.npcs.some(n=>Math.cos(n.a)<0&&crossCar(S,n)))add('rule',true)}},
 {id:4,junction:true,sign:{k:'stop',x:252,y:352},npcs:[[EW,2.0,70,E],[WE,3.0,70,Gr],[EW,9.0,70,Vi],[WE,11.0,70,Bl]],
  check(S,add){if(S.s>=165&&S.s<=258&&S.v<2.5)S.stopOk=true;if(S.prevS<255&&S.s>=255&&!S.stopOk)add('rule',true);
-  if(S.s>=255&&S.s<=350&&S.npcs.some(n=>Math.abs(n.x-215)<75&&Math.abs(n.y-300)<48))add('rule',true)}},
+  if(S.npcs.some(n=>crossCar(S,n)))add('rule',true)}},
 {id:5,rail:300,train:{t0:5.5,v:160},barrier:t=>t>=2.5&&t<=11.5,check(S,add){if(S.prevS<245&&S.s>=245&&this.barrier(S.t))add('rule',true)}},
 {id:6,zebra:130,player:[[215,590],[215,30]],end:540,limits:[[0,50],[150,30],[380,50]],
  signs:[{k:'speed:50',x:252,y:560},{k:'children',x:252,y:420},{k:'speed:30',x:252,y:400},{k:'speed:50',x:252,y:215}],
- peds:[{pts:[[140,135],[262,135]],trig:340,v:30}],check(S,add){if(S.s>=395&&S.s<=470&&pedHit(S,135))add('rule',true)}},
+ peds:[{pts:[[140,135],[262,135]],trig:340,v:30}],check(S,add){if(onWay(S,135))add('rule',true)}},
 {id:7,junction:true,player:[[215,590],[215,285],[-30,285]],round:55,
  npcs:[[[[185,-30],[185,640]],2.0,75,E],[[[185,-30],[185,640]],9.5,75,Gr]],
- check(S,add){sigCheck(S,add,'L',180,260);if(S.s>=255&&S.s<=380&&S.npcs.some(n=>n.y>150&&n.y<420))add('rule',true)}},
+ check(S,add){sigCheck(S,add,'L',180,260);if(oncoming(S))add('rule',true)}},
 {id:8,junction:true,sign:{k:'yield',x:252,y:352},npcs:[[WE,1.4,80,E],[EW,2.6,80,Bl],[WE,4.0,80,Gr],[EW,11,80,Vi]],
- check(S,add){if(S.s>=255&&S.s<=350&&S.npcs.some(n=>Math.abs(n.x-215)<75&&Math.abs(n.y-300)<48))add('rule',true)}},
+ check(S,add){if(S.npcs.some(n=>crossCar(S,n)))add('rule',true)}},
 {id:9,junction:true,player:[[215,590],[215,315],[430,315]],round:40,zebraV:272,
  peds:[{pts:[[272,250],[272,380]],trig:150,v:30},{pts:[[272,385],[272,245]],trig:170,v:24}],
- check(S,add){sigCheck(S,add,'R',150,255);const m=S.me;if(m&&m.x>240&&m.x<300&&S.peds.some(p=>Math.abs(p.x-272)<6&&Math.abs(p.y-315)<34))add('rule',true)}},
+ check(S,add){sigCheck(S,add,'R',150,255);const m=S.me;if(m&&m.x>248&&m.x<296&&S.peds.some(p=>{const d=p.y-315,dy=Math.sin(p.a);return Math.abs(p.x-272)<6&&(Math.abs(d)<22||d<-22&&d>-34&&dy>.3||d>22&&d<34&&dy<-.3)}))add('rule',true)}},
 {id:10,junction:true,lights:[{x:255,y:345,st:(t,S)=>{if(!S||S.s<150&&S.lt==null)return'green';if(S.lt==null)S.lt=S.t;const d=S.t-S.lt;return d<2.5?'yellow':d<9?'red':'green'}}],
  npcs:[],check(S,add){const l=this.lights[0];if(S.prevS<255&&S.s>=255&&l.st(S.t,S)!=='green')add('rule',true)}},
 {id:11,junction:true,lights:GREEN(),npcs:[[WE,4.2,120,'#f8fafc','amb']],
- check(S,add){const n=S.npcs[0];if(S.s>=255&&S.s<=350&&n&&n.x>20&&n.x<300)add('rule',true)}},
+ check(S,add){const n=S.npcs[0],m=S.me;if(n&&m&&m.y<345&&m.y>255&&215-n.x>-24&&215-n.x<200)add('rule',true)}},
 {id:12,junction:true,lights:GREEN(),stat:[{x:215,y:238,go:8,v:70,col:E},{x:215,y:204,go:7.6,v:70,col:Bl},{x:215,y:170,go:7.2,v:70,col:Gr},{x:215,y:136,go:6.8,v:70,col:Vi}],
- check(S,add){if(S.prevS<255&&S.s>=255&&S.t<8.4)add('rule',true)}},
+ check(S,add){if(S.prevS<255&&S.s>=255&&S.npcs.some(n=>Math.abs(n.x-215)<14&&n.y>200&&n.y<300))add('rule',true)}},
 {id:13,lead:{y:440,v:48,stop:250,wait:4},check(S,add){const c=S.lead;if(c){const gap=S.me?S.me.y-c.y:999;if(gap<46&&S.v>18){S.dist=(S.dist||0)+1;if(S.dist>20)add('dist',false)}}}},
 {id:14,cyc:300,signs:[{k:'bikePath',x:252,y:400}],peds:[{pts:[[100,300],[330,300]],trig:130,v:46,bike:1},{pts:[[330,308],[100,308]],trig:150,v:30,bike:1}],
- check(S,add){if(S.s>=245&&S.s<=335&&pedHit(S,300))add('rule',true)}},
-{id:15,busStop:360,bus:{x:240,y:360,trig:90,v:55},check(S,add){const b=S.bus;if(b&&b.moving&&S.me&&S.me.y<b.y+30&&S.me.y>b.y-80&&b.x<236)add('rule',true)}},
+ check(S,add){if(onWay(S,300))add('rule',true)}},
+{id:15,busStop:360,bus:{x:240,y:360,trig:90,v:55},check(S,add){const b=S.bus;if(b&&b.moving&&S.me&&S.me.y<b.y+45&&S.me.y>b.y-15&&b.x<236)add('rule',true)}},
 {id:16,rail:300,noBarrier:true,train:{t0:6,v:170},barrier:t=>t>=2&&t<=11,check(S,add){if(S.prevS<245&&S.s>=245&&this.barrier(S.t))add('rule',true)}},
 {id:17,limits:[[0,50],[120,20],[480,50]],signs:[{k:'children',x:252,y:470},{k:'speed:20',x:252,y:440},{k:'speed:50',x:252,y:115}],
  peds:[{pts:[[150,330],[262,318]],trig:170,v:17},{pts:[[262,215],[140,225]],trig:290,v:19}],
  check(S,add){if(S.me&&S.peds.some(p=>Math.abs(p.x-S.me.x)<20&&S.me.y-p.y>0&&S.me.y-p.y<45&&S.v>8))add('rule',true)}},
 {id:18,limits:[[0,50],[150,30],[470,50]],cones:[[238,400],[236,380],[234,360],[233,340],[233,320],[233,300],[233,280],[234,260],[236,240],[238,220]],
  signs:[{k:'works',x:262,y:455},{k:'speed:30',x:262,y:425},{k:'speed:50',x:262,y:120}],peds:[{pts:[[262,300],[205,296]],trig:215,v:14,worker:1},{pts:[[205,296],[268,292]],trig:215,v:0.001}],
- check(S,add){if(S.s>=245&&S.s<=340&&S.peds.some(p=>p.x>195&&p.x<232&&Math.abs(p.y-298)<30))add('rule',true)}},
+ check(S,add){if(S.me&&S.me.y-298<45&&S.me.y-298>-30&&S.peds.some(p=>p.x>195&&p.x<232&&Math.abs(p.y-298)<30))add('rule',true)}},
 {id:19,peds:[{pts:[[290,250],[120,262]],trig:200,v:85,ball:1},{pts:[[290,250],[120,262]],trig:232,v:45}],
  check(S,add){if(S.me&&S.peds.some(p=>!p.ball&&p.x>190&&p.x<240&&S.me.y-p.y>-10&&S.me.y-p.y<30&&S.v>8))add('rule',true)}},
 {id:20,junction:true,sign:{k:'main',x:252,y:352},stat:[{x:150,y:315,go:99,v:0,col:E,a:0},{x:255,y:285,go:99,v:0,col:Bl,a:Math.PI}],
  check(S,add){if(S.s>150&&S.s<255&&S.v<6){S.idle=(S.idle||0)+1;if(S.idle>45)add('rule',false)}}},
 {id:21,junction:true,lights:GREEN(),player:[[215,590],[215,285],[-30,285]],round:55,
  npcs:[[[[185,-30],[185,640]],1.4,80,E],[[[185,-30],[185,640]],3.0,80,Bl],[[[185,-30],[185,640]],11,80,Gr]],
- check(S,add){sigCheck(S,add,'L',180,260);if(S.s>=255&&S.s<=380&&S.npcs.some(n=>n.y>150&&n.y<420))add('rule',true)}},
+ check(S,add){sigCheck(S,add,'L',180,260);if(oncoming(S))add('rule',true)}},
 {id:22,fog:1,stat:[{x:215,y:230,go:9,v:70,col:Vi,hazard:1}],
  check(S,add){if(S.t<9&&S.me&&S.me.y-230<48&&S.v>20)add('rule',true)}}
 ];
@@ -74,7 +82,7 @@ LV.forEach(l=>{l.path=l.player||[[215,590],[215,10]];l.player=new Path(l.path,l.
 // --- вправи: кожна ситуація у 5 умовах × 8 сценаріїв ---
 const CONDS=['day','dusk','night','rain','snow'],CIC=['☀️','🌇','🌙','🌧️','❄️'],NS=8,NV=CONDS.length*NS;
 const BRAKE={rain:120,snow:90};
-const VX={1:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],2:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],3:[0,-0.3,0.3,-0.6,0.6,0.9,-0.9],4:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],5:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],6:[0,-10,10,-20,20,-30,30],7:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],8:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],9:[0,-10,10,-20,20,-30,30],10:[0,-10,10,-20,20,-30,30],11:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],12:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],13:[0,-10,10,-20,20,-30,30],14:[0,-10,10,-20,20,-30,30],15:[0,-10,10,-20,20,-30,30],16:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],17:[0,-10,10,-20,20,-30,30],18:[0,-10,10,-20,20,-30,30],19:[0,-10,10,-20,20,-30,-40],20:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],21:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],22:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9]};
+const VX={1:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],2:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],3:[0,-0.3,0.3,-0.6,0.6,0.9,1.2],4:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],5:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],6:[0,-10,10,-20,20,-30,30],7:[0,-0.3,0.3,-0.6,-0.9,0.6,-1.2],8:[0,-0.3,0.3,-0.6,0.6,0.9,-0.9],9:[0,-10,10,-20,20,-30,30],10:[0,-10,10,-20,20,-30,30],11:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],12:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],13:[0,-10,10,-20,20,-30,30],14:[0,-10,10,-20,20,-30,30],15:[0,-10,10,-20,20,-30,30],16:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],17:[0,-10,10,-20,20,-30,30],18:[0,-10,10,-20,20,-30,-40],19:[0,-10,10,-20,20,-30,-40],20:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],21:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9],22:[0,-0.3,0.3,-0.6,0.6,-0.9,0.9]};
 function variant(base,v){const cond=CONDS[Math.floor(v/NS)],k=v%NS,L=Object.assign({},base,{cond,vi:v});delete L._p;delete L._pp;
  if(!k)return L;
  // x: зсув часу (с) або, для подій від положення водія, зсув точки спрацювання (px); значення з VX перевірені автопілотом
@@ -238,7 +246,7 @@ window.startSim=function(root,onExit,prof,opt){
   (L.stat||[]).forEach(o=>{const mv=Math.max(0,S.t-o.go)*o.v,a=o.a!=null?o.a:-Math.PI/2,y=o.y-(o.a!=null?0:mv);if(y>-40)S.npcs.push({x:o.x,y,a,col:o.col,kind:o.hazard&&S.t<o.go?'haz':''})});
   if(S.lead){const c=S.lead;if(!c.stopped&&c.y<=L.lead.stop)c.stopped=1;if(c.stopped===1){c.wait-=dt;c.brake=1;if(c.wait<=0){c.stopped=2;c.brake=0}}else c.y-=L.lead.v*dt*(c.stopped===2?1.4:1);if(c.y>-40)S.npcs.push({x:c.x,y:c.y,a:c.a,col:c.col,br:c.brake})}
   if(S.bus){const b=S.bus;if(b.go==null&&S.s>=L.bus.trig)b.go=S.t+1.2;if(b.go!=null&&S.t>=b.go){b.moving=true;if(b.x>215)b.x=Math.max(215,b.x-14*dt);b.y-=L.bus.v*dt*(b.x>220?.45:1.2)}if(b.y>-60)S.npcs.push({x:b.x,y:b.y,a:-Math.PI/2,col:'#facc15',kind:'bus',sigL:b.go!=null})}
-  S.peds=(L.peds||[]).map((pd,i)=>{const o=Array.isArray(pd)?{pts:pd[0],t0:pd[1],v:pd[2]}:pd;L._pp=L._pp||{};const p=L._pp['p'+i]||(L._pp['p'+i]=new Path(o.pts));let t0=o.t0;if(o.trig!=null){if(S.trig[i]==null&&S.s>=o.trig)S.trig[i]=S.t;t0=S.trig[i]==null?1e9:S.trig[i]}const s=(S.t-t0)*o.v;if(s<0||s>p.len||o.v<.01)return null;const a=p.at(s);return{x:a.x,y:a.y,bike:o.bike,ball:o.ball,worker:o.worker}}).filter(Boolean);
+  S.peds=(L.peds||[]).map((pd,i)=>{const o=Array.isArray(pd)?{pts:pd[0],t0:pd[1],v:pd[2]}:pd;L._pp=L._pp||{};const p=L._pp['p'+i]||(L._pp['p'+i]=new Path(o.pts));let t0=o.t0;if(o.trig!=null){if(S.trig[i]==null&&S.s>=o.trig)S.trig[i]=S.t;t0=S.trig[i]==null?1e9:S.trig[i]}const s=(S.t-t0)*o.v;if(s<0||s>p.len||o.v<.01)return null;const a=p.at(s);return{x:a.x,y:a.y,a:a.a,bike:o.bike,ball:o.ball,worker:o.worker}}).filter(Boolean);
   if(L.train){const s=(S.t-L.train.t0)*L.train.v-260;S.train=s>-300&&s<W+40?{x:s}:null}
  }
  function step(dt){S.t+=dt;S.prevS=S.s;if(R&&R.prev){R.prev.S.t+=dt;acts(R.prev.L,R.prev.S,dt)}
@@ -252,7 +260,7 @@ window.startSim=function(root,onExit,prof,opt){
   for(const p of S.peds)if(!p.ball&&hit(p.x,p.y,15))S.crash='crashPed';
   if(S.train&&Math.abs(me.y-L.rail)<22&&me.x>S.train.x-5&&me.x<S.train.x+260)S.crash='crashTrain';
   // правила
-  if(L.check){const sh=(L.id===12||L.id===22)&&L.d||0;S.t-=sh;L.check(S,add);S.t+=sh}
+  if(L.check){const sh=L.id===22&&L.d||0;S.t-=sh;L.check(S,add);S.t+=sh}
   const over=S.disp-S.lim;if(over>4*P.uf)S.speedT+=dt;else S.speedT=Math.max(0,S.speedT-dt);if(S.speedT>1.6){add('sp'+S.lim,false,Math.round(S.disp));S.speedT=0}
   if(R){const bad=S.crash||R.viol.some(v=>v.grave);if(bad){S.done=true;return}if(S.s>=L.end){if(R.i+1>=R.list.length){S.done=true;return}nextSeg()}return}
   if(S.crash||S.s>=L.end)S.done=true}
