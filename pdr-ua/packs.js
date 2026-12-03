@@ -14,3 +14,8 @@ window.mkPack=(code,o)=>{const p=window.PACKS[code]=Object.assign({code,question
   return['Чи вірно, що '+u+'?',[lbl.uk[a],lbl.uk[1-a]],eu,null,[l,[lbl.loc[a],lbl.loc[1-a]],el]]}))};
  return p};
 window.mkTL=(p,arr)=>{if(arr.length!==p.questions.length)console.warn('TL mismatch',p.code,arr.length,p.questions.length);arr.forEach((x,i)=>{if(p.questions[i])p.questions[i].loc=x})};
+
+// Видалення питань пакета за шаблоном (для виправлень після перевірки за офіційним текстом)
+window.dropQ=(code,re)=>{const p=window.PACKS[code];if(p)p.questions=p.questions.filter(q=>!re.test(q.q+' '+(q.loc?q.loc[0]:'')))};
+// Перевірені питання: R(код,мітки)(тема,[[uk,loc,v,реф],...]) додає пояснення «за офіційним джерелом»
+window.mkVer=(code,lbl,src)=>(t,l)=>{const P=window.PACKS[code],n0=P.questions.length;P.TF(t,l.map(([u,x,v,r])=>[u,x,v,'Перевірено за офіційним текстом: '+r+'.',r+' ('+src+')']),lbl);P.questions.slice(n0).forEach(q=>q.v=1)};

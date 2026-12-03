@@ -104,7 +104,7 @@ function run(list,o){if(o.mode==='exam')return runExam(list,o);stopT();let i=0,b
   const q=list[i],opts=shuffle(q.o.map((t,k)=>({t,c:k===0})));scrollTo(0,0);
   app.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="x">${T('menu')}</button><b>${esc(o.title)}</b><span class="mut timer" id="tm">${i+1}/${list.length}</span></div>
   <div class="pbar" style="margin-bottom:14px"><i style="width:${i/list.length*100}%"></i></div>
-  <div class="card"><span class="chip">${meta(q.t)[0]} ${esc(tn(q.t))}</span><div style="height:10px"></div>${q.img||''}<h3>${esc(q.q)}</h3>
+  <div class="card"><span class="chip">${meta(q.t)[0]} ${esc(tn(q.t))}</span>${q.v?` <span class="chip" style="background:#16a34a22;color:#16a34a">✓ ${lang==='uk'?'перевірено за офіційним текстом':'✓'}</span>`:''}<div style="height:10px"></div>${q.img||''}<h3>${esc(q.q)}</h3>
   ${opts.map((p,k)=>`<button class="opt" data-k="${k}"><span class="k">${k+1}</span><span>${esc(p.t)}</span></button>`).join('')}<div id="ex"></div></div></div>`;
   $('#x').onclick=()=>{if(!exam||confirm(T('abortT'))){stopT();home()}};
   let locked=false;const pick=k=>{if(locked)return;locked=true;const p=opts[k];mark(q.id,p.c);p.c?ok++:(bad++,wrongs.push({q,chosen:p.t}));
