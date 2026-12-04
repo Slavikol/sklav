@@ -123,11 +123,11 @@ const LV=[
 // --- світло, прилади, погода ---
 {id:35,tunnel:[150,430],check(S,add){if(S.prevS<150&&S.s>=150&&!S.beam)add('rule',true)}},
 {id:36,cond:'night',zebra:260,peds:[{pts:[[140,260],[262,260]],trig:170,v:26}],
- check(S,add){if(S.s>14&&!S.beam)add('rule',true);if(onWay(S,260))add('rule',true)}},
+ check(S,add){if(S.s>90&&!S.beam)add('rule',true);if(onWay(S,260))add('rule',true)}},
 {id:37,cond:'night',npcs:[[[[185,-30],[185,640]],2.4,80,E],[[[185,-30],[185,640]],5.5,80,Bl]],
- check(S,add){const m=S.me;if(S.s>14&&!S.beam)add('rule',true);if(m&&S.beam===2&&S.npcs.some(n=>m.y-n.y>0&&m.y-n.y<290))add('rule',true)}},
+ check(S,add){const m=S.me;if(S.s>90&&!S.beam)add('rule',true);if(m&&S.beam===2&&S.npcs.some(n=>m.y-n.y>0&&m.y-n.y<290))add('rule',true)}},
 {id:38,fog:1,signs:[{k:'children',x:252,y:420}],
- check(S,add){if(S.s>40&&S.beam!==1)add('rule',true);if(S.s>40&&S.v*.75>42)add('rule',true)}},
+ check(S,add){if(S.s>120&&S.beam!==1)add('rule',true);if(S.s>40&&S.v*.75>42)add('rule',true)}},
 {id:39,cond:'rain',check(S,add){if(S.s>110&&!(S.wip&&S.beam))add('rule',true)}},
 {id:40,fail:1,bay:[250,400],noP:1,
  check(S,add){if(S.s>=245&&S.s<=405&&S.v<2&&S.sig===need('R')&&S.haz){S.hold=(S.hold||0)+1;if(S.hold>40)S.parked=1}if(S.prevS<420&&S.s>=420&&!S.parked)add('rule',true)}},
@@ -322,13 +322,17 @@ window.startSim=function(root,onExit,prof,opt){
  const bindLang=redo=>{const b=root.querySelector('#lgp');if(b&&alt)b.onclick=()=>{lang=lang==='uk'?alt:'uk';opt.onLang&&opt.onLang(lang);redo()}};
  const pkey=(id,v)=>v?id+'.'+v:''+id;
  const CATS=[['cat1',[1,3,4,7,8,9,10,20,21,23,25,31,32]],['cat2',[2,6,14,17,19,28,30,43,44,45,46]],['cat3',[12,13,15,18,24,26,27,29,33,47,48]],['cat4',[5,16,34,11,42]],['cat5',[22,35,36,37,38,39,40,41]]];
+ const COMBOS=[[1,12],[2,19],[3,27],[4,34],[5,41],[6,48],[7,8],[8,14],[9,21],[10,29],[11,36],[12,43],[13,2],[14,9],[15,16],[16,23],[17,31],[18,38],[19,45],[20,4],[21,11],[22,18],[23,25],[24,33],[25,40],[27,47],[28,6],[29,13],[30,20],[31,28],[32,35],[33,42],[34,1],[35,8],[36,15],[37,22],[38,30],[39,37],[40,44],[41,3],[42,10],[43,17],[44,24],[45,32],[46,39],[47,46],[48,5],[1,25],[2,33],[3,40],[4,47],[5,6]];
+ const combos=()=>COMBOS.map((l,i)=>({i,l})).filter(c=>!c.l.some(id=>P.skip.includes(id)));
  function randomEx(){const all=LVS().filter(l=>!prog[l.id]),a=all.length?all:LVS();level(a[Math.floor(Math.random()*a.length)].id,0,true)}
- function menu(){stop();S=null;R=null;const done=LVS().filter(l=>prog[l.id]).length,total=LVS().length,x=X();
+ function menu(){stop();S=null;R=null;const done=LVS().filter(l=>prog[l.id]).length+combos().filter(c=>prog['c'+c.i]).length,total=LVS().length+combos().length,x=X();
   root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('menu'))}</button><b>🎮 ${esc(U('practice'))} ${esc(P.flag||'')}</b>${langBtn()}</div>
   <p class="mut" style="font-size:13px">${esc(U('rules'))}: <b>${esc(P.law)}</b>. ${esc(U('town'))}: ${P.town} ${esc(unitL())}.${MIR?' ⚠️ <b>'+esc(U('lefthand'))+'</b>':''}</p>
   <p class="mut" style="font-size:14px">${esc(U('intro'))}</p><p style="font-weight:700">✅ ${done}/${total}</p>
   <button class="btn" id="rnd">🎲 ${esc(x.randomSit||'')}</button><p></p>
-  ${CATS.map(([key,ids])=>`<h2 style="font-size:17px">${esc(x[key]||'')} <small>${ids.filter(i=>prog[i]).length}/${ids.filter(i=>!P.skip.includes(i)).length}</small></h2><div class="grid">${LVS().filter(l=>ids.includes(l.id)).map(l=>{const ix=num(l)-1;return`<button class="topic" data-l="${l.id}"><span class="ti" style="background:#2563eb22">${ix+1}</span><div class="nm"><b>${esc(LT(l,0))}</b><small>${esc(LT(l,1))}</small></div><span>${prog[l.id]?'✅':'›'}</span></button>`}).join('')}</div>`).join('')}</div>`;
+  ${CATS.map(([key,ids])=>`<h2 style="font-size:17px">${esc(x[key]||'')} <small>${ids.filter(i=>prog[i]).length}/${ids.filter(i=>!P.skip.includes(i)).length}</small></h2><div class="grid">${LVS().filter(l=>ids.includes(l.id)).map(l=>{const ix=num(l)-1;return`<button class="topic" data-l="${l.id}"><span class="ti" style="background:#2563eb22">${ix+1}</span><div class="nm"><b>${esc(LT(l,0))}</b><small>${esc(LT(l,1))}</small></div><span>${prog[l.id]?'✅':'›'}</span></button>`}).join('')}</div>`).join('')}
+  <h2 style="font-size:17px">${esc(x.combo||'')} <small>${combos().filter(c=>prog['c'+c.i]).length}/${combos().length}</small></h2><div class="grid">${combos().map((c,n)=>`<button class="topic" data-c="${c.i}"><span class="ti" style="background:#ea580c22">${LVS().length+n+1}</span><div class="nm"><b>${esc(LT(LV.find(l=>l.id===c.l[0]),0))} + ${esc(LT(LV.find(l=>l.id===c.l[1]),0))}</b></div><span>${prog['c'+c.i]?'✅':'›'}</span></button>`).join('')}</div></div>`;
+  root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>drive(0,+b.dataset.c));
   root.querySelector('#bk').onclick=()=>{stop();onExit()};root.querySelector('#rnd').onclick=randomEx;root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>level(+b.dataset.l));bindLang(menu)}
  let rndMode=false;
  function level(id,v=0,rm=false){stop();rndMode=rm;const base=LV.find(x=>x.id===id);if(!base.deco)base.deco=decos(base);L=variant(base,v);
@@ -501,42 +505,42 @@ window.startSim=function(root,onExit,prof,opt){
  const ek='pdr_drive'+(UAP?'':'_'+P.code);
  const best=()=>{try{return JSON.parse(localStorage.getItem(ek)||'{}')}catch{return{}}};
  const allowed=a=>a.filter(i=>!P.skip.includes(i)&&!LV.find(l=>l.id===i).solo);
- const ROUTES=()=>[['r1',X().r1,allowed([1,2,6,33,13,4,25,15,7,23,12,27,9,45,5])],['r2',X().r2,allowed([3,14,8,28,18,24,43,21,16,29,19,31,11,30,44,32,34,46,42,20,48,10,22])],['r3',X().r3,allowed(LV.map(l=>l.id))],['r4',X().r4,allowed([36,37,35,38,39,41,40,47,42])],['rr',X().rr,null]];
+ const ROUTES=()=>[['r1',X().r1,allowed([1,2,6,33,13,4,25,15,7,23,12,27,9,45,5])],['r2',X().r2,allowed([3,14,8,28,18,24,43,21,16,29,19,31,11,30,44,32,34,46,42,20,48,10,22])],['r3',X().r3,allowed(LV.map(l=>l.id))],['r4',X().r4,allowed([36,37,35,38,39,41,40,47,42])],...CATS.slice(0,4).map(([k,l])=>[k,X()[k],allowed(l)]),['r5',X().r1+' 2',allowed([32,43,9,46,23,44,6,17,31,45,12,27])],['r6',X().r2+' 2',allowed([34,48,24,29,16,47,28,30,35,21,41,14])],['r7',X().r1+' 3',allowed([25,40,15,2,42,33,18,39,4,19,13,8])],['r8',X().r2+' 3',allowed([36,11,37,5,38,3,22,7,10,20,1])],['rr',X().rr,null]];
  function examMenu(){stop();fsExit();S=null;R=null;const x=X(),b=best();
   root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('menu'))}</button><b>🚗 ${esc(x.drExam)} ${esc(P.flag||'')}</b>${langBtn()}</div>
   <p class="mut" style="font-size:14px">${esc(x.rules)}</p>${fsHint()}<div class="grid">${ROUTES().map(([k,n,l],i)=>`<button class="topic" data-r="${i}"><span class="ti" style="background:#16a34a22">🛣</span><div class="nm"><b>${esc(n)}</b><small>📍 ${l?l.length:12}</small></div><span>${b[k]?'✅':'›'}</span></button>`).join('')}</div>
   ${opt.extra?`<p></p><button class="btn ghost" id="ex">${esc(opt.extra.label)}</button>`:''}</div>`;
   root.querySelector('#bk').onclick=()=>{stop();onExit()};const e=root.querySelector('#ex');if(e&&opt.extra)e.onclick=opt.extra.run;
   root.querySelectorAll('[data-r]').forEach(bt=>bt.onclick=()=>drive(+bt.dataset.r));bindLang(examMenu)}
- function drive(ri){stop();const [key,name,fixed]=ROUTES()[ri];let list=fixed;if(!list){list=allowed(LV.map(l=>l.id));for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}list=list.slice(0,12)}
-  R={ri,key,name,list,i:0,viol:[],fade:0};L=LV.find(x=>x.id===list[0]);if(!L.deco)L.deco=decos(L);
-  fsEnter();
+ function drive(ri,combo){stop();const cb=combo!=null,[key,name,fixed]=cb?['c'+combo,`${LVS().length+combos().findIndex(c=>c.i===combo)+1}. ${esc(X().combo||'')}`,COMBOS[combo]]:ROUTES()[ri];let list=fixed;if(!list){list=allowed(LV.map(l=>l.id));for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}list=list.slice(0,12)}
+  R={ri,combo:cb?combo:null,belt:cb?1:0,key,name,list,i:0,viol:[],fade:0};L=LV.find(x=>x.id===list[0]);if(!L.deco)L.deco=decos(L);
+  if(!cb)fsEnter();
   root.innerHTML=`<div class="wrap2 drv"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('list'))}</button><b>🚗 ${esc(name)}</b><span class="row" style="gap:6px">${sndBtn()}<button class="btn ghost sm" id="fs" aria-label="fullscreen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>${langBtn()}</span></div>
   <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><button class="beltbtn" id="belt" style="display:none" aria-label="${esc(X().belt)}">${beltSvg}<span>${esc(X().belt)}</span></button><div id="ov" class="simov"></div></div>
   <div class="ctl"><button class="cb brake" id="bb">${esc(U('brake'))}</button><button class="cb sig" id="bl">◀ ${esc(U('left'))}</button><button class="cb sig" id="br">${esc(U('right'))} ▶</button><button class="cb gas" id="bg">${esc(U('gas'))}</button></div>
   ${sw2()}
   <p class="mut center" style="font-size:12px;margin-top:8px">${esc(U('keys'))}</p></div>`;
-  ctx=sharp();bindSnd();bindSw();root.querySelector('#bk').onclick=examMenu;bindLang(()=>drive(ri));if(typeof document!=='undefined'&&document.documentElement&&!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen){const b=root.querySelector('#fs');if(b)b.style.display='none'}
+  ctx=sharp();bindSnd();bindSw();root.querySelector('#bk').onclick=cb?menu:examMenu;bindLang(()=>drive(ri,combo));if(typeof document!=='undefined'&&document.documentElement&&!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen){const b=root.querySelector('#fs');if(b)b.style.display='none'}
   root.querySelector('#fs').onclick=e=>{e.currentTarget&&e.currentTarget.blur();fsOn()?fsExit():fsEnter()};
   const hold=(id,k)=>{const b=root.querySelector(id);const on=e=>{e.preventDefault();keys[k]=1;b.classList.add('on')},off=()=>{keys[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))};
   hold('#bg','gas');hold('#bb','brake');
   root.querySelector('#bl').onclick=()=>{if(S)S.sig=S.sig==='L'?null:'L';upd()};root.querySelector('#br').onclick=()=>{if(S)S.sig=S.sig==='R'?null:'R';upd()};
   keys.gas=0;keys.brake=0;window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
   reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';
-  ov.innerHTML=`<div class="simcard"><h3>${esc(name)}</h3><p>${esc(X().rules)}</p>${fsHint()}${noVoice()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
-  ov.querySelector('#go').onclick=()=>{fsEnter();ov.style.display='none';toastT=0;wake();say([X().begin,LT(L,1)],true);startDrive();showBelt()}}
+  ov.innerHTML=`<div class="simcard"><h3>${name}</h3><p>${cb?list.map((id,n)=>{const l=LV.find(x=>x.id===id);return`<b>${n+1}. ${esc(LT(l,0))}</b><br>💡 ${esc(LT(l,2))}`}).join('<br>'):esc(X().rules)}</p>${cb?'':fsHint()}${noVoice()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
+  ov.querySelector('#go').onclick=()=>{if(!cb)fsEnter();ov.style.display='none';toastT=0;wake();say([cb?'':X().begin,LT(L,1)],true);startDrive();if(!cb)showBelt()}}
  function showBelt(){const b=root.querySelector('#belt'),run=R;if(!b)return;b.style.display='';b.onclick=()=>{if(R!==run||run.belt)return;run.belt=1;wake();click(300,.25);setTimeout(()=>click(900,.2),90);b.className='beltbtn done';const t=b.querySelector&&b.querySelector('span');if(t)t.textContent=X().belted;b.blur&&b.blur();setTimeout(()=>{b.style.display='none'},2200)}}
  function startDrive(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else finishExam()};raf=requestAnimationFrame(loop)}
  function finishExam(){stop();const x=X(),g=R.viol.filter(v=>v.grave).length,m=R.viol.length-g,pass=!S.crash&&g===0&&m<=3;
-  say([S.crash?U(S.crash):'',pass?x.examOk:x.examFail],!!S.crash);
+  say([S.crash?U(S.crash):'',R.combo!=null?U(pass?'passed':'failed'):pass?x.examOk:x.examFail],!!S.crash);
   S.crash?sndCrash():pass?sndWin():sndLose();
-  if(pass){const b=best();b[R.key]=1;try{localStorage.setItem(ek,JSON.stringify(b))}catch{}}
+  if(pass){if(R.combo!=null){prog[R.key]=1;save()}else{const b=best();b[R.key]=1;try{localStorage.setItem(ek,JSON.stringify(b))}catch{}}}
   const ov=root.querySelector('#ov');ov.style.display='flex';
   ov.innerHTML=`<div class="simcard"><div class="big ${pass?'pass':'fail'}" style="font-size:28px">${S.crash?'💥 '+esc(U('accident')):(pass?'✅ '+esc(U('passed')):'❌ '+esc(U('failed')))}</div>
   <p><b>${esc(x.segment)} ${Math.min(R.i+1,R.list.length)}/${R.list.length}</b></p>${S.crash?`<p>${esc(U(S.crash))} (${esc(LT(L,0))})<br>💡 ${esc(LT(L,2))}</p>`:''}
   <div style="font-size:13px">${R.viol.length?R.viol.map(v=>`<div style="text-align:left;margin:5px 0">${v.grave?'⛔':'⚠️'} <b>${v.seg}. ${esc(v.title)}:</b> ${esc(v.text)}</div>`).join(''):(S.crash?'':esc(U('clean')))}</div>
   <p></p><button class="btn" id="again">${esc(U('again'))}</button><p></p><button class="btn ghost" id="lv">${esc(U('list'))}</button></div>`;
-  const ri=R.ri;ov.querySelector('#again').onclick=()=>drive(ri);ov.querySelector('#lv').onclick=examMenu}
+  const ri=R.ri,cc=R.combo;ov.querySelector('#again').onclick=()=>cc!=null?drive(0,cc):drive(ri);ov.querySelector('#lv').onclick=cc!=null?menu:examMenu}
  if(opt.exam)examMenu();else menu();
- return{soundOff,step,draw,say,phrases,clean,level,randomEx,NV,variant,menu,keys,LV,get L(){return L},examMenu,drive,get S(){return S},get R(){return R}}};
+ return{soundOff,combos,step,draw,say,phrases,clean,level,randomEx,NV,variant,menu,keys,LV,get L(){return L},examMenu,drive,get S(){return S},get R(){return R}}};
 })();
