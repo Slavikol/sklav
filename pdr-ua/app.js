@@ -4,7 +4,18 @@ const L=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d
 const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
 const P=window.PACKS;P.ua=Object.assign(P.ua||{},{code:'ua',name:'Україна',flag:'🇺🇦',questions:window.QUESTIONS,cfg:window.CONFIG,meta:{},note:'',full:true});
 Object.values(P).forEach(p=>p.questions.forEach(q=>q.id=hash(q.q+'|'+(q.k||''))));
-let cc=L('pdr_country','ua');if(!P[cc])cc='ua';
+// Країна: адреса (rulemo.com/fr) → збережений вибір → часовий пояс пристрою → мова браузера. Жодних запитів про місцезнаходження.
+const SLUG={cs:'cz'},UNSLUG={cz:'cs',uk:'gb',el:'gr'};
+const TZ={Kyiv:'ua',Kiev:'ua',Uzhgorod:'ua',Zaporozhye:'ua',Simferopol:'ua',Berlin:'de',Busingen:'de',Paris:'fr',Rome:'it',Madrid:'es',Canary:'es',Ceuta:'es',Warsaw:'pl',London:'gb',Belfast:'gb',Amsterdam:'nl',Prague:'cs',Bucharest:'ro',Lisbon:'pt',Madeira:'pt',Azores:'pt',Vienna:'at',Zurich:'ch',Brussels:'be',Dublin:'ie',Chisinau:'md',Stockholm:'se',Oslo:'no',Copenhagen:'dk',Helsinki:'fi',Bratislava:'sk',Budapest:'hu',Athens:'gr',Sofia:'bg',Zagreb:'hr',Vilnius:'lt',Riga:'lv',Tallinn:'ee',Ljubljana:'si'};
+const LANGS=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(l=>String(l).toLowerCase());
+const fromPath=()=>{const m=(location.pathname||'').match(/^\/([a-z]{2})\/?$/i);if(!m)return null;const c=m[1].toLowerCase(),r=UNSLUG[c]||c;return P[r]?r:null};
+const detect=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}const t=TZ[z.split('/').pop()];if(t&&P[t])return t;
+ for(const l of LANGS){const reg=(l.split('-')[1]||''),r=UNSLUG[reg]||reg;if(reg&&P[r])return r}
+ const first=(LANGS[0]||'').split('-')[0],byLang={uk:'ua',ru:'ua',de:'de',fr:'fr',it:'it',es:'es',pt:'pt',pl:'pl',nl:'nl',cs:'cs',sk:'sk',hu:'hu',ro:'ro',bg:'bg',hr:'hr',sl:'si',el:'gr',sv:'se',nb:'no',no:'no',da:'dk',fi:'fi',et:'ee',lv:'lv',lt:'lt',en:'gb'}[first];return byLang&&P[byLang]?byLang:'ua'};
+let cc=fromPath()||L('pdr_country',null)||detect();if(!P[cc])cc='ua';
+// показуємо адресу країни, лише якщо сервер справді її відкриває (інакше оновлення сторінки дало б помилку)
+let canPath=!!fromPath();
+const syncUrl=()=>{if(!canPath||!/^https?:$/.test(location.protocol))return;const u='/'+(SLUG[cc]||cc);if(location.pathname!==u)history.replaceState(null,'',u+location.search)};
 const META={'Загальні положення':['📘','#2563eb'],'Обов’язки водія':['🪪','#7c3aed'],'Швидкість і дистанція':['⚡','#f59e0b'],'Світлофори і регулювальник':['🚦','#16a34a'],
  'Знаки: попереджувальні':['⚠️','#ef4444'],'Знаки: пріоритет і заборони':['⛔','#dc2626'],'Знаки: наказові та інформаційні':['ℹ️','#0ea5e9'],'Розмітка':['🛣️','#64748b'],
  'Перехрестя':['✖️','#8b5cf6'],'Перехрестя: схеми':['🚙','#0891b2'],'Обгін і роз’їзд':['🏎️','#ea580c'],'Маневрування':['↪️','#0d9488'],'Зупинка і стоянка':['🅿️','#2563eb'],
@@ -23,7 +34,7 @@ const baseQ=()=>P[cc].questions;
 const applyLang=()=>{const p=P[cc];if(lang!=='uk'&&!p.questions.some(x=>x.loc))lang='uk';
  Q=lang==='uk'?p.questions:p.questions.filter(x=>x.loc).map(x=>Object.assign({},x,{q:x.loc[0],o:x.loc[1],e:x.loc[2]}));document.documentElement.lang=lang==='uk'?'uk':(p.lc||'en')};
 let TOPICS=[];const meta=t=>(P[cc].meta[t])||META[t]||['📗','#2563eb'];
-const setCountry=c=>{cc=c;S('pdr_country',c);lang=L('pdr_lang_'+c,'uk')==='loc'?'loc':'uk';applyLang();C=P[c].cfg;const M=Object.assign({},META,P[c].meta);TOPICS=Object.keys(M).filter(t=>Q.some(q=>q.t===t)).concat([...new Set(Q.map(q=>q.t))].filter(t=>!M[t]))};setCountry(cc);
+const setCountry=c=>{cc=c;S('pdr_country',c);const saved=L('pdr_lang_'+c,null),isUk=LANGS.some(l=>l==='uk'||l.startsWith('uk-'));lang=(saved?saved==='loc':!isUk)?'loc':'uk';applyLang();syncUrl();C=P[c].cfg;const M=Object.assign({},META,P[c].meta);TOPICS=Object.keys(M).filter(t=>Q.some(q=>q.t===t)).concat([...new Set(Q.map(q=>q.t))].filter(t=>!M[t]))};setCountry(cc);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const stats=()=>L('pdr_stats3',{});
@@ -41,7 +52,7 @@ function pickCountry(){const m=document.createElement('div');m.className='modal'
  document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.id==='c')m.remove()};
  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{setCountry(b.dataset.c);m.remove();home()})}
 const ua0=()=>cc==='ua';
-function home(){stopT();const X=(window.PRX&&(window.PRX[lang!=='uk'?P[cc].lc:'uk']||window.PRX.uk));const simL=lang!=='uk'&&window.PRL?window.PRL[P[cc].lc]:null;scrollTo(0,0);const s=stats(),all=Q.map(q=>s[q.id]).filter(Boolean),done=all.length,okc=all.filter(v=>v.last).length,wrong=all.filter(v=>v.last===false).length,acc=done?Math.round(okc/done*100):0,pk=P[cc],ua=!!pk.full;
+function home(){stopT();document.title=`Rulemo — ${lang!=='uk'&&P[cc].nameLoc||P[cc].name}: ${T(cc==='ua'?'tag_ua':'tag')}`;const X=(window.PRX&&(window.PRX[lang!=='uk'?P[cc].lc:'uk']||window.PRX.uk));const simL=lang!=='uk'&&window.PRL?window.PRL[P[cc].lc]:null;scrollTo(0,0);const s=stats(),all=Q.map(q=>s[q.id]).filter(Boolean),done=all.length,okc=all.filter(v=>v.last).length,wrong=all.filter(v=>v.last===false).length,acc=done?Math.round(okc/done*100):0,pk=P[cc],ua=!!pk.full;
  const nS=Q.filter(isSign).length,nM=Q.filter(isMark).length,nC=Q.filter(isScene).length;
  app.innerHTML=`<div class="hero"><div class="row"><div><div class="logo"><img src="icon.svg" alt="" width="34" height="34">Rulemo</div><div class="tag">${ua?T('tag_ua'):T('tag')} · ${lang!=='uk'&&pk.nameLoc||pk.name}</div></div><div style="display:flex;gap:8px"><button class="theme" id="ct" title="${T('country')}">${pk.flag}</button>${pk.lcLabel&&pk.questions.some(x=>x.loc)?`<button class="theme" id="lg" title="${T('lang')}">${lang==='uk'?pk.lcLabel:'UA'}</button>`:''}<button class="theme" id="th">${document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}</button></div></div>
  <div class="pic">${['stop','yield','main','speed:50'].concat(ua?['pedCross']:[]).map(k=>sv(k)).join('')}</div></div>
@@ -167,4 +178,6 @@ function runExam(list,o){stopT();const N=list.length,Q3=list.map(q=>{const w=shu
  draw()}
 home();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// перевіряємо, чи сервер відкриває адреси країн (правило Rewrite на хостингу)
+if(!canPath&&/^https?:$/.test(location.protocol)&&location.pathname==='/')fetch('/'+(SLUG[cc]||cc),{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok){canPath=true;syncUrl()}}).catch(()=>{});
 })();
