@@ -76,7 +76,50 @@ const LV=[
  npcs:[[[[185,-30],[185,640]],1.4,80,E],[[[185,-30],[185,640]],3.0,80,Bl],[[[185,-30],[185,640]],11,80,Gr]],
  check(S,add){sigCheck(S,add,'L',180,260);if(oncoming(S))add('rule',true)}},
 {id:22,fog:1,stat:[{x:215,y:230,go:9,v:70,col:Vi,hazard:1}],
- check(S,add){if(S.t<9&&S.me&&S.me.y-230<48&&S.v>20)add('rule',true)}}
+ check(S,add){if(S.t<9&&S.me&&S.me.y-230<48&&S.v>20)add('rule',true)}},
+// --- нові ситуації ---
+// регулювальник: руки поперек вашої смуги — стій, повернувся боком — їдь
+{id:23,junction:true,officer:t=>t<7?'stop':'go',npcs:[[WE,.8,90,E],[EW,2.2,90,Bl],[WE,3.8,90,Gr]],
+ check(S,add){if(S.prevS<255&&S.s>=255&&this.officer(S.t)==='stop')add('rule',true)}},
+// звуження: ваша смуга перекрита, зустрічні мають перевагу
+{id:24,player:[[215,590],[215,400],[200,370],[185,345],[185,235],[200,205],[215,180],[215,10]],end:575,block:[222,350,228],signs:[{k:'works',x:262,y:440}],
+ npcs:[[[[185,-30],[185,640]],.6,85,E],[[[185,-30],[185,640]],2.6,85,Bl],[[[185,-30],[185,640]],11,85,Gr]],
+ check(S,add){const m=S.me;if(m&&m.x<204&&m.y>190&&m.y<380&&S.npcs.some(n=>n.y<m.y+25&&m.y-n.y<170))add('rule',true)}},
+// кругове перехрестя: дати дорогу тим, хто на колі; перед з’їздом — покажчик
+{id:25,junction:true,circle:1,sign:{k:'yield',x:258,y:408},
+ player:[[215,590],[215,385],[224,362],[240,345],[252,322],[255,300],[252,278],[240,255],[224,238],[215,215],[215,10]],end:580,
+ npcs:[0,1,2].map(i=>[[[200,245],[161,261],[145,300],[161,339],[200,355],[239,339],[255,300],[239,261],[200,245],[161,261],[145,300],[161,339],[200,355],[239,339],[255,300],[430,300]],[.2,1.6,9][i],75,[E,Bl,Gr][i]]),
+ check(S,add){const m=S.me;sigCheck(S,add,'R',300,345);if(m&&S.prevS<208&&S.s>=208&&S.npcs.some(n=>n.x<228&&n.x>135&&n.y>262&&n.y<372))add('rule',true)}},
+// виїзд від тротуару
+{id:26,player:[[238,590],[238,555],[233,535],[221,505],[215,480],[215,10]],end:570,solo:1,
+ npcs:[[[[215,700],[215,-40]],.3,120,Bl],[[[215,700],[215,-40]],1.6,120,Gr]],
+ check(S,add){const m=S.me;if(S.s>8&&S.s<60&&S.sig!==need('L')&&!S.sigWarn){S.sigWarn=1;add('sig',false,need('L'))}
+  if(m&&m.x<231&&S.s<130&&S.npcs.some(n=>n.y-m.y>-30&&n.y-m.y<130))add('rule',true)}},
+// зупинка у вказаному місці з покажчиком
+{id:27,bay:[250,345],
+ check(S,add){if(S.s>=245&&S.s<=345&&S.v<2&&S.sig===need('R')){S.hold=(S.hold||0)+1;if(S.hold>25)S.parked=1}if(S.prevS<350&&S.s>=350&&!S.parked)add('rule',true)}},
+// тварина вибігає на дорогу
+{id:28,peds:[{pts:[[300,262],[90,285]],trig:200,v:75,animal:1}],
+ check(S,add){const m=S.me;if(m&&S.v>8&&S.peds.some(p=>p.x>190&&p.x<245&&m.y-p.y>-10&&m.y-p.y<34))add('rule',true)}},
+// повільний велосипедист попереду
+{id:29,lead:{y:430,v:26,stop:-999,wait:0,bike:1,off:170},
+ check(S,add){const c=S.lead,m=S.me;if(c&&m&&c.x<232&&m.y-c.y>0&&m.y-c.y<52&&S.v>34){S.dist=(S.dist||0)+1;if(S.dist>18)add('dist',false)}}},
+// людина з білою тростиною переходить поза переходом
+{id:30,peds:[{pts:[[135,300],[272,300]],trig:110,v:24,cane:1}],
+ check(S,add){const m=S.me;if(m&&Math.abs(m.y-300)<30&&S.peds.some(p=>p.x>165&&p.x<236))add('rule',true)}},
+// поворот праворуч: велосипедист їде прямо праворуч від вас
+{id:31,junction:true,bikeLane:1,player:[[215,590],[215,315],[430,315]],round:40,
+ peds:[{pts:[[243,525],[243,-30]],t0:1.0,v:55,bike:1}],
+ check(S,add){sigCheck(S,add,'R',150,255);const m=S.me;if(m&&m.x>224&&m.x<256&&S.peds.some(p=>p.y-m.y>-22&&p.y-m.y<85))add('rule',true)}},
+// світлофор блимає жовтим: діють знаки пріоритету
+{id:32,junction:true,sign:{k:'yield',x:262,y:392},lights:[{x:255,y:345,st:()=>'flash'}],npcs:[[WE,1.2,85,E],[EW,2.4,85,Bl],[WE,3.9,85,Gr],[EW,11,85,Vi]],
+ check(S,add){if(S.npcs.some(n=>crossCar(S,n)))add('rule',true)}},
+// лежачий поліцейський
+{id:33,hump:300,signs:[{k:'children',x:252,y:420}],
+ check(S,add){const m=S.me;if(m&&Math.abs(m.y-300)<14&&S.v*.75>25)add('rule',true)}},
+// черга за переїздом: не виїжджати на рейки
+{id:34,rail:300,noBarrier:true,barrier:()=>false,stat:[{x:215,y:236,go:8,v:60,col:E},{x:215,y:202,go:7.5,v:60,col:Bl},{x:215,y:168,go:7,v:60,col:Gr}],
+ check(S,add){if(S.prevS<245&&S.s>=245&&S.npcs.some(n=>Math.abs(n.x-215)<14&&n.y>192&&n.y<290))add('rule',true)}}
 ];
 LV.forEach(l=>{l.path=l.player||[[215,590],[215,10]];l.player=new Path(l.path,l.round);if(!l.end)l.end=l.round?l.player.len-30:575;l.limit=50});
 // --- вправи: кожна ситуація у 5 умовах × 8 сценаріїв ---
@@ -115,8 +158,8 @@ function drawCar(c,x,y,a,col,o={}){c.save();c.translate(x,y);c.rotate(a);c.fillS
  if(o.sig&&Math.floor(o.t*3)%2===0){c.fillStyle='#fb923c';const yy=o.sig==='L'?-9:7;c.fillRect(11,yy,5,3);c.fillRect(-15,yy,5,3)}c.restore()}
 function drawPed(c,x,y,t){c.save();c.translate(x,y);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(1,2,6,4,0,0,7);c.fill();c.fillStyle='#f97316';c.beginPath();c.ellipse(0,0,6,4,0,0,7);c.fill();c.fillStyle='#fcd9b6';c.beginPath();c.arc(0,0,3.4,0,7);c.fill();
  c.strokeStyle='#222';c.lineWidth=2;const sw=Math.sin(t*9)*3;c.beginPath();c.moveTo(-1,-5);c.lineTo(-1+sw,-8);c.moveTo(1,5);c.lineTo(1-sw,8);c.stroke();c.restore()}
-function drawLight(c,l,t,S){const st=l.st(t,S);c.fillStyle='#222';c.fillRect(l.x-7,l.y-20,14,40);[['red',-12],['yellow',0],['green',12]].forEach(([n,dy])=>{c.fillStyle=st===n?({red:'#ef4444',yellow:'#facc15',green:'#22c55e'})[n]:'#444';c.beginPath();c.arc(l.x,l.y+dy,5,0,7);c.fill()})}
-function drawWorld(c,L,S,objectsOnly){if(!objectsOnly){c.fillStyle='#6fae55';c.fillRect(0,0,W,H);
+function drawLight(c,l,t,S){const st=l.st(t,S);c.fillStyle='#222';c.fillRect(l.x-7,l.y-20,14,40);[['red',-12],['yellow',0],['green',12]].forEach(([n,dy])=>{c.fillStyle=(st==='flash'?n==='yellow'&&Math.floor((t||0)*2.5)%2===0&&'yellow':st)===n?({red:'#ef4444',yellow:'#facc15',green:'#22c55e'})[n]:'#444';c.beginPath();c.arc(l.x,l.y+dy,5,0,7);c.fill()})}
+function drawWorld(c,L,S,objectsOnly,pre){if(!objectsOnly){c.fillStyle='#6fae55';c.fillRect(0,0,W,H);
  L.deco.forEach(d=>{if(d.h){c.fillStyle='#e7e1d3';c.fillRect(d.x-14,d.y-12,28,24);c.fillStyle='#b45309';c.fillRect(d.x-14,d.y-12,28,8)}else{c.fillStyle='#4c8c3a';c.beginPath();c.arc(d.x,d.y,d.r,0,7);c.fill();c.fillStyle='#3b7a2c';c.beginPath();c.arc(d.x-2,d.y-2,d.r*.55,0,7);c.fill()}});
  // тротуари
  c.fillStyle='#c3c9d4';c.fillRect(CX-LW/2-9,0,LW+18,H);if(L.junction)c.fillRect(0,CY-LW/2-9,W,LW+18);
@@ -125,7 +168,7 @@ function drawWorld(c,L,S,objectsOnly){if(!objectsOnly){c.fillStyle='#6fae55';c.f
  if(L.junction){c.fillStyle='#4b5563';c.fillRect(CX-LW/2,CY-LW/2,LW,LW);c.fillStyle='#fff';c.fillRect(CX,CY+LW/2+2,LW/2,4);c.fillRect(CX-LW/2,CY-LW/2-6,LW/2,4)}
  if(L.zebra!=null){c.fillStyle='#fff';for(let i=0;i<7;i++)c.fillRect(CX-LW/2+i*10+2,L.zebra-20,6,40)}
  if(L.rail){c.fillStyle='#6b5b4a';c.fillRect(0,L.rail-16,W,32);for(let x=0;x<W;x+=14){c.fillStyle='#3b2f24';c.fillRect(x,L.rail-18,6,36)}c.strokeStyle='#cfcfcf';c.lineWidth=2;[L.rail-7,L.rail+7].forEach(y=>{c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()});c.fillStyle='#fff';c.fillRect(CX,L.rail+LW/2+2+16,LW/2,4)}
- }
+ if(pre)pre(c,L,S)}
  const SP=window.__simP||{town:50,school:30,home:20},mk=k=>k==='speed:50'?'speed:'+SP.town:k==='speed:30'?'speed:'+SP.school:k==='speed:20'?'speed:'+(SP.home||20):k,mir=!!window.__simMir;
  const di=(im,x,y,w)=>{if(!im.complete)return;if(mir){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(im,-w/2,-w/2,w,w);c.restore()}else c.drawImage(im,x-w/2,y-w/2,w,w)};
  if(L.sign)di(sgnImg(mk(L.sign.k)),L.sign.x,L.sign.y,32);
@@ -143,8 +186,8 @@ window.startSim=function(root,onExit,prof,opt){
  const UAP=P.code==='ua',MIR=!!P.left;window.__simMir=MIR;window.__simP=P;
  let lang=opt.lang||'uk';const alt=opt.alt&&window.PRL[opt.alt]?opt.alt:null;if(!window.PRL[lang])lang='uk';
  const D=()=>window.PRL[lang]||window.PRL.uk;
- const U=k=>(D().u[k]!=null?D().u[k]:window.PRL.uk.u[k]);
- const LT=(l,i)=>{const d=D().l,key=MIR&&(l.id===7||l.id===9||l.id===21)&&d[l.id+'m']?l.id+'m':l.id;let v=(d[key]||window.PRL.uk.l[key])[i];if(P.walk&&l.id===17&&i===2&&X().walk17)v=X().walk17;return v.replace(/\{town\}/g,P.town).replace(/\{school\}/g,P.school).replace(/\{home\}/g,P.home).replace(/\{u\}/g,unitL())};
+ const U=k=>k==='crashAnimal'?(X().crashAnimal||''):(D().u[k]!=null?D().u[k]:window.PRL.uk.u[k]);
+ const LT=(l,i)=>{const d=D().l,key=MIR&&[7,9,21,25,26,27,31].includes(l.id)&&d[l.id+'m']?l.id+'m':l.id;let v=(d[key]||window.PRL.uk.l[key])[i];if(P.walk&&l.id===17&&i===2&&X().walk17)v=X().walk17;return v.replace(/\{town\}/g,P.town).replace(/\{school\}/g,P.school).replace(/\{home\}/g,P.home).replace(/\{u\}/g,unitL())};
  const unitL=()=>P.unit==='mph'?'mph':U('kmh');
  const pk='pdr_sim'+(UAP?'':'_'+P.code);
  const prog=(()=>{try{return JSON.parse(localStorage.getItem(pk)||'{}')}catch{return{}}})();
@@ -186,7 +229,7 @@ window.startSim=function(root,onExit,prof,opt){
  const say=(parts,now)=>{if(muted)return;if(now)hush();[].concat(parts).map(clean).filter(Boolean).forEach(t=>queue.push(t));pump()};
  const speedWord=()=>U('speed').split(':')[0].trim()+'.';
  // усе, що інструктор може сказати поточною мовою (з цього списку робляться записи)
- const phrases=()=>{const o=new Set(),was=lang,add=t=>{t=clean(t);if(t)o.add(t)};for(const l of [lang]){LVS().forEach(v=>{add(LT(v,1));add(LT(v,2))});const x=X();['begin','good','examOk','examFail','careful','beltWarn'].forEach(k=>add(x[k]));['passed','failed','accident','crashCar','crashPed','crashTrain','sigL','sigR','dist'].forEach(k=>add(U(k)));add(speedWord())}return[...o]};
+ const phrases=()=>{const o=new Set(),was=lang,add=t=>{t=clean(t);if(t)o.add(t)};for(const l of [lang]){LVS().forEach(v=>{add(LT(v,1));add(LT(v,2))});const x=X();['begin','good','examOk','examFail','careful','beltWarn'].forEach(k=>add(x[k]));['passed','failed','accident','crashCar','crashPed','crashTrain','crashAnimal','sigL','sigR','dist'].forEach(k=>add(U(k)));add(speedWord())}return[...o]};
  const canSound=!!(ACtx||TTS);
  // ремінь: язичок на стрічці заходить у замок із червоною кнопкою
  const beltSvg=`<svg viewBox="0 0 240 90" width="240" height="90" aria-hidden="true">
@@ -247,31 +290,22 @@ window.startSim=function(root,onExit,prof,opt){
  const langBtn=()=>alt?`<button class="btn ghost sm" id="lgp">${lang==='uk'?esc(opt.altLabel||alt.toUpperCase()):'UA'}</button>`:'<span></span>';
  const bindLang=redo=>{const b=root.querySelector('#lgp');if(b&&alt)b.onclick=()=>{lang=lang==='uk'?alt:'uk';opt.onLang&&opt.onLang(lang);redo()}};
  const pkey=(id,v)=>v?id+'.'+v:''+id;
- const dn=id=>{let n=0;for(let v=0;v<NV;v++)if(prog[pkey(id,v)])n++;return n};
- const firstNew=id=>{for(let v=0;v<NV;v++)if(!prog[pkey(id,v)])return v;return 0};
- function randomEx(){const all=[];LVS().forEach(l=>{for(let v=0;v<NV;v++)if(!prog[pkey(l.id,v)])all.push([l.id,v])});const a=all.length?all[Math.floor(Math.random()*all.length)]:[LVS()[0].id,0];level(a[0],a[1],true)}
- // список вправ однієї ситуації
- function sit(id){stop();S=null;R=null;const l=LV.find(x=>x.id===id),x=X();
-  root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('levels'))}</button><b>${num(l)}. ${esc(LT(l,0))}</b>${langBtn()}</div>
-  <p class="mut" style="font-size:14px">${esc(LT(l,1))}<br>💡 ${esc(LT(l,2))}</p><p style="font-weight:700">✅ ${dn(id)}/${NV}</p>
-  <button class="btn" id="nx">▶ ${esc(x.exercise||'')} ${firstNew(id)+1}</button>
-  ${CONDS.map((cd,ci)=>`<p style="margin:14px 0 6px;font-weight:700">${CIC[ci]} ${esc(x[cd]||'')}${BRAKE[cd]?` <small class="mut">· ${esc(x.longBrake||'')}</small>`:''}</p><div class="exg">${Array.from({length:NS},(_,k)=>{const v=ci*NS+k;return`<button class="exb${prog[pkey(id,v)]?' ok':''}" data-v="${v}">${v+1}</button>`}).join('')}</div>`).join('')}</div>`;
-  root.querySelector('#bk').onclick=menu;root.querySelector('#nx').onclick=()=>level(id,firstNew(id));root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>level(id,+b.dataset.v));bindLang(()=>sit(id))}
- function menu(){stop();S=null;R=null;const done=LVS().reduce((s,l)=>s+dn(l.id),0),total=LVS().length*NV,x=X();
+ function randomEx(){const all=LVS().filter(l=>!prog[l.id]),a=all.length?all:LVS();level(a[Math.floor(Math.random()*a.length)].id,0,true)}
+ function menu(){stop();S=null;R=null;const done=LVS().filter(l=>prog[l.id]).length,total=LVS().length,x=X();
   root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('menu'))}</button><b>🎮 ${esc(U('practice'))} ${esc(P.flag||'')}</b>${langBtn()}</div>
   <p class="mut" style="font-size:13px">${esc(U('rules'))}: <b>${esc(P.law)}</b>. ${esc(U('town'))}: ${P.town} ${esc(unitL())}.${MIR?' ⚠️ <b>'+esc(U('lefthand'))+'</b>':''}</p>
-  <p class="mut" style="font-size:14px">${esc(U('intro'))}</p><p style="font-weight:700">✅ ${done}/${total} · ${esc(x.exercises||'')}</p>
-  <button class="btn" id="rnd">🎲 ${esc(x.randomEx||'')}</button><p></p>
-  <div class="grid">${LVS().map((l,ix)=>`<button class="topic" data-l="${l.id}"><span class="ti" style="background:#2563eb22">${ix+1}</span><div class="nm"><b>${esc(LT(l,0))}</b><small>${esc(LT(l,1))}</small></div><span style="white-space:nowrap">${dn(l.id)===NV?'✅':dn(l.id)+'/'+NV}</span></button>`).join('')}</div></div>`;
-  root.querySelector('#bk').onclick=()=>{stop();onExit()};root.querySelector('#rnd').onclick=randomEx;root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>sit(+b.dataset.l));bindLang(menu)}
+  <p class="mut" style="font-size:14px">${esc(U('intro'))}</p><p style="font-weight:700">✅ ${done}/${total}</p>
+  <button class="btn" id="rnd">🎲 ${esc(x.randomSit||'')}</button><p></p>
+  <div class="grid">${LVS().map((l,ix)=>`<button class="topic" data-l="${l.id}"><span class="ti" style="background:#2563eb22">${ix+1}</span><div class="nm"><b>${esc(LT(l,0))}</b><small>${esc(LT(l,1))}</small></div><span>${prog[l.id]?'✅':'›'}</span></button>`).join('')}</div></div>`;
+  root.querySelector('#bk').onclick=()=>{stop();onExit()};root.querySelector('#rnd').onclick=randomEx;root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>level(+b.dataset.l));bindLang(menu)}
  let rndMode=false;
  function level(id,v=0,rm=false){stop();rndMode=rm;const base=LV.find(x=>x.id===id);if(!base.deco)base.deco=decos(base);L=variant(base,v);
-  root.innerHTML=`<div class="wrap2 drv"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('levels'))}</button><b>${num(L)}.${L.vi+1} ${esc(LT(L,0))}</b><span class="row" style="gap:6px">${sndBtn()}${langBtn()}</span></div>
+  root.innerHTML=`<div class="wrap2 drv"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('levels'))}</button><b>${num(L)}. ${esc(LT(L,0))}</b><span class="row" style="gap:6px">${sndBtn()}${langBtn()}</span></div>
   <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><div id="ov" class="simov"></div></div>
   <div class="ctl"><button class="cb brake" id="bb">${esc(U('brake'))}</button><button class="cb sig" id="bl">◀ ${esc(U('left'))}</button><button class="cb sig" id="br">${esc(U('right'))} ▶</button><button class="cb gas" id="bg">${esc(U('gas'))}</button></div>
   <p class="mut center" style="font-size:12px;margin-top:8px">${esc(U('keys'))}</p></div>`;
   ctx=sharp();bindSnd();
-  root.querySelector('#bk').onclick=()=>sit(id);bindLang(()=>level(id,v,rm));
+  root.querySelector('#bk').onclick=menu;bindLang(()=>level(id,v,rm));
   const hold=(id,k)=>{const b=root.querySelector(id);const on=e=>{e.preventDefault();keys[k]=1;b.classList.add('on')},off=()=>{keys[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))};
   hold('#bg','gas');hold('#bb','brake');
   root.querySelector('#bl').onclick=()=>{if(S)S.sig=S.sig==='L'?null:'L';upd()};root.querySelector('#br').onclick=()=>{if(S)S.sig=S.sig==='R'?null:'R';upd()};
@@ -280,7 +314,7 @@ window.startSim=function(root,onExit,prof,opt){
  function reset(){S={t:0,s:0,prevS:0,v:0,sig:null,viol:[],crash:null,done:false,peds:[],npcs:[],trig:{},sigWarn:0,speedT:0};if(L.lead)S.lead={x:215,y:L.lead.y,a:-Math.PI/2,col:'#f5b800',wait:L.lead.wait,stopped:0};if(L.bus)S.bus={x:L.bus.x,y:L.bus.y,moving:false,go:null};}
  function intro(){reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';const r=refTxt(L);
   const ci=CONDS.indexOf(L.cond);
-  ov.innerHTML=`<div class="simcard"><h3>${num(L)}.${L.vi+1} ${esc(LT(L,0))}</h3><p><b>${CIC[ci]} ${esc(X()[L.cond]||'')}</b>${BRAKE[L.cond]?' · '+esc(X().longBrake||''):''}</p><p>${esc(LT(L,1))}</p><p class="mut" style="font-size:13px">💡 ${esc(LT(L,2))}${r?'<br>'+esc(U('article'))+' ('+esc(P.law)+'): '+esc(r):''}</p>${unver(L)}${noVoice()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
+  ov.innerHTML=`<div class="simcard"><h3>${num(L)}. ${esc(LT(L,0))}</h3><p>${esc(LT(L,1))}</p><p class="mut" style="font-size:13px">💡 ${esc(LT(L,2))}${r?'<br>'+esc(U('article'))+' ('+esc(P.law)+'): '+esc(r):''}</p>${unver(L)}${noVoice()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
   ov.querySelector('#go').onclick=()=>{ov.style.display='none';wake();say([LT(L,1),BRAKE[L.cond]?X().careful:''],true);start()}}
  function start(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else (R?finishExam():finish())};raf=requestAnimationFrame(loop)}
  const add=(key,grave,extra)=>{const k=/^sp/.test(key)?key:key;if(S.viol.some(v=>v.key===k))return;let text;
@@ -291,9 +325,9 @@ window.startSim=function(root,onExit,prof,opt){
   // актори
   S.npcs=(L.npcs||[]).map(([pts,t0,v,col,kind],i)=>{L._p=L._p||{};const p=L._p['n'+i]||(L._p['n'+i]=new Path(pts));const s=(S.t-t0)*v;if(s<0||s>p.len)return null;const a=p.at(s);return{x:a.x,y:a.y,a:a.a,col,kind}}).filter(Boolean);
   (L.stat||[]).forEach(o=>{const mv=Math.max(0,S.t-o.go)*o.v,a=o.a!=null?o.a:-Math.PI/2,y=o.y-(o.a!=null?0:mv);if(y>-40)S.npcs.push({x:o.x,y,a,col:o.col,kind:o.hazard&&S.t<o.go?'haz':''})});
-  if(S.lead){const c=S.lead;if(!c.stopped&&c.y<=L.lead.stop)c.stopped=1;if(c.stopped===1){c.wait-=dt;c.brake=1;if(c.wait<=0){c.stopped=2;c.brake=0}}else c.y-=L.lead.v*dt*(c.stopped===2?1.4:1);if(c.y>-40)S.npcs.push({x:c.x,y:c.y,a:c.a,col:c.col,br:c.brake})}
+  if(S.lead){const c=S.lead;if(!c.stopped&&c.y<=L.lead.stop)c.stopped=1;if(c.stopped===1){c.wait-=dt;c.brake=1;if(c.wait<=0){c.stopped=2;c.brake=0}}else if(L.lead.off&&c.y<=L.lead.off){c.x+=L.lead.v*1.6*dt;c.a=0}else c.y-=L.lead.v*dt*(c.stopped===2?1.4:1);if(c.y>-40&&c.x<440)S.npcs.push({x:c.x,y:c.y,a:c.a,col:c.col,br:c.brake,kind:L.lead.bike?'bike':''})}
   if(S.bus){const b=S.bus;if(b.go==null&&S.s>=L.bus.trig)b.go=S.t+1.2;if(b.go!=null&&S.t>=b.go){b.moving=true;if(b.x>215)b.x=Math.max(215,b.x-14*dt);b.y-=L.bus.v*dt*(b.x>220?.45:1.2)}if(b.y>-60)S.npcs.push({x:b.x,y:b.y,a:-Math.PI/2,col:'#facc15',kind:'bus',sigL:b.go!=null})}
-  S.peds=(L.peds||[]).map((pd,i)=>{const o=Array.isArray(pd)?{pts:pd[0],t0:pd[1],v:pd[2]}:pd;L._pp=L._pp||{};const p=L._pp['p'+i]||(L._pp['p'+i]=new Path(o.pts));let t0=o.t0;if(o.trig!=null){if(S.trig[i]==null&&S.s>=o.trig)S.trig[i]=S.t;t0=S.trig[i]==null?1e9:S.trig[i]}const s=(S.t-t0)*o.v;if(s<0||s>p.len||o.v<.01)return null;const a=p.at(s);return{x:a.x,y:a.y,a:a.a,bike:o.bike,ball:o.ball,worker:o.worker}}).filter(Boolean);
+  S.peds=(L.peds||[]).map((pd,i)=>{const o=Array.isArray(pd)?{pts:pd[0],t0:pd[1],v:pd[2]}:pd;L._pp=L._pp||{};const p=L._pp['p'+i]||(L._pp['p'+i]=new Path(o.pts));let t0=o.t0;if(o.trig!=null){if(S.trig[i]==null&&S.s>=o.trig)S.trig[i]=S.t;t0=S.trig[i]==null?1e9:S.trig[i]}const s=(S.t-t0)*o.v;if(s<0||s>p.len||o.v<.01)return null;const a=p.at(s);return{x:a.x,y:a.y,a:a.a,bike:o.bike,ball:o.ball,worker:o.worker,animal:o.animal,cane:o.cane}}).filter(Boolean);
   if(L.train){const s=(S.t-L.train.t0)*L.train.v-260;S.train=s>-300&&s<W+40?{x:s}:null}
  }
  function step(dt){soundTick();if(R&&!R.belt){if(keys.gas&&!R.beltWarn){R.beltWarn=1;add('belt',false)}return}
@@ -305,7 +339,7 @@ window.startSim=function(root,onExit,prof,opt){
   // зіткнення
   const me=L.player.at(S.s);S.me=me;const hit=(x,y,r)=>Math.hypot(me.x-x,me.y-y)<r;
   for(const n of S.npcs)if(n.kind==='bus'?(Math.abs(me.x-n.x)<17&&Math.abs(me.y-n.y)<38):hit(n.x,n.y,21))S.crash='crashCar';
-  for(const p of S.peds)if(!p.ball&&hit(p.x,p.y,15))S.crash='crashPed';
+  for(const p of S.peds)if(!p.ball&&hit(p.x,p.y,15))S.crash=p.animal?'crashAnimal':'crashPed';
   if(S.train&&Math.abs(me.y-L.rail)<22&&me.x>S.train.x-5&&me.x<S.train.x+260)S.crash='crashTrain';
   // правила
   if(L.check){const sh=L.id===22&&L.d||0;S.t-=sh;L.check(S,add);S.t+=sh}
@@ -346,26 +380,42 @@ window.startSim=function(root,onExit,prof,opt){
   for(let layer=0;layer<3;layer++)each(g=>{const [a,b]=ys(g);roadLayer(c,g.N,layer,a,b)});
   each(g=>eDecos(g.N).forEach(o=>{const w=g.T.to(o.x,o.y);if(segs.some(h=>{if(h===g)return false;const p=h.T.inv(w[0],w[1]);return onRoad(h.N,p[0],p[1])}))return;
    if(o.h){c.fillStyle='#e7e1d3';c.fillRect(o.x-14,o.y-12,28,24);c.fillStyle='#b45309';c.fillRect(o.x-14,o.y-12,28,8)}else{c.fillStyle='#4c8c3a';c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill();c.fillStyle='#3b7a2c';c.beginPath();c.arc(o.x-2,o.y-2,o.r*.55,0,7);c.fill()}}));
-  each(g=>{drawWorld(c,g.N,g.St,true);extras(c,g.N)});
+  each(g=>{props(c,g.N,g.St);drawWorld(c,g.N,g.St,true);extras(c,g.N)});
   each(g=>segMoving(c,g.N,g.St,g.preview));
   drawCar(c,me.x,me.y,me.a,'#e11d2e',{brake:S.brake,sig:MIR?(S.sig==='L'?'R':S.sig==='R'?'L':null):S.sig,t:S.t});
   c.restore();
   // туман з'являється й зникає поступово
   R.fog=Math.max(0,Math.min(1,(R.fog||0)+(L.fog?.02:-.02)));if(R.fog>0){c.globalAlpha=R.fog;const g=c.createRadialGradient(215,410,50,215,410,230);g.addColorStop(0,'rgba(215,222,230,0)');g.addColorStop(1,'rgba(215,222,230,.94)');c.fillStyle=g;c.fillRect(0,0,W,H);c.globalAlpha=1}}
+ // елементи нових ситуацій
+ function props(c,L,S){const t=S&&S.t||0;
+  if(L.circle){c.fillStyle='#c3c9d4';c.beginPath();c.arc(CX,CY,92,0,7);c.fill();c.fillStyle='#4b5563';c.beginPath();c.arc(CX,CY,83,0,7);c.fill();c.fillStyle='#c3c9d4';c.beginPath();c.arc(CX,CY,38,0,7);c.fill();c.fillStyle='#5b9a45';c.beginPath();c.arc(CX,CY,32,0,7);c.fill();
+   c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([8,8]);c.beginPath();c.arc(CX,CY,80,Math.PI*.35,Math.PI*.65);c.stroke();c.setLineDash([])}
+  if(L.block){const[x,y1,y2]=L.block;c.fillStyle='#6b5b4a';c.fillRect(202,y2,32,y1-y2);for(let y=y2;y<y1;y+=14){c.fillStyle='#fff';c.fillRect(202,y,32,7);c.fillStyle='#f97316';c.fillRect(202,y+7,32,7)}c.fillStyle='#fde047';[y1+4,y2-8].forEach(y=>{c.beginPath();c.arc(218,y,4,0,7);c.fill()})}
+  if(L.bay){const[a,b]=L.bay,y1=590-b,y2=590-a;c.fillStyle='#4b5563';c.fillRect(CX+LW/2,y1,26,y2-y1);c.strokeStyle='#fde047';c.lineWidth=3;c.setLineDash([9,6]);c.strokeRect(CX+4,y1,LW/2+24,y2-y1);c.setLineDash([]);c.fillStyle='#2563eb';c.fillRect(CX+LW/2+30,y1+4,18,18);c.fillStyle='#fff';c.font='800 13px Arial';c.save();if(window.__simMir){c.translate(CX+LW/2+39,0);c.scale(-1,1);c.translate(-(CX+LW/2+39),0)}c.fillText('P',CX+LW/2+35,y1+18);c.restore()}
+  if(L.bikeLane){c.fillStyle='#b4493c';c.fillRect(CX+LW/2,0,16,CY-LW/2);c.fillRect(CX+LW/2,CY+LW/2,16,H-CY)}
+  if(L.hump){c.fillStyle='#1f2937';c.fillRect(CX-LW/2,L.hump-9,LW,18);c.fillStyle='#facc15';for(let i=0;i<7;i++){c.beginPath();c.moveTo(CX-LW/2+i*10,L.hump+9);c.lineTo(CX-LW/2+i*10+5,L.hump-9);c.lineTo(CX-LW/2+i*10+10,L.hump-9);c.lineTo(CX-LW/2+i*10+5,L.hump+9);c.fill()}}
+  if(L.officer){const go=L.officer(t)==='go';c.save();c.translate(CX,CY);c.scale(1.5,1.5);c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(0,0,20,0,7);c.fill();if(go)c.rotate(Math.PI/2);
+   c.strokeStyle='#1e3a8a';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(-24,0);c.lineTo(24,0);c.stroke();c.strokeStyle='#fff';c.lineWidth=6;c.beginPath();c.moveTo(-24,0);c.lineTo(-19,0);c.moveTo(19,0);c.lineTo(24,0);c.stroke();
+   c.fillStyle='#bef264';c.beginPath();c.ellipse(0,0,11,8,0,0,7);c.fill();c.fillStyle='#1e3a8a';c.beginPath();c.arc(0,0,6,0,7);c.fill();c.fillStyle='#fcd9b6';c.beginPath();c.arc(0,6,3,0,7);c.fill();c.lineCap='butt';c.restore()}
+ }
  function extras(c,L){
   if(L.cyc){c.fillStyle='#b91c1c';c.fillRect(CX-LW/2,L.cyc-14,LW,28);c.fillStyle='#fff';for(let i=0;i<7;i++){c.fillRect(CX-LW/2+i*10+2,L.cyc-18,6,5);c.fillRect(CX-LW/2+i*10+2,L.cyc+13,6,5)}}
   if(L.zebraV){c.fillStyle='#fff';for(let i=0;i<7;i++)c.fillRect(L.zebraV-14,CY-LW/2+i*10+2,28,6)}
   if(L.busStop){c.fillStyle='#4b5563';c.fillRect(CX+LW/2,L.busStop-55,22,110);c.fillStyle='#facc15';c.fillRect(CX+LW/2+22,L.busStop-40,5,80)}
   (L.cones||[]).forEach(([x,y])=>{c.fillStyle='#f97316';c.beginPath();c.arc(x,y,4,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x,y,1.6,0,7);c.fill()})}
- function actor(c,n){if(n.kind==='bus'){c.save();c.translate(n.x,n.y);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-9,-31,22,68);c.fillStyle=n.col;c.beginPath();c.roundRect(-11,-34,22,68,5);c.fill();c.fillStyle='#dbeafe';c.fillRect(-9,-30,18,10);for(let i=0;i<3;i++)c.fillRect(-9,-14+i*14,18,9);if(n.sigL&&Math.floor(S.t*3)%2===0){c.fillStyle='#fb923c';c.fillRect(-14,-32,4,6);c.fillRect(-14,26,4,6)}c.restore();return}
+ function actor(c,n){if(n.kind==='bike'){c.save();c.translate(n.x,n.y);c.rotate(n.a+Math.PI/2);person(c,{x:0,y:0,bike:1,vert:1});c.restore();return}if(n.kind==='bus'){c.save();c.translate(n.x,n.y);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-9,-31,22,68);c.fillStyle=n.col;c.beginPath();c.roundRect(-11,-34,22,68,5);c.fill();c.fillStyle='#dbeafe';c.fillRect(-9,-30,18,10);for(let i=0;i<3;i++)c.fillRect(-9,-14+i*14,18,9);if(n.sigL&&Math.floor(S.t*3)%2===0){c.fillStyle='#fb923c';c.fillRect(-14,-32,4,6);c.fillRect(-14,26,4,6)}c.restore();return}
   drawCar(c,n.x,n.y,n.a,n.col,{t:S.t,brake:n.br});const on=Math.floor(S.t*6)%2===0;
   if(n.kind==='amb'){c.fillStyle=on?'#2563eb':'#ef4444';c.beginPath();c.arc(n.x,n.y,5,0,7);c.fill()}
   if(n.kind==='haz'&&on){c.fillStyle='#fb923c';[[-9,-13],[5,-13],[-9,11],[5,11]].forEach(([x,y])=>c.fillRect(n.x+x,n.y+y,4,4))}}
- function person(c,p){if(p.ball){c.fillStyle='#ef4444';c.beginPath();c.arc(p.x,p.y,5,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();return}
+ function person(c,p){if(p.animal){c.save();c.translate(p.x,p.y);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(2,4,15,8,0,0,7);c.fill();c.strokeStyle='#5b3a1e';c.lineWidth=2;const sw=Math.sin(S.t*14)*4;c.beginPath();[[-8,1],[-4,-1],[6,1],[10,-1]].forEach(([x,k])=>{c.moveTo(x,0);c.lineTo(x+sw*k,11)});c.stroke();
+   c.fillStyle='#8b5a2b';c.beginPath();c.ellipse(0,0,14,7,0,0,7);c.fill();c.beginPath();c.arc(-16,-3,5,0,7);c.fill();c.strokeStyle='#d6b98c';c.beginPath();c.moveTo(-17,-7);c.lineTo(-21,-15);c.moveTo(-14,-7);c.lineTo(-12,-15);c.stroke();c.restore();return}
+  if(p.vert||p.bike&&Math.abs(Math.sin(p.a))>.7){c.strokeStyle='#111';c.lineWidth=2.5;c.beginPath();c.moveTo(0,-12);c.lineTo(0,12);c.stroke();c.fillStyle='#111';c.fillRect(-2,-13,4,7);c.fillRect(-2,7,4,7);drawPed(c,0,1,S.t);return}
+  if(p.cane){c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.moveTo(p.x+4,p.y+2);c.lineTo(p.x+19,p.y+10+Math.sin(S.t*5)*3);c.stroke()}
+  if(p.ball){c.fillStyle='#ef4444';c.beginPath();c.arc(p.x,p.y,5,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();return}
   if(p.bike){c.strokeStyle='#111';c.lineWidth=2;[-8,8].forEach(d=>{c.beginPath();c.arc(p.x+d,p.y,4.5,0,7);c.stroke()});c.beginPath();c.moveTo(p.x-8,p.y);c.lineTo(p.x+8,p.y);c.stroke()}
   drawPed(c,p.x,p.y,S.t);if(p.worker){c.fillStyle='#fde047';c.beginPath();c.arc(p.x,p.y,4,0,7);c.fill()}}
  function draw(){if(!ctx)return;const c=ctx;if(!S)reset();c.setTransform(K,0,0,K,0,0);c.save();if(MIR){c.translate(W,0);c.scale(-1,1)}if(R){drawExam(c)}else{
-  drawWorld(c,L,S);extras(c,L);
+  drawWorld(c,L,S,false,props);extras(c,L);
   if(L.train&&S.train){c.fillStyle='#374151';c.fillRect(S.train.x,L.rail-15,260,30);c.fillStyle='#9ca3af';for(let i=0;i<9;i++)c.fillRect(S.train.x+8+i*28,L.rail-9,18,18);c.fillStyle='#fde047';c.fillRect(S.train.x+256,L.rail-10,4,6);c.fillRect(S.train.x+256,L.rail+4,4,6)}
   if(!S.npcs.length&&(L.stat||L.lead||L.bus)&&S.t===0){(L.stat||[]).forEach(o=>actor(c,{x:o.x,y:o.y,a:o.a!=null?o.a:-Math.PI/2,col:o.col}));if(S.lead)actor(c,S.lead);if(S.bus)actor(c,{x:S.bus.x,y:S.bus.y,col:'#facc15',kind:'bus'})}
   S.npcs.forEach(n=>actor(c,n));S.peds.forEach(p=>person(c,p));
@@ -388,13 +438,13 @@ window.startSim=function(root,onExit,prof,opt){
   if(pass){prog[pkey(L.id,L.vi)]=1;save()}
   S.crash?sndCrash():pass?sndWin():sndLose();
   say(S.crash?U(S.crash):pass?U('passed'):U('failed'));
-  const hasNext=rndMode||L.vi+1<NV||nextL(L.id);
+  const hasNext=rndMode||nextL(L.id);
   const ov=root.querySelector('#ov');ov.style.display='flex';
   ov.innerHTML=`<div class="simcard"><div class="big ${pass?'pass':'fail'}" style="font-size:30px">${S.crash?'💥 '+esc(U('accident')):(pass?'✅ '+esc(U('passed')):'❌ '+esc(U('failed')))}</div>${S.crash?`<p><b>${esc(U(S.crash))}</b></p>`:''}
   <div style="font-size:14px">${S.viol.length?S.viol.map(v=>`<div style="text-align:left;margin:4px 0">${v.grave?'⛔':'⚠️'} ${esc(v.text)}</div>`).join(''):(S.crash?'💡 '+esc(LT(L,2)):esc(U('clean')))}</div>
   <p class="mut" style="font-size:12px">${esc(U('grade'))}</p>
   <button class="btn" id="again">${esc(U('again'))}</button><p></p>${hasNext?`<button class="btn ghost" id="nxt">${esc(U('next'))} →</button><p></p>`:''}<button class="btn ghost" id="lv">${esc(U('list'))}</button></div>`;
-  ov.querySelector('#again').onclick=()=>{ov.style.display='none';intro()};const nx=ov.querySelector('#nxt');if(nx)nx.onclick=()=>rndMode?randomEx():L.vi+1<NV?level(L.id,L.vi+1):level(nextL(L.id).id);ov.querySelector('#lv').onclick=()=>sit(L.id)}
+  ov.querySelector('#again').onclick=()=>{ov.style.display='none';intro()};const nx=ov.querySelector('#nxt');if(nx)nx.onclick=()=>rndMode?randomEx():level(nextL(L.id).id);ov.querySelector('#lv').onclick=menu}
 
  // повний екран для практичного іспиту (на iPhone Safari працює лише CSS-режим .drv)
  const fsOn=()=>typeof document!=='undefined'&&(document.fullscreenElement||document.webkitFullscreenElement);
@@ -407,8 +457,8 @@ window.startSim=function(root,onExit,prof,opt){
   return t?`<p class="fshint">${esc(t)}</p>`:''};
  const ek='pdr_drive'+(UAP?'':'_'+P.code);
  const best=()=>{try{return JSON.parse(localStorage.getItem(ek)||'{}')}catch{return{}}};
- const allowed=a=>a.filter(i=>!P.skip.includes(i));
- const ROUTES=()=>[['r1',X().r1,allowed([1,2,6,13,4,15,7,12,17,9,5])],['r2',X().r2,allowed([3,14,8,18,21,16,19,11,20,10,22])],['r3',X().r3,allowed(LV.map(l=>l.id))],['rr',X().rr,null]];
+ const allowed=a=>a.filter(i=>!P.skip.includes(i)&&!LV.find(l=>l.id===i).solo);
+ const ROUTES=()=>[['r1',X().r1,allowed([1,2,6,33,13,4,25,15,7,23,12,27,9,5])],['r2',X().r2,allowed([3,14,8,28,18,24,21,16,29,19,31,11,30,32,34,20,10,22])],['r3',X().r3,allowed(LV.map(l=>l.id))],['rr',X().rr,null]];
  function examMenu(){stop();fsExit();S=null;R=null;const x=X(),b=best();
   root.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('menu'))}</button><b>🚗 ${esc(x.drExam)} ${esc(P.flag||'')}</b>${langBtn()}</div>
   <p class="mut" style="font-size:14px">${esc(x.rules)}</p>${fsHint()}<div class="grid">${ROUTES().map(([k,n,l],i)=>`<button class="topic" data-r="${i}"><span class="ti" style="background:#16a34a22">🛣</span><div class="nm"><b>${esc(n)}</b><small>📍 ${l?l.length:12}</small></div><span>${b[k]?'✅':'›'}</span></button>`).join('')}</div>
@@ -444,5 +494,5 @@ window.startSim=function(root,onExit,prof,opt){
   <p></p><button class="btn" id="again">${esc(U('again'))}</button><p></p><button class="btn ghost" id="lv">${esc(U('list'))}</button></div>`;
   const ri=R.ri;ov.querySelector('#again').onclick=()=>drive(ri);ov.querySelector('#lv').onclick=examMenu}
  if(opt.exam)examMenu();else menu();
- return{soundOff,step,draw,say,phrases,clean,level,sit,randomEx,NV,variant,menu,keys,LV,get L(){return L},examMenu,drive,get S(){return S},get R(){return R}}};
+ return{soundOff,step,draw,say,phrases,clean,level,randomEx,NV,variant,menu,keys,LV,get L(){return L},examMenu,drive,get S(){return S},get R(){return R}}};
 })();
