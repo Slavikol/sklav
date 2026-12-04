@@ -91,3 +91,7 @@ h3{margin:0 0 10px;font-size:19px;line-height:1.38}
 @keyframes hz{to{background:#7f1d1d}}
 .logo{display:flex;align-items:center;gap:9px}.logo img{width:34px;height:34px;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .legal{display:inline-block;margin-top:10px}.legal a{color:inherit}
+.modal.paym{z-index:200}.card.pay{max-width:380px;width:100%;text-align:center;max-height:92vh;overflow:auto}
+.card.pay ul{text-align:left;margin:10px 0 14px;padding-left:22px}.card.pay .btn{width:100%;margin:5px 0}
+.card.pay input{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:12px;border:1px solid #64748b66;background:var(--bg);color:var(--tx);margin-bottom:6px}
+.card.pay .mut{font-size:12px}.card.pay .err{font-size:14px;min-height:0}

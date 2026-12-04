@@ -52,12 +52,16 @@ function pickCountry(){const m=document.createElement('div');m.className='modal'
  document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.id==='c')m.remove()};
  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{setCountry(b.dataset.c);m.remove();home()})}
 const ua0=()=>cc==='ua';
-function home(){stopT();document.title=`Rulemo — ${lang!=='uk'&&P[cc].nameLoc||P[cc].name}: ${T(cc==='ua'?'tag_ua':'tag')}`;const X=(window.PRX&&(window.PRX[lang!=='uk'?P[cc].lc:'uk']||window.PRX.uk));const simL=lang!=='uk'&&window.PRL?window.PRL[P[cc].lc]:null;scrollTo(0,0);const s=stats(),all=Q.map(q=>s[q.id]).filter(Boolean),done=all.length,okc=all.filter(v=>v.last).length,wrong=all.filter(v=>v.last===false).length,acc=done?Math.round(okc/done*100):0,pk=P[cc],ua=!!pk.full;
+const uiLang=()=>lang!=='uk'?(P[cc].lc||'en'):'uk';
+const locked=()=>!window.PAY.premium();
+const freeIds=()=>new Set(window.PAY.free(Q).map(q=>q.id));
+function home(){stopT();window.PAY.lang(uiLang());document.title=`Rulemo — ${lang!=='uk'&&P[cc].nameLoc||P[cc].name}: ${T(cc==='ua'?'tag_ua':'tag')}`;const X=(window.PRX&&(window.PRX[lang!=='uk'?P[cc].lc:'uk']||window.PRX.uk));const simL=lang!=='uk'&&window.PRL?window.PRL[P[cc].lc]:null;scrollTo(0,0);const s=stats(),all=Q.map(q=>s[q.id]).filter(Boolean),done=all.length,okc=all.filter(v=>v.last).length,wrong=all.filter(v=>v.last===false).length,acc=done?Math.round(okc/done*100):0,pk=P[cc],ua=!!pk.full;
  const nS=Q.filter(isSign).length,nM=Q.filter(isMark).length,nC=Q.filter(isScene).length;
  app.innerHTML=`<div class="hero"><div class="row"><div><div class="logo"><img src="icon.svg" alt="" width="34" height="34">Rulemo</div><div class="tag">${ua?T('tag_ua'):T('tag')} · ${lang!=='uk'&&pk.nameLoc||pk.name}</div></div><div style="display:flex;gap:8px"><button class="theme" id="ct" title="${T('country')}">${pk.flag}</button>${pk.lcLabel&&pk.questions.some(x=>x.loc)?`<button class="theme" id="lg" title="${T('lang')}">${lang==='uk'?pk.lcLabel:'UA'}</button>`:''}<button class="theme" id="th">${document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}</button></div></div>
  <div class="pic">${['stop','yield','main','speed:50'].concat(ua?['pedCross']:[]).map(k=>sv(k)).join('')}</div></div>
  <div class="stats"><div class="stat"><b>${done}/${Q.length}</b><span>${T('learned')}</span></div><div class="stat"><b>${acc}%</b><span>${T('correct')}</span></div><div class="stat"><b>${streak()}🔥</b><span>${T('streak')}</span></div></div>
- <div class="grid">${[['theory','📚',X.theory,X.thSub,'#7c3aed,#4f46e5'],['sim','🎮',X.practice,X.prSub,'#16a34a,#0891b2'],['exam','⏱',X.thExam,T('examS',{n:C.EXAM_QUESTIONS,m:C.EXAM_MINUTES,e:C.EXAM_MAX_ERRORS}),'#2563eb,#7c3aed'],['drive','🚗',X.drExam,X.drSub,'#ea580c,#db2777']].map(([k,ic,n,d,g])=>`<button class="tile main" data-a="${k}" style="background:linear-gradient(135deg,${g})"><span class="ic">${ic}</span><div><b>${esc(n)}</b><small>${esc(d)}</small></div></button>`).join('')}</div>
+ <div class="grid">${[['theory','📚',X.theory,X.thSub,'#7c3aed,#4f46e5'],['sim','🎮',X.practice,X.prSub,'#16a34a,#0891b2'],['exam','⏱',X.thExam,T('examS',{n:C.EXAM_QUESTIONS,m:C.EXAM_MINUTES,e:C.EXAM_MAX_ERRORS}),'#2563eb,#7c3aed'],['drive','🚗',X.drExam,X.drSub,'#ea580c,#db2777']].map(([k,ic,n,d,g])=>`<button class="tile main" data-a="${k}" style="background:linear-gradient(135deg,${g})"><span class="ic">${ic}</span><div><b>${esc(n)}${locked()&&k==='drive'?' 🔒':''}</b><small>${esc(d)}</small></div></button>`).join('')}</div>
+ ${locked()?`<button class="btn" data-a="buy" style="margin-top:12px">🔓 ${esc(window.PAY.t().title)}</button>`:''}
  <p class="foot">${ua?T('foot_ua'):esc((lang!=='uk'&&pk.noteLoc)||pk.note)+'<br>'+T('foot')}<br><a href="#" id="rs" style="color:inherit">${T('reset')}</a><br><span class="legal">${(lang==='uk'?[['pricing','Ціни'],['terms','Умови'],['privacy','Конфіденційність'],['refunds','Повернення']]:[['pricing','Pricing'],['terms','Terms'],['privacy','Privacy'],['refunds','Refunds']]).map(([p,n])=>`<a href="/${p}.html${lang==='uk'?'#uk':''}">${n}</a>`).join(' · ')} · <a href="mailto:support@rulemo.com">support@rulemo.com</a></span></p>`;
  $('#th').onclick=toggleTheme;$('#ct').onclick=pickCountry;if($('#lg'))$('#lg').onclick=()=>{S('pdr_lang_'+cc,lang==='uk'?'loc':'uk');setCountry(cc);home()};
  $('#rs').onclick=e=>{e.preventDefault();if(confirm(T('resetQ'))){localStorage.removeItem('pdr_stats3');localStorage.removeItem('pdr_days');home()}};
@@ -70,6 +74,7 @@ function bind(){
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>run(shuffle(Q.filter(q=>q.t===TOPICS[b.dataset.t])),{mode:'train',title:tn(TOPICS[b.dataset.t])}));
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,s=stats();
   if(a==='exam')run(shuffle(Q).slice(0,C.EXAM_QUESTIONS),{mode:'exam',end:Date.now()+C.EXAM_MINUTES*60000,title:T('examTitle')});
+  if(a==='buy')window.PAY.open();
   if(a==='sim')openSim(false);
   if(a==='drive')openSim(true);
   if(a==='theory')theory();
@@ -95,11 +100,12 @@ function theory(){stopT();scrollTo(0,0);const X=window.PRX[lang!=='uk'?P[cc].lc:
 function openSim(exam){stopT();scrollTo(0,0);const cd=(window.COUNTRIES||[]).find(x=>x[0]===cc)||[];
  const prof=ua0()?null:Object.assign({name:cd[2]||'',flag:cd[1]||''},(window.SIM||{})[cc]||{code:cc,law:'ПДР країни'});
  const o=ua0()?{lang:'uk'}:{lang:lang==='uk'?'uk':P[cc].lc,alt:P[cc].lc,altLabel:P[cc].lcLabel,onLang:l=>{S('pdr_lang_'+cc,l==='uk'?'uk':'loc');setCountry(cc)}};
+ o.locked=what=>locked()&&!(typeof what==='number'&&window.PAY.cfg.freeLevels.includes(what));o.paywall=()=>{window.PAY.lang(o.lang==='uk'?'uk':(P[cc].lc||'en'));window.PAY.open()};
  o.exam=exam;if(exam&&ua0())o.extra={label:'🚦 Маршрут із рішеннями (знаки, хто перший)',run:()=>startRoute()};
  window.startSim(app,home,prof,o)}
 
 // Практика: маршрут із рішеннями (навчальна оцінка, не офіційні критерії ТСЦ)
-function startRoute(){stopT();const P=window.ROUTE_POOL||[],pick=(g,n)=>shuffle(P.filter(x=>x.g===g)).slice(0,n);
+function startRoute(){stopT();if(locked())return window.PAY.open();const P=window.ROUTE_POOL||[],pick=(g,n)=>shuffle(P.filter(x=>x.g===g)).slice(0,n);
  const steps=shuffle([...pick('scene',4),...pick('sign',4),...pick('custom',4)]),N=steps.length;let i=0,minor=0,grave=0;const log=[];
  const step=()=>{if(i>=N)return end();const s=steps[i],opts=shuffle(s.o.map((t,k)=>({t,c:k===0})));scrollTo(0,0);
   app.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="x">← Вийти</button><b>🚦 Маршрут</b><span class="mut timer">${i+1}/${N}</span></div>
@@ -128,7 +134,8 @@ function reference(){const G=window.SIGN_GROUPS,S=window.SIGNS;
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>modal(window.signImg(b.dataset.k),S[b.dataset.k][1],S[b.dataset.k][2]));
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>modal(window.markImg(b.dataset.m),window.MARKS[b.dataset.m][0],window.MARKS[b.dataset.m][1]))}
 
-function run(list,o){if(o.mode==='exam')return runExam(list,o);stopT();let i=0,bad=0,ok=0;const wrongs=[],exam=false;
+function run(list,o){
+ if(locked()){if(o.mode==='exam'){if(L('pdr_freeexam',0))return window.PAY.open();S('pdr_freeexam',1)}else{const f=freeIds();list=list.filter(q=>f.has(q.id));if(!list.length)return window.PAY.open()}}if(o.mode==='exam')return runExam(list,o);stopT();let i=0,bad=0,ok=0;const wrongs=[],exam=false;
  const step=()=>{ if(i>=list.length||(exam&&bad>C.EXAM_MAX_ERRORS))return finish();
   const q=list[i],opts=shuffle(q.o.map((t,k)=>({t,c:k===0})));scrollTo(0,0);
   app.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="x">${T('menu')}</button><b>${esc(o.title)}</b><span class="mut timer" id="tm">${i+1}/${list.length}</span></div>
@@ -180,4 +187,5 @@ home();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // перевіряємо, чи сервер відкриває адреси країн (правило Rewrite на хостингу)
 if(!canPath&&/^https?:$/.test(location.protocol)&&location.pathname==='/')fetch('/'+(SLUG[cc]||cc),{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok){canPath=true;syncUrl()}}).catch(()=>{});
+window.PAY.init({lang:uiLang(),redraw:home});
 })();
