@@ -33,5 +33,11 @@ D('md',{law:'Regulamentul circulației rutiere (Молдова)'});
 D('gb',{law:'The Highway Code (Велика Британія)',unit:'mph',uf:0.6214,town:30,school:20,home:20,left:true,skip:[3],refs:{stop:'Rule 171'},tasks:left7,tips:left7t,titles:{7:'Правий поворот'},
  refsNote:'Швидкості в милях за годину (mph): 30 mph у населеному пункті, 20 mph біля шкіл.'});
 D('ie',{law:'Rules of the Road (Ірландія)',left:true,skip:[3],tasks:left7,tips:left7t,titles:{7:'Правий поворот'}});
+// Житлова зона та автобус від зупинки, звірено з офіційними текстами (грудень 2026):
+// walk — швидкість пішохода; okHome / okBus — норму підтверджено, без позначки гра показує «ще не звірено».
+for(const c of ['de','at','se','no','hr'])Object.assign(S[c],{walk:true,home:10,okHome:true});
+S.nl.home=15;S.dk.home=15;
+for(const c of ['nl','ch','fr','pl','cs','sk','hu','bg','fi','ee','lv'])S[c].okHome=true;
+for(const c of ['de','at','ch','nl','fr','es','pl','cs','sk','hu','bg','hr','se','no','dk','fi','ee','lv','gb'])S[c].okBus=true;
 window.SIM=S;
 })();

@@ -129,7 +129,7 @@ function drawWorld(c,L,S,objectsOnly){if(!objectsOnly){c.fillStyle='#6fae55';c.f
  const SP=window.__simP||{town:50,school:30,home:20},mk=k=>k==='speed:50'?'speed:'+SP.town:k==='speed:30'?'speed:'+SP.school:k==='speed:20'?'speed:'+(SP.home||20):k,mir=!!window.__simMir;
  const di=(im,x,y,w)=>{if(!im.complete)return;if(mir){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(im,-w/2,-w/2,w,w);c.restore()}else c.drawImage(im,x-w/2,y-w/2,w,w)};
  if(L.sign)di(sgnImg(mk(L.sign.k)),L.sign.x,L.sign.y,32);
- (L.signs||[]).forEach(s=>di(sgnImg(mk(s.k)),s.x,s.y,28));
+ (L.signs||[]).filter(s=>!(SP.walk&&s.k==='speed:20')).forEach(s=>di(sgnImg(mk(s.k)),s.x,s.y,28));
  (L.lights||[]).forEach(l=>drawLight(c,l,S.t,S));
  if(L.rail){const closed=L.barrier(S.t);const bx=CX,by=L.rail+30;if(!L.noBarrier){c.save();c.translate(bx+LW/2,by);c.rotate(closed?-Math.PI/2*0.02:-1.2);c.fillStyle='#fff';c.fillRect(-LW,-3,LW,6);c.fillStyle='#e11d2e';for(let i=0;i<4;i++)c.fillRect(-LW+i*18,-3,9,6);c.restore();}c.fillStyle='#333';c.fillRect(bx+LW/2-2,by-4,6,8);
   if(closed){const on=Math.floor(S.t*3)%2===0;[[bx+LW/2+18,by-6],[bx+LW/2+18,by+8]].forEach((p,i)=>{c.fillStyle=(i?on:!on)?'#ef4444':'#5a2020';c.beginPath();c.arc(p[0],p[1],5,0,7);c.fill()})}}
@@ -139,12 +139,12 @@ function drawWorld(c,L,S,objectsOnly){if(!objectsOnly){c.fillStyle='#6fae55';c.f
 if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.max(0,Math.min(+r||0,w/2,h/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 window.startSim=function(root,onExit,prof,opt){
  opt=opt||{};
- const P=Object.assign({code:'ua',name:'Україна',law:'ПДР України',town:50,school:30,home:20,unit:'км/год',uf:1,left:false,skip:[],refs:null},prof||{});
+ const P=Object.assign({code:'ua',name:'Україна',law:'ПДР України',walk:false,town:50,school:30,home:20,unit:'км/год',uf:1,left:false,skip:[],refs:null},prof||{});
  const UAP=P.code==='ua',MIR=!!P.left;window.__simMir=MIR;window.__simP=P;
  let lang=opt.lang||'uk';const alt=opt.alt&&window.PRL[opt.alt]?opt.alt:null;if(!window.PRL[lang])lang='uk';
  const D=()=>window.PRL[lang]||window.PRL.uk;
  const U=k=>(D().u[k]!=null?D().u[k]:window.PRL.uk.u[k]);
- const LT=(l,i)=>{const d=D().l,key=MIR&&(l.id===7||l.id===9||l.id===21)&&d[l.id+'m']?l.id+'m':l.id;let v=(d[key]||window.PRL.uk.l[key])[i];return v.replace(/\{town\}/g,P.town).replace(/\{school\}/g,P.school).replace(/\{home\}/g,P.home).replace(/\{u\}/g,unitL())};
+ const LT=(l,i)=>{const d=D().l,key=MIR&&(l.id===7||l.id===9||l.id===21)&&d[l.id+'m']?l.id+'m':l.id;let v=(d[key]||window.PRL.uk.l[key])[i];if(P.walk&&l.id===17&&i===2&&X().walk17)v=X().walk17;return v.replace(/\{town\}/g,P.town).replace(/\{school\}/g,P.school).replace(/\{home\}/g,P.home).replace(/\{u\}/g,unitL())};
  const unitL=()=>P.unit==='mph'?'mph':U('kmh');
  const pk='pdr_sim'+(UAP?'':'_'+P.code);
  const prog=(()=>{try{return JSON.parse(localStorage.getItem(pk)||'{}')}catch{return{}}})();
@@ -188,12 +188,21 @@ window.startSim=function(root,onExit,prof,opt){
  // усе, що інструктор може сказати поточною мовою (з цього списку робляться записи)
  const phrases=()=>{const o=new Set(),was=lang,add=t=>{t=clean(t);if(t)o.add(t)};for(const l of [lang]){LVS().forEach(v=>{add(LT(v,1));add(LT(v,2))});const x=X();['begin','good','examOk','examFail','careful','beltWarn'].forEach(k=>add(x[k]));['passed','failed','accident','crashCar','crashPed','crashTrain','sigL','sigR','dist'].forEach(k=>add(U(k)));add(speedWord())}return[...o]};
  const canSound=!!(ACtx||TTS);
+ // ремінь: язичок на стрічці заходить у замок із червоною кнопкою
+ const beltSvg=`<svg viewBox="0 0 240 90" width="240" height="90" aria-hidden="true">
+  <g class="tg"><path d="M-40 30H62V60H-40Z" fill="#1f2937"/><path d="M-40 35H62M-40 55H62" stroke="#4b5563" stroke-width="2" stroke-dasharray="6 4"/>
+   <rect x="56" y="25" width="34" height="40" rx="7" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><rect x="63" y="36" width="9" height="18" rx="3" fill="#1f2937"/><rect x="88" y="37" width="30" height="16" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><rect x="99" y="41" width="10" height="8" rx="2" fill="#475569"/></g>
+  <rect x="128" y="17" width="86" height="56" rx="14" fill="#111827" stroke="#475569" stroke-width="3"/><rect x="128" y="35" width="12" height="20" fill="#030712"/>
+  <rect class="key" x="158" y="28" width="42" height="34" rx="9" fill="#dc2626" stroke="#fecaca" stroke-width="2"/><text x="179" y="49" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="Arial">PRESS</text>
+  <path d="M214 38H250V52H214Z" fill="#1f2937"/>
+  <g class="ok"><circle cx="212" cy="18" r="13" fill="#22c55e" stroke="#fff" stroke-width="2"/><path d="M206 18l4 5 8-9" fill="none" stroke="#fff" stroke-width="3"/></g></svg>`;
  const click=(freq,vol)=>{if(!ac||muted)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.035);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.04)}catch(e){}};
  let tickPhase=-1;
  const ticker=()=>{if(!S||!S.sig){tickPhase=-1;return}const p=Math.floor(S.t*3)%2;if(p!==tickPhase){tickPhase=p;click(p?1100:1500)}};
  const sndSvg=()=>`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h3l4-4v12l-4-4H2z"/>${muted?'<path d="M12 7l4 4M16 7l-4 4"/>':'<path d="M12 6c1.5 1.5 1.5 4.500 0 6M14 3.500c3 3 3 8 0 11"/>'}</svg>`;
  const sndBtn=()=>canSound?`<button class="btn ghost sm" id="snd" aria-label="sound">${sndSvg()}</button>`:'';
  const bindSnd=()=>{const b=root.querySelector('#snd');if(b&&canSound)b.onclick=()=>{muted=!muted;if(muted)hush();else wake();try{localStorage.setItem('pdr_voice',muted?'off':'on')}catch(e){}b.innerHTML=sndSvg();b.blur&&b.blur()}};
+ const unver=l=>!UAP&&(l.id===17&&!P.okHome||l.id===15&&!P.okBus)?`<p class="fshint">⚠️ ${esc(X().unver||'')}</p>`:'';
  const noVoice=()=>!muted&&pack(lang)===false&&(!TTS||voiceFor()===false)?`<p class="mut" style="font-size:12px">🔇 ${esc(X().noVoice||'')}</p>`:'';
  const stop=()=>{hush();cancelAnimationFrame(raf);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku)};
  const kd=e=>{const k=e.key;if(k==='ArrowUp'||k==='w')keys.gas=1;if(k==='ArrowDown'||k==='s'||k===' ')keys.brake=1;if((k==='ArrowLeft'||k==='q')&&!e.repeat){S&&(S.sig=S.sig==='L'?null:'L');upd()}if((k==='ArrowRight'||k==='e')&&!e.repeat){S&&(S.sig=S.sig==='R'?null:'R');upd()}if(['ArrowUp','ArrowDown',' '].includes(k))e.preventDefault()};
@@ -236,7 +245,7 @@ window.startSim=function(root,onExit,prof,opt){
  function reset(){S={t:0,s:0,prevS:0,v:0,sig:null,viol:[],crash:null,done:false,peds:[],npcs:[],trig:{},sigWarn:0,speedT:0};if(L.lead)S.lead={x:215,y:L.lead.y,a:-Math.PI/2,col:'#f5b800',wait:L.lead.wait,stopped:0};if(L.bus)S.bus={x:L.bus.x,y:L.bus.y,moving:false,go:null};}
  function intro(){reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';const r=refTxt(L);
   const ci=CONDS.indexOf(L.cond);
-  ov.innerHTML=`<div class="simcard"><h3>${num(L)}.${L.vi+1} ${esc(LT(L,0))}</h3><p><b>${CIC[ci]} ${esc(X()[L.cond]||'')}</b>${BRAKE[L.cond]?' · '+esc(X().longBrake||''):''}</p><p>${esc(LT(L,1))}</p><p class="mut" style="font-size:13px">💡 ${esc(LT(L,2))}${r?'<br>'+esc(U('article'))+' ('+esc(P.law)+'): '+esc(r):''}</p>${noVoice()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
+  ov.innerHTML=`<div class="simcard"><h3>${num(L)}.${L.vi+1} ${esc(LT(L,0))}</h3><p><b>${CIC[ci]} ${esc(X()[L.cond]||'')}</b>${BRAKE[L.cond]?' · '+esc(X().longBrake||''):''}</p><p>${esc(LT(L,1))}</p><p class="mut" style="font-size:13px">💡 ${esc(LT(L,2))}${r?'<br>'+esc(U('article'))+' ('+esc(P.law)+'): '+esc(r):''}</p>${unver(L)}${noVoice()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
   ov.querySelector('#go').onclick=()=>{ov.style.display='none';wake();say([LT(L,1),BRAKE[L.cond]?X().careful:''],true);start()}}
  function start(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else (R?finishExam():finish())};raf=requestAnimationFrame(loop)}
  const add=(key,grave,extra)=>{const k=/^sp/.test(key)?key:key;if(S.viol.some(v=>v.key===k))return;let text;
@@ -374,7 +383,7 @@ window.startSim=function(root,onExit,prof,opt){
   R={ri,key,name,list,i:0,viol:[],fade:0};L=LV.find(x=>x.id===list[0]);if(!L.deco)L.deco=decos(L);
   fsEnter();
   root.innerHTML=`<div class="wrap2 drv"><div class="row" style="margin:14px 0 8px"><button class="btn ghost sm" id="bk">← ${esc(U('list'))}</button><b>🚗 ${esc(name)}</b><span class="row" style="gap:6px">${sndBtn()}<button class="btn ghost sm" id="fs" aria-label="fullscreen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>${langBtn()}</span></div>
-  <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><button class="beltbtn" id="belt" style="display:none">🔒 ${esc(X().belt)}</button><div id="ov" class="simov"></div></div>
+  <div class="simbox" style="position:relative;max-width:400px;margin:0 auto"><canvas id="cv" width="${W}" height="${H}" style="width:100%;height:auto;border-radius:18px;display:block;touch-action:none;background:#6fae55"></canvas><button class="beltbtn" id="belt" style="display:none" aria-label="${esc(X().belt)}">${beltSvg}<span>${esc(X().belt)}</span></button><div id="ov" class="simov"></div></div>
   <div class="ctl"><button class="cb brake" id="bb">${esc(U('brake'))}</button><button class="cb sig" id="bl">◀ ${esc(U('left'))}</button><button class="cb sig" id="br">${esc(U('right'))} ▶</button><button class="cb gas" id="bg">${esc(U('gas'))}</button></div>
   <p class="mut center" style="font-size:12px;margin-top:8px">${esc(U('keys'))}</p></div>`;
   ctx=sharp();bindSnd();root.querySelector('#bk').onclick=examMenu;bindLang(()=>drive(ri));if(typeof document!=='undefined'&&document.documentElement&&!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen){const b=root.querySelector('#fs');if(b)b.style.display='none'}
@@ -386,7 +395,7 @@ window.startSim=function(root,onExit,prof,opt){
   reset();draw();const ov=root.querySelector('#ov');ov.style.display='flex';
   ov.innerHTML=`<div class="simcard"><h3>${esc(name)}</h3><p>${esc(X().rules)}</p>${fsHint()}${noVoice()}<button class="btn" id="go">${esc(U('go'))}</button></div>`;
   ov.querySelector('#go').onclick=()=>{fsEnter();ov.style.display='none';toastT=0;wake();say([X().begin,LT(L,1)],true);startDrive();showBelt()}}
- function showBelt(){const b=root.querySelector('#belt'),run=R;if(!b)return;b.style.display='';b.onclick=()=>{if(R!==run||run.belt)return;run.belt=1;wake();click(300,.25);setTimeout(()=>click(900,.2),90);b.textContent='✅ '+X().belted;b.className='beltbtn done';b.blur&&b.blur();setTimeout(()=>{b.style.display='none'},2000)}}
+ function showBelt(){const b=root.querySelector('#belt'),run=R;if(!b)return;b.style.display='';b.onclick=()=>{if(R!==run||run.belt)return;run.belt=1;wake();click(300,.25);setTimeout(()=>click(900,.2),90);b.className='beltbtn done';const t=b.querySelector&&b.querySelector('span');if(t)t.textContent=X().belted;b.blur&&b.blur();setTimeout(()=>{b.style.display='none'},2200)}}
  function startDrive(){reset();upd();let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();if(!S.done)raf=requestAnimationFrame(loop);else finishExam()};raf=requestAnimationFrame(loop)}
  function finishExam(){stop();const x=X(),g=R.viol.filter(v=>v.grave).length,m=R.viol.length-g,pass=!S.crash&&g===0&&m<=3;
   say([S.crash?U(S.crash):'',pass?x.examOk:x.examFail],!!S.crash);
