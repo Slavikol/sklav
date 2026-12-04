@@ -84,3 +84,8 @@ h3{margin:0 0 10px;font-size:19px;line-height:1.38}
 .beltbtn.done{border-color:#22c55e}.beltbtn.done .tg{animation:none;transform:translateX(22px)}.beltbtn.done .ok{opacity:1}.beltbtn.done .key{fill:#b91c1c}
 @keyframes belttg{from{transform:translateX(-8px)}to{transform:translateX(4px)}}
 .cb.sig{white-space:nowrap;min-width:0;font-size:12px}
+.ctl2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:520px;margin:8px auto 0;flex:none}
+.cb.sw{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;background:#334155;border-radius:14px;min-width:0}
+.cb.sw small{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cb.sw.on{background:#16a34a}.cb.sw.hi{background:#2563eb}#sw_haz.on{background:#dc2626;animation:hz .66s steps(2,start) infinite}
+@keyframes hz{to{background:#7f1d1d}}
