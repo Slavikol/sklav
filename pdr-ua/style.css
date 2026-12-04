@@ -90,3 +90,4 @@ h3{margin:0 0 10px;font-size:19px;line-height:1.38}
 .cb.sw.on{background:#16a34a}.cb.sw.hi{background:#2563eb}#sw_haz.on{background:#dc2626;animation:hz .66s steps(2,start) infinite}
 @keyframes hz{to{background:#7f1d1d}}
 .logo{display:flex;align-items:center;gap:9px}.logo img{width:34px;height:34px;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.legal{display:inline-block;margin-top:10px}.legal a{color:inherit}
