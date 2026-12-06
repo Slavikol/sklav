@@ -6,6 +6,7 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){ret
 const q=new URLSearchParams(location.search);
 if(q.get('paytest')==='1')set('pdr_paytest',1);if(q.get('paytest')==='0')set('pdr_paytest',0);
 let lang='uk',redraw=()=>{};
+const dev=()=>{let d=get('pdr_dev',null);if(!d){d=(self.crypto&&crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');set('pdr_dev',d)}return d};
 const on=()=>CFG.enabled||!!get('pdr_paytest',0);
 const access=()=>{const a=get('pdr_access',null);return a&&a.exp>Date.now()?a:null};
 const premium=()=>!on()||!!access();
@@ -21,16 +22,16 @@ function open(){const x=t(),m=modal(`<h3>🔓 ${esc(x.title)}</h3><ul>${['b1','b
  m.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('/checkout',{plan:b.dataset.p});if(r.url){location.href=r.url;return}throw 0}catch(e){b.disabled=false;m.querySelector('.err').innerHTML=esc(x.fail)+' '+mail()}});
  m.querySelector('[data-r]').onclick=restore}
 function restore(){const x=t(),m=modal(`<h3>${esc(x.restore)}</h3><input type="email" placeholder="${esc(x.email)}" autocomplete="email"><button class="btn" data-s="1">${esc(x.send)}</button><p class="err"></p><button class="btn ghost" data-x="1">${esc(x.later)}</button>`);
- m.querySelector('[data-s]').onclick=async()=>{const e=m.querySelector('input').value.trim(),out=m.querySelector('.err');if(!/@.+\./.test(e))return;try{const r=await api('/restore',{email:e});out.innerHTML=r.sent?esc(x.sent):esc(x.support)+' '+mail()}catch(err){out.innerHTML=esc(x.support)+' '+mail()}}}
+ m.querySelector('[data-s]').onclick=async()=>{const e=m.querySelector('input').value.trim(),out=m.querySelector('.err');if(!/@.+\./.test(e))return;try{const r=await api('/restore',{email:e,dev:dev()});if(r.ok&&r.token){done({token:r.token,exp:r.exp,plan:r.plan});return}out.innerHTML=r.sent?esc(x.sent):esc(x.fail)+' '+mail()}catch(err){out.innerHTML=esc(x.support)+' '+mail()}}}
 const clean=()=>history.replaceState(null,'',location.pathname);
 const done=a=>{set('pdr_access',a);set('pdr_checked',Date.now());redraw();modal(`<h3>✅ ${esc(t().thanks)}</h3><button class="btn" data-x="1">OK</button>`)};
 async function init(o){lang=o.lang;redraw=o.redraw;
  try{
   const id=q.get('checkout_id'),acc=q.get('access');
-  if(id){clean();const r=await api('/verify?checkout_id='+encodeURIComponent(id));if(r.ok)done({token:r.token,exp:r.exp,plan:r.plan});else modal(`<p>${esc(t().fail)} ${mail()}</p><button class="btn" data-x="1">OK</button>`)}
-  else if(acc){clean();const r=await api('/status',{token:acc});if(r.ok)done({token:acc,exp:r.exp,plan:r.plan})}
+  if(id){clean();const r=await api('/verify?checkout_id='+encodeURIComponent(id)+'&dev='+dev());if(r.ok)done({token:r.token,exp:r.exp,plan:r.plan});else modal(`<p>${esc(t().fail)} ${mail()}</p><button class="btn" data-x="1">OK</button>`)}
+  else if(acc){clean();const r=await api('/status',{token:acc,dev:dev()});if(r.ok)done({token:acc,exp:r.exp,plan:r.plan})}
   // раз на добу перевіряємо, чи доступ ще чинний (наприклад, гроші не повернули)
-  else if(access()&&Date.now()-get('pdr_checked',0)>864e5){const r=await api('/status',{token:access().token});set('pdr_checked',Date.now());if(r.ok===false&&!r.error){set('pdr_access',null);redraw()}}
+  else if(access()&&Date.now()-get('pdr_checked',0)>864e5){const r=await api('/status',{token:access().token,dev:dev()});set('pdr_checked',Date.now());if(r.ok===false&&!r.error){set('pdr_access',null);redraw()}}
  }catch(e){}}
 window.PAY={cfg:CFG,on,premium,open,restore,init,lang:l=>{lang=l},t,
  // 50 безкоштовних питань, рівномірно з усіх тем
