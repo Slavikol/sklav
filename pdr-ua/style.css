@@ -95,3 +95,28 @@ h3{margin:0 0 10px;font-size:19px;line-height:1.38}
 .card.pay ul{text-align:left;margin:10px 0 14px;padding-left:22px}.card.pay .btn{width:100%;margin:5px 0}
 .card.pay input{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:12px;border:1px solid #64748b66;background:var(--bg);color:var(--tx);margin-bottom:6px}
 .card.pay .mut{font-size:12px}.card.pay .err{font-size:14px;min-height:0}
+
+/* ===== Світла тема: яскравіша, з характером (темна не змінюється) ===== */
+html:not([data-theme=dark]){--bg:#eef2ff;--card:#ffffff;--tx:#10193a;--mut:#56658a;--line:#d9e2fb;--ac:#2563eb;--ac2:#7c3aed;--okbg:#e3f8ec;--badbg:#ffe9ec;--sh:0 10px 28px rgba(79,70,229,.13)}
+html:not([data-theme=dark]) body{background:
+ radial-gradient(1200px 500px at 85% -10%,#c7d7ff55,transparent 60%),
+ radial-gradient(900px 500px at -10% 40%,#ffd9ec55,transparent 60%),
+ radial-gradient(900px 500px at 110% 85%,#ffe9b855,transparent 60%),
+ linear-gradient(180deg,#eaf0ff 0%,#f4efff 50%,#fff4ea 100%);background-attachment:fixed}
+html:not([data-theme=dark]) .hero{background:linear-gradient(135deg,#1e40af 0%,#4f46e5 45%,#c026d3 100%);box-shadow:0 14px 34px rgba(79,70,229,.35)}
+html:not([data-theme=dark]) .card,html:not([data-theme=dark]) .tile,html:not([data-theme=dark]) .topic,html:not([data-theme=dark]) .stat,html:not([data-theme=dark]) .ref button{border:1px solid #dbe3ff;background:linear-gradient(180deg,#ffffff 0%,#f7f9ff 100%)}
+html:not([data-theme=dark]) .tile:hover,html:not([data-theme=dark]) .topic:hover{box-shadow:0 14px 32px rgba(79,70,229,.22);border-color:#b9c8ff}
+html:not([data-theme=dark]) .tile.main{background:linear-gradient(135deg,#2563eb,#7c3aed 60%,#db2777);box-shadow:0 14px 30px rgba(124,58,237,.35)}
+html:not([data-theme=dark]) .stat b{background:linear-gradient(135deg,#2563eb,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+html:not([data-theme=dark]) .btn{background:linear-gradient(135deg,#2563eb,#7c3aed);box-shadow:0 10px 22px rgba(79,70,229,.35)}
+html:not([data-theme=dark]) .btn.ghost{background:#ffffffb8;border:1px solid #c9d6ff;color:#1e2a6b}
+html:not([data-theme=dark]) .opt{background:#fff;border-color:#cfdaff}
+html:not([data-theme=dark]) .opt:hover{border-color:#6366f1;background:#f5f6ff}
+html:not([data-theme=dark]) .opt .k{background:#eef2ff;border-color:#c9d6ff;color:#4f46e5}
+html:not([data-theme=dark]) .opt.sel{border-color:#6366f1;background:#eef0ff}
+html:not([data-theme=dark]) .chip{background:#eef0ff;color:#4338ca;border-color:#d4dbff}
+html:not([data-theme=dark]) .exp{background:#eef3ff;border-left-color:#7c3aed}
+html:not([data-theme=dark]) .nv{background:#fff;border-color:#cfdaff;color:#4a5a86}
+html:not([data-theme=dark]) .nv.done{border-color:#6366f1;background:#eef0ff;color:#3730a3}
+html:not([data-theme=dark]) .pbar{background:#dfe6ff}
+html:not([data-theme=dark]) .modal .card{background:#fff}
