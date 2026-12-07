@@ -1,0 +1,116 @@
+(()=>{const I=window.PACKS.it,T=I.TF;
+T('Світло і сигнали',[
+["вночі в населеному пункті на добре освітленій вулиці допускається їхати з габаритними вогнями","in città di notte su strade ben illuminate si può circolare con le luci di posizione.",1,"Інакше — ближнє світло.","Altrimenti anabbaglianti."],
+["дальнє світло вимикають, коли наближається зустрічний транспорт","gli abbaglianti si spengono quando si avvicina un veicolo contrario.",1,"Щоб не засліпити.","Per non abbagliare."],
+["дальнє світло можна залишати ввімкненим, коли їдете за іншим авто на малій дистанції","gli abbaglianti possono restare accesi seguendo da vicino un altro veicolo.",0,"Це засліплює водія попереду.","Abbaglia il conducente davanti."],
+["сигнал аварійної зупинки слід вмикати при різкому гальмуванні на автомагістралі, попереджаючи тих, хто позаду","in autostrada, dopo una brusca frenata per coda, si accendono le quattro frecce.",1,"Попередження про затор.","Avviso di coda."],
+["покажчик повороту слід вмикати за достатній час до маневру","l'indicatore va attivato con sufficiente anticipo.",1,"Щоб інші встигли зреагувати.","Perché gli altri reagiscano."],
+["в Італії водій може не вмикати світло вдень у населеному пункті для легкового авто","in città di giorno l'auto può circolare senza luci accese.",1,"Але поза населеними пунктами — ближнє світло.","Fuori dai centri abitati: anabbaglianti."],
+["тьмяне чи брудне світло фар не впливає на видимість для інших","fari opachi o sporchi non influiscono sulla visibilità per gli altri.",0,"Вони знижують видимість.","Riducono la visibilità."],
+["водій може користуватись дальнім світлом у населеному пункті, де немає освітлення","in città non illuminata si possono usare gli abbaglianti se non abbagliano.",1,"Але без засліплення інших.","Senza abbagliare."],
+["сигнал фарами перед обгоном допускається вночі й вдень","il segnale con i fari prima del sorpasso è ammesso di giorno e di notte.",1,"Попередження про обгін.","Segnale di sorpasso."],
+["вимикання світла при зупинці в тунелі завжди безпечне","spegnere le luci quando si è fermi in galleria è sempre sicuro.",0,"Залишати вогні.","Lasciare le luci accese."],
+]);
+T('Автомагістраль і особливі умови',[
+["при в’їзді на автомагістраль слід уступити тим, хто вже рухається","entrando in autostrada si dà precedenza a chi già circola.",1,"Правило влиття.","Regola dell'immissione."],
+["на автомагістралі потрібно вмикати лівий поворот для обгону","in autostrada si segnala a sinistra per sorpassare.",1,"Правило обгону.","Regola del sorpasso."],
+["водію дозволено їхати в аварійній смузі, якщо колона сповільнюється","in caso di coda si può usare la corsia di emergenza per avanzare.",0,"Заборонено.","Vietato."],
+["на автомагістралі при поганій видимості потрібно збільшити відстань до авто попереду","con scarsa visibilità in autostrada si aumenta la distanza dal veicolo che precede.",1,"Підвищена обережність.","Maggiore prudenza."],
+["на автомагістралі дозволено зупиняти авто для висадки пасажирів в будь-якому місці","in autostrada si può fermare l'auto ovunque per far scendere un passeggero.",0,"Лише в зонах відпочинку чи аварійній смузі.","Solo in aree di sosta o corsia di emergenza."],
+["на автомагістралі потрібно стежити за паливом, щоб не заглухнути","in autostrada occorre controllare il carburante per non rimanere a secco.",1,"Залишитись без пального заборонено.","Rimanere senza benzina è vietato."],
+["у зоні відпочинку на автомагістралі можна спати та відпочивати","nelle aree di servizio autostradali ci si può riposare.",1,"Це їх призначення.","È la loro funzione."],
+["на автомагістралі заборонено ходити пішки навіть після поломки","in autostrada è sempre vietato camminare anche dopo un guasto.",0,"Допускається лише до місця безпеки, у жилеті.","Consentito solo verso un luogo sicuro, con giubbotto."],
+["у тунелях на автомагістралі потрібно залишати дистанцію, достатню для зупинки","nelle gallerie autostradali si mantiene una distanza sufficiente per fermarsi.",1,"Правило безпеки.","Regola di sicurezza."],
+["на автомагістралі потрібно перебудовуватись лише після перевірки дзеркал і сліпих зон","in autostrada ci si sposta di corsia dopo aver controllato specchi e angolo cieco.",1,"Перестроювання небезпечне.","Cambio corsia rischioso."],
+["автомагістраль має обмеження швидкості тільки в дощ","l'autostrada ha limiti di velocità solo in caso di pioggia.",0,"Ліміти діють завжди.","I limiti valgono sempre."],
+]);
+T('Пішоходи і велосипедисти',[
+["на пішохідному переході без світлофора водій має зменшити швидкість і бути готовим зупинитись","davanti alle strisce senza semaforo si rallenta e si è pronti a fermarsi.",1,"Безпека пішоходів.","Sicurezza dei pedoni."],
+["велосипедист повинен сигналізувати рукою перед поворотом","il ciclista segnala con il braccio prima di svoltare.",1,"Щоб попередити інших.","Per avvisare gli altri."],
+["велосипедисти можуть їхати проти руху на звичайній дорозі","i ciclisti possono procedere contromano su strade ordinarie.",0,"Лише там, де це дозволено.","Solo dove consentito."],
+["водії повинні зберігати обережність біля автобусних зупинок, де пішоходи виходять на дорогу","presso le fermate gli autisti devono prudenza per i pedoni che scendono in strada.",1,"Люди можуть вибігати.","Le persone possono attraversare."],
+["пішохід, який не встиг дійти до кінця переходу, повинен чекати на місці, поки не зупиниться транспорт","chi non fa in tempo a finire l'attraversamento si ferma e attende.",0,"Він має продовжити перехід.","Deve completare l'attraversamento."],
+["вночі пішохід у світловідбивному жилеті помітніший для водіїв","di notte il pedone con giubbotto riflettente è più visibile.",1,"Безпека.","Sicurezza."],
+["водій повинен зупинятись, коли дитина вибігла на дорогу, навіть якщо не мала дозволу","il conducente deve fermarsi se un bambino corre in strada.",1,"Безпека дитини.","Sicurezza del bambino."],
+["велосипедисти мають обов’язково мати дзвінок і справні гальма","le biciclette devono avere campanello e freni efficienti.",1,"Обов’язкове обладнання.","Dotazioni obbligatorie."],
+["пішоходу на нерегульованому перетині треба давати дорогу, лише якщо він махає рукою","il pedone ha precedenza sulle strisce solo se fa un cenno.",0,"Перевага є за правилом.","La precedenza è dovuta per regola."],
+["самокатист на проїзній частині має дотримуватись правил, як велосипедист","il monopattino in strada segue regole simili a quelle delle biciclette.",1,"Це транспортний засіб.","È un veicolo."],
+["перевозити пасажира на раму велосипеда без спеціального сидіння заборонено","trasportare un passeggero sulla canna senza sellino apposito è vietato.",1,"Небезпечно.","Pericoloso."],
+]);
+T('ДТП і перша допомога',[
+["при ДТП треба забезпечити безпеку: увімкнути аварійку, поставити знак, вдягнути жилет","dopo un incidente si mette in sicurezza: frecce, triangolo, giubbotto.",1,"Це послідовність дій.","È la sequenza d'azione."],
+["потерпілого з відкритою раною слід повернути на бік і дати води","a un ferito con ferita aperta si dà acqua e lo si gira su un fianco.",0,"Не давати пити.","Non dare da bere."],
+["ознаки зупинки серця — відсутність свідомості й дихання","segni di arresto cardiaco: assenza di coscienza e respiro.",1,"Потрібна реанімація.","Serve la rianimazione."],
+["перед масажем серця слід викликати швидку допомогу","prima delle compressioni si chiamano i soccorsi.",1,"Час критичний.","Il tempo è critico."],
+["глибина натискання на грудну клітку дорослого — приблизно 5–6 см","la profondità delle compressioni sull'adulto è circa 5–6 cm.",1,"Згідно з рекомендаціями.","Secondo le linee guida."],
+["частота натискань під час СЛР — приблизно 100–120 за хвилину","il ritmo delle compressioni è circa 100–120 al minuto.",1,"Постійний ритм.","Ritmo costante."],
+["при ураженні струмом потерпілого слід одразу торкатись голими руками","con folgorazione si tocca subito la vittima a mani nude.",0,"Спершу вимкніть джерело.","Prima si stacca la corrente."],
+["при пожежі в салоні слід негайно покинути авто й відійти на безпечну відстань","se brucia l'abitacolo si esce subito e ci si allontana.",1,"Є ризик вибуху.","Rischio di esplosione."],
+["при ДТП із небезпечними вантажами слід триматись подалі й повідомити службу","con merci pericolose ci si allontana e si avvisano i soccorsi.",1,"Токсичні речовини.","Sostanze tossiche."],
+["при втраті свідомості потерпілому слід обов’язково давати нашатирний спирт","a chi sviene si dà sempre ammoniaca.",0,"Не обов’язково.","Non sempre."],
+["якщо потерпілий дихає й не має свідомості — слід контролювати дихання до приїзду допомоги","se il ferito respira ma è incosciente si controlla il respiro fino all'arrivo.",1,"Бічне положення.","Posizione laterale."],
+["на місці ДТП допускається залишати транспорт, що створює небезпеку, без попередження","sul luogo di un incidente si può lasciare un veicolo pericoloso senza segnalarlo.",0,"Потрібно сигналізувати.","Va segnalato."],
+["якщо немає потерпілих, учасники ДТП повинні звільнити проїзд, коли це можливо","senza feriti i veicoli vanno spostati se possibile per liberare la strada.",1,"Щоб уникнути вторинних аварій.","Per evitare tamponamenti."],
+["ДТП, у якому є поранені, має бути повідомлене лише за потреби","un incidente con feriti va segnalato solo se necessario.",0,"Завжди викликають служби.","Si chiamano sempre i soccorsi."],
+]);
+T('Безпека руху і техніка водіння',[
+["фіксація вантажу в багажнику залежить від його ваги, а не від способу кріплення","la tenuta del carico dipende dal peso e non dal fissaggio.",0,"Кріплення критичне.","Il fissaggio è determinante."],
+["у сильний дощ слід збільшити дистанцію й увімкнути ближнє світло","con pioggia forte si aumenta la distanza e si accendono gli anabbaglianti.",1,"Видимість.","Visibilità."],
+["якщо шина лопнула на швидкості, слід різко гальмувати","se una gomma scoppia in velocità si frena bruscamente.",0,"Слід міцно тримати кермо й плавно гальмувати.","Si tiene saldo il volante e si frena dolcemente."],
+["у тумані слід орієнтуватись по розмітці, а не за задніми вогнями авто попереду","con nebbia ci si guida con la segnaletica e non con le luci del veicolo davanti.",1,"Щоб не наближатись надто.","Per non avvicinarsi troppo."],
+["сильний боковий вітер потребує міцного тримання керма","con forte vento laterale si tiene saldo il volante.",1,"Контроль.","Controllo."],
+["слизька дорога потребує різких рухів кермом для кращого зчеплення","su fondo scivoloso servono sterzate decise per più aderenza.",0,"Рухи мають бути плавними.","I movimenti devono essere dolci."],
+["обігрів скла допомагає зберігати прозорість під час туману чи дощу","lo sbrinatore aiuta a mantenere i vetri limpidi con nebbia o pioggia.",1,"Видимість.","Visibilità."],
+["в салоні слід тримати вільним простір під педалями","sotto i pedali non devono esserci oggetti.",1,"Інакше може заклинити.","Altrimenti possono bloccarsi."],
+["подушки безпеки працюють без ременів так само ефективно","gli airbag funzionano ugualmente senza cinture.",0,"Ремені — основа захисту.","La cintura è la protezione base."],
+["у разі виникнення перешкоди слід гальмувати плавно й одночасно оцінювати можливість об’їзду","davanti a un ostacolo si frena dolcemente valutando l'eventuale aggiramento.",1,"Оцінка ситуації.","Valutazione situazione."],
+["після довгого спуску гальма можуть перегрітись і втратити ефективність","dopo una lunga discesa i freni possono surriscaldarsi e perdere efficacia.",1,"Використовуйте двигун.","Usare il freno motore."],
+["слід регулювати сидіння так, щоб легко діставати до педалей та керма","il sedile va regolato per raggiungere facilmente pedali e volante.",1,"Ергономіка.","Ergonomia."],
+["при ковзанні передніх коліс слід додати газу, щоб повернути зчеплення","se le ruote anteriori scivolano si accelera per recuperare aderenza.",0,"Слід відпустити газ.","Si rilascia l'acceleratore."],
+]);
+T('Технічний стан і документи',[
+["тиск у шинах має відповідати значенням, вказаним виробником авто","la pressione dei pneumatici deve rispettare quella indicata dal costruttore.",1,"Довідка в мануалі.","Indicata nel manuale."],
+["розмір шин на одній осі не має значення","la misura dei pneumatici sullo stesso asse non conta.",0,"Має бути однаковим.","Deve essere uguale."],
+["якщо горить індикатор несправності двигуна, слід перевірити авто на сервісі","se si accende la spia motore si controlla l'auto in officina.",1,"Не ігнорувати.","Non ignorare."],
+["справні амортизатори покращують керованість і гальмування","ammortizzatori efficienti migliorano tenuta e frenata.",1,"Вплив на зчеплення.","Incidono sull'aderenza."],
+["зношені щітки двірників можна залишити до наступної зими","le spazzole usurate si possono lasciare fino al prossimo inverno.",0,"Заміна необхідна.","Vanno sostituite."],
+["сертифікат відповідності (COC) містить технічні дані авто","il certificato di conformità contiene dati tecnici del veicolo.",1,"Документ виробника.","Documento del costruttore."],
+["несправні габарити можуть призвести до штрафу","luci di posizione non funzionanti possono comportare sanzione.",1,"Обов’язкове обладнання.","Dotazione obbligatoria."],
+["ремені безпеки слід перевіряти тільки при технічному огляді","le cinture si controllano solo alla revisione.",0,"Регулярно.","Regolarmente."],
+["автомобіль без чинного техогляду може рухатись по дорогах загального користування","un'auto senza revisione valida può circolare sulle strade pubbliche.",0,"Заборонено.","Vietato."],
+["Червона лампа акумулятора на панелі означає проблему із зарядкою","la spia rossa della batteria indica un problema di ricarica.",1,"Слід перевірити генератор.","Controllare l'alternatore."],
+]);
+T('Перехрестя і пріоритет',[
+["водій, що рухається по головній дорозі, має перевагу, якщо знак не скасований","chi percorre la strada con precedenza ha la precedenza finché il segnale non è revocato.",1,"Діє до знака скасування.","Fino al segnale di fine."],
+["водій, що повертає праворуч, не повинен пропускати, коли зустрічний транспорт є на головній","chi gira a destra non deve dare precedenza se c'è traffico sulla via principale.",0,"Вимагається поступитись.","Va concessa precedenza."],
+["на кільцевому перехресті слід займати правий ряд, якщо збираєтесь виїжджати першим виїздом","in rotatoria si tiene la destra se si esce alla prima uscita.",1,"Стандарт.","Standard."],
+["поліцейські команди мають перевагу над знаками на перехресті","gli ordini degli agenti prevalgono sui segnali all'incrocio.",1,"Пріоритет регулювальника.","Prevalenza dell'agente."],
+["на перехресті з трамвайними коліями слід поступитись трамваю, що наближається","a un incrocio con binari si dà precedenza al tram che arriva.",1,"Трамвай не може зупинитись швидко.","Il tram non frena in fretta."],
+["слід продовжувати рух через перехрестя, навіть якщо виникає затор за ним","si entra comunque nell'incrocio anche se oltre c'è coda.",0,"Не блокувати перехрестя.","Non bloccare l'incrocio."],
+["водій, що виїжджає на дорогу з пішохідної зони, має поступитись","chi esce da una zona pedonale deve dare precedenza.",1,"Загальний принцип.","Principio generale."],
+]);
+T('Світлофори і регулювальник',[
+["миготливе жовте світло означає, що водій має їхати з обережністю й дотримуватись знаків","il giallo lampeggiante impone prudenza e rispetto dei segnali.",1,"Світлофор вимкнений.","Semaforo non regolante."],
+["червоне світло світлофора скасовує сигнал дорожнього знака «Пріоритет»","il rosso del semaforo prevale sul segnale di precedenza.",1,"Світлофор — вищий.","Il semaforo prevale."],
+["вимоги регулювальника діють лише для водіїв, не для пішоходів","i segnali dell'agente valgono solo per i conducenti, non per i pedoni.",0,"Для всіх.","Per tutti."],
+["при вмиканні червоного, коли ви вже на перехресті, слід зупинитись посеред перехрестя","con rosso mentre si è nell'incrocio ci si ferma in mezzo.",0,"Слід швидко звільнити перехрестя.","Si libera l'incrocio."],
+["регулювальник із жезлом наказує зупинитись, піднявши його вгору","l'agente comanda l'arresto alzando la paletta.",1,"Виконуйте.","Eseguire."],
+["рух на зелений дозволяється, якщо попереду немає місця за перехрестям","con il verde si passa anche se oltre l'incrocio non c'è spazio.",0,"Не блокувати перехрестя.","Non bloccare l'incrocio."],
+]);
+T('Розмітка',[
+["суцільна лінія по осі дороги забороняє її перетин","la linea continua centrale vieta di attraversarla.",1,"Основне правило.","Regola base."],
+["смуги розгону й гальмування позначають білими переривчастими лініями з пунктиром","le corsie di accelerazione e decelerazione sono delimitate da tratteggio.",1,"Влиття й виїзд.","Immissione e uscita."],
+["білі смуги поперек дороги означають пішохідний перехід","le strisce bianche trasversali indicano un attraversamento pedonale.",1,"Пріоритет пішоходів.","Precedenza ai pedoni."],
+["лінія, що позначає краї дороги, може перетинатись для обгону","la linea di margine può essere superata per sorpassare.",0,"Не призначена для цього.","Non è destinata a ciò."],
+["переривчаста лінія дозволяє перетин лише за потреби й безпеки","la linea discontinua si supera solo per necessità e sicurezza.",1,"Основне правило.","Regola base."],
+["стрілки на асфальті показують напрям руху смуги","le frecce sull'asfalto indicano la direzione di marcia.",1,"Слід дотримуватись.","Da seguire."],
+["жовта розмітка при дорожніх роботах скасовує попередню білу","in un cantiere la segnaletica gialla annulla la bianca.",1,"Тимчасова.","Temporanea."],
+["біла розмітка стоянки вказує, що паркування платне","le strisce bianche indicano parcheggio a pagamento.",0,"Безкоштовне, якщо нема знаків.","Libero se non indicato diversamente."],
+]);
+T('Штрафи і бали',[
+["за перевищення швидкості понад 40 км/год знімають більше балів, ніж за перевищення на 20","per eccessi oltre 40 km/h si perdono più punti che per 20.",1,"Ступінь порушення.","Gravità."],
+["бали, втрачені за порушення, повертаються автоматично наступного дня","i punti persi si recuperano il giorno dopo.",0,"Лише через час без порушень.","Solo dopo un periodo senza infrazioni."],
+["якщо власник отримав штраф за камеру, а авто вів інший, він має повідомити дані водія","il proprietario deve comunicare i dati di chi guidava.",1,"Обов’язок.","Obbligo."],
+["слід оплатити штраф у встановлений строк, інакше сума зростає","la multa va pagata nei termini altrimenti aumenta.",1,"Строк визначений.","Termine fissato."],
+]);
+})();
