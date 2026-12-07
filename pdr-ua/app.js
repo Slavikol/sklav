@@ -164,7 +164,7 @@ function runExam(list,o){stopT();const N=list.length,Q3=list.map(q=>{const w=shu
  const draw=()=>{const x=Q3[cur],q=x.q;scrollTo(0,0);
   app.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 10px"><button class="btn ghost sm" id="x">${T('exit')}</button><b>${T('examTitle')}</b><span class="timer" id="tm">⏱</span></div>
   <label class="mut" style="display:flex;gap:8px;align-items:center;font-size:13px;margin:0 0 10px"><input type="checkbox" id="fb" ${fb?'checked':''}> ${lang==='uk'?'Показувати правильну відповідь одразу':'Show the correct answer right away'}</label>
-  <div class="navg">${Q3.map((y,i)=>`<button class="nv ${i===cur?'cur':''} ${y.ans>=0?'done':''}" data-i="${i}">${i+1}</button>`).join('')}</div>
+  <div class="navg">${Q3.map((y,i)=>`<button class="nv ${i===cur?'cur':''} ${y.ans>=0?(fb?(y.opts[y.ans].c?'good':'wrong'):'done'):''}" data-i="${i}">${i+1}</button>`).join('')}</div>
   <div class="card"><div class="mut" style="font-size:13px;margin-bottom:6px">${T('qOf',{i:cur+1,n:N})} · ${esc(tn(q.t))}</div>${q.img||''}<h3>${esc(q.q)}</h3>
   ${x.opts.map((p,k)=>`<button class="opt ${fb&&x.ans>=0?(p.c?'ok':(x.ans===k?'bad':'')):(x.ans===k?'sel':'')}" data-k="${k}"><span class="k">${x.ans===k?'●':k+1}</span><span>${esc(p.t)}</span></button>`).join('')}
   ${fb&&x.ans>=0?`<div class="exp">${x.opts[x.ans].c?'✅ <b>'+T('ok')+'</b> ':'❌ <b>'+T('bad')+'</b> '}${esc(q.e)}</div>`:''}</div>
