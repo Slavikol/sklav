@@ -34,7 +34,7 @@ const baseQ=()=>P[cc].questions;
 const applyLang=()=>{const p=P[cc];if(lang!=='uk'&&!p.questions.some(x=>x.loc))lang='uk';
  Q=lang==='uk'?p.questions:p.questions.filter(x=>x.loc).map(x=>Object.assign({},x,{q:x.loc[0],o:x.loc[1],e:x.loc[2]}));document.documentElement.lang=lang==='uk'?'uk':(p.lc||'en')};
 let TOPICS=[];const meta=t=>(P[cc].meta[t])||META[t]||['📗','#2563eb'];
-const setCountry=c=>{cc=c;S('pdr_country',c);const saved=L('pdr_lang_'+c,null),isUk=LANGS.some(l=>l==='uk'||l.startsWith('uk-'));lang=(saved?saved==='loc':!isUk)?'loc':'uk';applyLang();syncUrl();C=P[c].cfg;const M=Object.assign({},META,P[c].meta);TOPICS=Object.keys(M).filter(t=>Q.some(q=>q.t===t)).concat([...new Set(Q.map(q=>q.t))].filter(t=>!M[t]))};setCountry(cc);
+const setCountry=c=>{cc=c;S('pdr_country',c);const saved=L('pdr_lang_'+c,null),isUk=LANGS.some(l=>l==='uk'||l.startsWith('uk-'));lang=c==='ua'?'uk':'loc';applyLang();syncUrl();C=P[c].cfg;const M=Object.assign({},META,P[c].meta);TOPICS=Object.keys(M).filter(t=>Q.some(q=>q.t===t)).concat([...new Set(Q.map(q=>q.t))].filter(t=>!M[t]))};setCountry(cc);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const stats=()=>L('pdr_stats3',{});
@@ -57,7 +57,7 @@ const locked=()=>!window.PAY.premium();
 const freeIds=()=>new Set(window.PAY.free(Q).map(q=>q.id));
 function home(){stopT();window.PAY.lang(uiLang());document.title=`Rulemo — ${lang!=='uk'&&P[cc].nameLoc||P[cc].name}: ${T(cc==='ua'?'tag_ua':'tag')}`;const X=(window.PRX&&(window.PRX[lang!=='uk'?P[cc].lc:'uk']||window.PRX.uk));const simL=lang!=='uk'&&window.PRL?window.PRL[P[cc].lc]:null;scrollTo(0,0);const s=stats(),all=Q.map(q=>s[q.id]).filter(Boolean),done=all.length,okc=all.filter(v=>v.last).length,wrong=all.filter(v=>v.last===false).length,acc=done?Math.round(okc/done*100):0,pk=P[cc],ua=!!pk.full;
  const nS=Q.filter(isSign).length,nM=Q.filter(isMark).length,nC=Q.filter(isScene).length;
- app.innerHTML=`<div class="hero"><div class="row"><div><div class="logo"><img src="icon.svg" alt="" width="34" height="34">Rulemo</div><div class="tag">${ua?T('tag_ua'):T('tag')} · ${lang!=='uk'&&pk.nameLoc||pk.name}</div></div><div style="display:flex;gap:8px"><button class="theme" id="ct" title="${T('country')}">${pk.flag}</button>${pk.lcLabel&&pk.questions.some(x=>x.loc)?`<button class="theme" id="lg" title="${T('lang')}">${lang==='uk'?pk.lcLabel:'UA'}</button>`:''}<button class="theme" id="th">${document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}</button></div></div>
+ app.innerHTML=`<div class="hero"><div class="row"><div><div class="logo"><img src="icon.svg" alt="" width="34" height="34">Rulemo</div><div class="tag">${ua?T('tag_ua'):T('tag')} · ${lang!=='uk'&&pk.nameLoc||pk.name}</div></div><div style="display:flex;gap:8px"><button class="theme" id="ct" title="${T('country')}">${pk.flag}</button>${false?`<button class="theme" id="lg" title="${T('lang')}">${lang==='uk'?pk.lcLabel:'UA'}</button>`:''}<button class="theme" id="th">${document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}</button></div></div>
  <div class="pic">${['stop','yield','main','speed:50'].concat(ua?['pedCross']:[]).map(k=>sv(k)).join('')}</div></div>
  <div class="stats"><div class="stat"><b>${done}/${Q.length}</b><span>${T('learned')}</span></div><div class="stat"><b>${acc}%</b><span>${T('correct')}</span></div><div class="stat"><b>${streak()}🔥</b><span>${T('streak')}</span></div></div>
  <div class="grid">${[['theory','📚',X.theory,X.thSub,'#7c3aed,#4f46e5'],['sim','🎮',X.practice,X.prSub,'#16a34a,#0891b2'],['exam','⏱',X.thExam,T('examS',{n:C.EXAM_QUESTIONS,m:C.EXAM_MINUTES,e:C.EXAM_MAX_ERRORS}),'#2563eb,#7c3aed'],['drive','🚗',X.drExam,X.drSub,'#ea580c,#db2777']].map(([k,ic,n,d,g])=>`<button class="tile main" data-a="${k}" style="background:linear-gradient(135deg,${g})"><span class="ic">${ic}</span><div><b>${esc(n)}${locked()&&k==='drive'?' 🔒':''}</b><small>${esc(d)}</small></div></button>`).join('')}</div>
@@ -99,7 +99,7 @@ function theory(){stopT();scrollTo(0,0);const X=window.PRX[lang!=='uk'?P[cc].lc:
 // запуск практики / практичного іспиту
 function openSim(exam){stopT();scrollTo(0,0);const cd=(window.COUNTRIES||[]).find(x=>x[0]===cc)||[];
  const prof=ua0()?null:Object.assign({name:cd[2]||'',flag:cd[1]||''},(window.SIM||{})[cc]||{code:cc,law:'ПДР країни'});
- const o=ua0()?{lang:'uk'}:{lang:lang==='uk'?'uk':P[cc].lc,alt:P[cc].lc,altLabel:P[cc].lcLabel,onLang:l=>{S('pdr_lang_'+cc,l==='uk'?'uk':'loc');setCountry(cc)}};
+ const o=ua0()?{lang:'uk'}:{lang:P[cc].lc};
  o.locked=what=>locked()&&!(typeof what==='number'&&window.PAY.cfg.freeLevels.includes(what));o.paywall=()=>{window.PAY.lang(o.lang==='uk'?'uk':(P[cc].lc||'en'));window.PAY.open()};
  o.exam=exam;if(exam&&ua0())o.extra={label:'🚦 Маршрут із рішеннями (знаки, хто перший)',run:()=>startRoute()};
  window.startSim(app,home,prof,o)}
