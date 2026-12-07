@@ -32,7 +32,7 @@ T('Загальні положення',[
 ["при поганому самопочутті слід відмовитись від поїздки","Als je je niet goed voelt, rijd je niet.",1,"Так.","Ja."],
 ["дорожні роботи можуть змінювати звичну схему руху","Wegenwerken kunnen de gewone verkeerssituatie wijzigen.",1,"Так.","Ja."],
 ["слід виконувати вказівки дорожніх працівників","Aanwijzingen van wegenwerkers volg je op.",1,"Так.","Ja."],
-["слід відразу зупинитись, побачивши шкільний автобус із увімкнутою аварійкою, і перепрошувати обгін","Een stilstaande schoolbus met alarmlichten mag je zonder meer inhalen.",0,"Ні, слід бути особливо обережним і зменшити швидкість.","Nee, wees extra voorzichtig en rijd trager."],
+["біля нерухомого шкільного автобуса з аварійними вогнями можна проїжджати без зменшення швидкості","Een stilstaande schoolbus met alarmlichten mag je zonder meer inhalen.",0,"Ні, слід бути особливо обережним і зменшити швидкість.","Nee, wees extra voorzichtig en rijd trager."],
 ]);
 T('Алкоголь і випробувальний термін',[
 ["вживання алкоголю й наркотиків разом не посилює ефект","Alcohol en drugs samen versterken elkaar niet.",0,"Ні, ефекти підсилюються.","Nee, de effecten versterken elkaar."],
@@ -84,7 +84,7 @@ T('Обгін і роз’їзд',[
 ["при обгоні вантажівки слід залишатись у «мертвій зоні» довше","Bij het inhalen van een vrachtwagen blijf je lang in de dode hoek.",0,"Ні, слід проїхати швидко й безпечно.","Nee, haal vlot en veilig in."],
 ["перед обгоном слід переконатись, що ніхто не починає обганяти вас","Voor het inhalen controleer je of niemand jou inhaalt.",1,"Так.","Ja."],
 ["водій, який збирається повернути ліворуч, не дозволяє себе обганяти зліва","Wie links wil afslaan, mag niet links ingehaald worden.",1,"Так.","Ja."],
-["обгін на перехресті з перевагою зправа дозволений","Inhalen op een kruispunt is toegestaan.",0,"Ні, зазвичай заборонений.","Nee, doorgaans verboden."],
+["обгін на перехресті дозволений","Inhalen op een kruispunt is toegestaan.",0,"Ні, зазвичай заборонений.","Nee, doorgaans verboden."],
 ["у тунелі слід тримати дистанцію й не обганяти без потреби","In een tunnel houd je afstand en haal je niet onnodig in.",1,"Так.","Ja."],
 ["при обгоні трактора слід бути особливо обережним","Bij het inhalen van een tractor wees je extra voorzichtig.",1,"Так.","Ja."],
 ["слід гальмувати, коли хтось обганяє вас, щоб він швидше проїхав","Als iemand je inhaalt, rem je om hem sneller te laten voorbijrijden.",0,"Ні, слід тримати швидкість або трохи знизити плавно.","Nee, houd je snelheid aan of verminder soepel."],
@@ -113,7 +113,7 @@ T('Автомагістраль і особливі умови',[
 ["при перелаштуванні слід перевіряти дзеркала й показувати поворот","Bij het van rijstrook wisselen controleer je spiegels en geef je richting aan.",1,"Так.","Ja."],
 ["при перевантаженій колоні слід утворити коридор для швидкої","In een file vorm je een gang voor hulpdiensten.",1,"Так.","Ja."],
 ["в тунелі слід вимикати радіо й слухати оголошення","In een tunnel volg je de aanwijzingen op de signalisatie.",1,"Так.","Ja."],
-["слід використовувати світловий сигнал, щоб примусити водія ліворуч звільнити смугу","Je knippert met je lichten om een bestuurder links te dwingen weg te gaan.",0,"Ні, це агресивна поведінка.","Nee, dat is agressief gedrag."],
+["миготіння фарами, щоб примусити водія ліворуч звільнити смугу, — прийнятна поведінка","Je knippert met je lichten om een bestuurder links te dwingen weg te gaan.",0,"Ні, це агресивна поведінка.","Nee, dat is agressief gedrag."],
 ["слід їхати з постійною швидкістю, щоб зменшити витрату палива","Constante snelheid verlaagt het verbruik.",1,"Так.","Ja."],
 ["на автомагістралі втома виникає особливо швидко через одноманітність","Op de autosnelweg ontstaat vermoeidheid snel door eentonigheid.",1,"Так.","Ja."],
 ["після з’їзду з автомагістралі швидкість слід зменшити поступово","Na het verlaten van de autosnelweg pas je je snelheid bij.",1,"Так.","Ja."],
@@ -125,7 +125,7 @@ T('Пішоходи і велосипедисти',[
 ["велосипедист може їхати проти руху на звичайній вулиці","Een fietser mag tegen het verkeer ingaan in een gewone straat.",0,"Ні, лише там, де це дозволено.","Nee, enkel waar dat toegestaan is."],
 ["велосипедисти можуть їхати по двоє в ряд, якщо не заважають руху","Fietsers mogen met twee naast elkaar rijden als ze het verkeer niet hinderen.",1,"Так.","Ja."],
 ["біля автобусної зупинки слід пропускати пасажирів","Bij een bushalte let je op uitstappende passagiers.",1,"Так.","Ja."],
-["слід вмикати аварійку, щоб пропустити пішохода на нерегульованому переході","Op een zebrapad zonder lichten stop je om voetgangers te laten oversteken.",1,"Так.","Ja."],
+["на нерегульованому пішохідному переході слід зупинитись, щоб пропустити пішохода","Op een zebrapad zonder lichten stop je om voetgangers te laten oversteken.",1,"Так.","Ja."],
 ["діти менше помітні за дорослих, тому їх слід передбачати","Kinderen zijn minder zichtbaar, dus houd rekening met hen.",1,"Так.","Ja."],
 ["пішохід може перетинати дорогу у будь-якому місці без огляду","Een voetganger kan overal zonder opletten oversteken.",0,"Ні, слід переконатись у безпеці.","Nee, controleer eerst."],
 ["велосипедист у темряві без світла — небезпека","Een fietser zonder licht in het donker is gevaarlijk.",1,"Так.","Ja."],
@@ -143,7 +143,7 @@ T('ДТП і перша допомога',[
 ["при опіках слід змастити рану маслом","Bij een brandwonde smeer je boter op de wond.",0,"Ні, слід охолоджувати водою.","Nee, koel met water."],
 ["при вогні слід відійти від авто на безпечну відстань","Bij brand ga je weg van het voertuig.",1,"Так.","Ja."],
 ["слід переконатись, що ніхто не палить поруч із розлитим паливом","Zorg dat niemand rookt bij gemorste brandstof.",1,"Так.","Ja."],
-["нерухомого потерпілого слід трясти, щоб привести до тями","Een bewusteloze slachtoffer schud je krachtig wakker.",0,"Ні, слід лише обережно зазвертатись і перевірити дихання.","Nee, spreek het aan en controleer de ademhaling."],
+["непритомного потерпілого слід сильно трясти, щоб привести до тями","Een bewusteloze slachtoffer schud je krachtig wakker.",0,"Ні, слід звернутись до нього голосом і перевірити дихання.","Nee, spreek het aan en controleer de ademhaling."],
 ["положення на боку (стабільне) застосовують для непритомного, що дихає","De stabiele zijligging gebruik je bij een bewusteloze die ademt.",1,"Так.","Ja."],
 ["після ДТП слід зафіксувати положення авто перед переміщенням, якщо немає постраждалих","Na een ongeval zonder gewonden leg je de plaats vast voor je de wagens verplaatst.",1,"Так.","Ja."],
 ["слід відразу забрати уламки, поки не з’явилась поліція, навіть якщо є постраждалі","Bij gewonden ruim je meteen de brokstukken op voor de politie komt.",0,"Ні, слід залишити місце, якщо є постраждалі.","Nee, laat de plaats intact als er gewonden zijn."],
@@ -166,7 +166,7 @@ T('Безпека руху і техніка водіння',[
 ["шини із різним тиском не впливають на стабільність","Banden met verschillende druk beïnvloeden de stabiliteit niet.",0,"Ні, впливають.","Nee, ze beïnvloeden die wel."],
 ["слід перевірити, чи не запотіло скло перед виїздом","Controleer of de ruiten niet beslagen zijn voor je vertrekt.",1,"Так.","Ja."],
 ["пасажири не повинні заважати водієві","Passagiers mogen de bestuurder niet storen.",1,"Так.","Ja."],
-["слід вставляти ключ у замок запалювання під час руху для вимкнення двигуна","Je trekt de sleutel uit het contact tijdens het rijden om de motor te stoppen.",0,"Ні, це заблокує кермо.","Nee, dan blokkeert het stuur."],
+["під час руху можна витягнути ключ із замка запалювання, щоб вимкнути двигун","Je trekt de sleutel uit het contact tijdens het rijden om de motor te stoppen.",0,"Ні, це заблокує кермо.","Nee, dan blokkeert het stuur."],
 ["малі діти не мають їхати без обмеження руху","Kleine kinderen reizen zonder beveiliging als de rit kort is.",0,"Ні, завжди з утримувальним пристроєм.","Nee, altijd met een kinderzitje."],
 ["на слизькому покритті слід плавно реагувати на кермо й педалі","Op een glad wegdek reageer je soepel met stuur en pedalen.",1,"Так.","Ja."],
 ["слід користуватись обома дзеркалами перед маневром","Gebruik beide spiegels voor een manoeuvre.",1,"Так.","Ja."],
@@ -189,9 +189,9 @@ T('Технічний стан і документи',[
 ]);
 T('Перехрестя і пріоритет',[
 ["при виїзді з території, що не є дорогою, слід поступитись транспорту на дорозі","Bij het verlaten van een private oprit geef je voorrang aan het verkeer op de weg.",1,"Так.","Ja."],
-["знак «Cedeţi» — поступись дорогою означає трикутник вершиною вниз","Het bord geef voorrang is een omgekeerde driehoek.",1,"Так.","Ja."],
+["знак «Geef voorrang» має форму перевернутого трикутника","Het bord geef voorrang is een omgekeerde driehoek.",1,"Так.","Ja."],
 ["перевага справа діє незалежно від розміру авто","Voorrang van rechts geldt ongeacht de grootte van het voertuig.",1,"Так.","Ja."],
-["водій, що виїжджає з кільцевого перехрестя, має перевагу перед усіма","Wie een rotonde verlaat heeft voorrang op iedereen.",0,"Ні, слід враховувати знаки.","Nee, let op de borden."],
+["водій, що виїжджає з кільцевого перехрестя, завжди має перевагу перед усіма","Wie een rotonde verlaat heeft voorrang op iedereen.",0,"Ні, слід враховувати знаки.","Nee, let op de borden."],
 ["на перехресті слід оцінити наміри інших водіїв","Op een kruispunt schat je de bedoelingen van andere bestuurders in.",1,"Так.","Ja."],
 ["трамвай завжди зобов’язаний поступатись автомобілю","Een tram moet altijd voorrang geven aan een auto.",0,"Ні, зазвичай навпаки.","Nee, meestal omgekeerd."],
 ["перед залізничним переїздом слід зменшити швидкість та перевірити огляд","Voor een overweg verminder je je snelheid en kijk je goed.",1,"Так.","Ja."],
@@ -218,7 +218,7 @@ T('Розмітка',[
 ]);
 T('Ризик і поведінка',[
 ["слід не поспішати, коли запізнюєшся","Haast je niet als je laat bent.",1,"Так.","Ja."],
-["слід затримуватись на смузі обгону, щоб не пускати інших","Blijf op de linkerstrook om niemand voorbij te laten.",0,"Ні, слід звільняти смугу.","Nee, maak de rijstrook vrij."],
+["слід залишатись на лівій смузі, щоб не пропускати інших","Blijf op de linkerstrook om niemand voorbij te laten.",0,"Ні, слід звільняти смугу.","Nee, maak de rijstrook vrij."],
 ["слід стежити за поведінкою інших водіїв у дзеркалах","Volg het gedrag van andere bestuurders in de spiegels.",1,"Так.","Ja."],
 ["водій із сильним стресом краще залишить поїздку","Een bestuurder met veel stress stelt de rit beter uit.",1,"Так.","Ja."],
 ["навмисне блокування обгону допустиме для «покарання»","Het blokkeren van inhalen om iemand te straffen is toegestaan.",0,"Ні, це агресивна поведінка.","Nee, dat is agressief gedrag."],
@@ -233,6 +233,6 @@ T('Довкілля і економне водіння',[
 ["використання громадського транспорту зменшує викиди","Openbaar vervoer verlaagt de uitstoot.",1,"Так.","Ja."],
 ["гальмування двигуном економить пальне","Motorremmen bespaart brandstof.",1,"Так.","Ja."],
 ["слід регулярно проходити техогляд для зменшення викидів","Regelmatig onderhoud verlaagt de uitstoot.",1,"Так.","Ja."],
-["слід відкривати вікна на високій швидкості замість кондиціонера для економії","Op hoge snelheid openen van de ramen verbruikt altijd minder dan de airco.",0,"Ні, на високій швидкості це збільшує опір.","Nee, bij hoge snelheid verhoogt het de luchtweerstand."],
+["на високій швидкості відкриті вікна завжди економніші за кондиціонер","Op hoge snelheid openen van de ramen verbruikt altijd minder dan de airco.",0,"Ні, на високій швидкості це збільшує опір.","Nee, bij hoge snelheid verhoogt het de luchtweerstand."],
 ]);
 })();
