@@ -159,18 +159,21 @@ function run(list,o){
 
 
 // Іспит у стилі ТСЦ: карта питань, вільний перехід, 3 варіанти, результат у кінці
-function runExam(list,o){stopT();const N=list.length,Q3=list.map(q=>{const w=shuffle(q.o.slice(1)).slice(0,2);return{q,opts:shuffle([{t:q.o[0],c:true},...w.map(t=>({t,c:false}))]),ans:-1}});let cur=0;
+function runExam(list,o){stopT();const N=list.length,Q3=list.map(q=>{const w=shuffle(q.o.slice(1)).slice(0,2);return{q,opts:shuffle([{t:q.o[0],c:true},...w.map(t=>({t,c:false}))]),ans:-1}});let cur=0,fb=L('pdr_examfb',1)!==0;
  const answered=()=>Q3.filter(x=>x.ans>=0).length;
  const draw=()=>{const x=Q3[cur],q=x.q;scrollTo(0,0);
   app.innerHTML=`<div class="wrap2"><div class="row" style="margin:14px 0 10px"><button class="btn ghost sm" id="x">${T('exit')}</button><b>${T('examTitle')}</b><span class="timer" id="tm">⏱</span></div>
+  <label class="mut" style="display:flex;gap:8px;align-items:center;font-size:13px;margin:0 0 10px"><input type="checkbox" id="fb" ${fb?'checked':''}> ${lang==='uk'?'Показувати правильну відповідь одразу':'Show the correct answer right away'}</label>
   <div class="navg">${Q3.map((y,i)=>`<button class="nv ${i===cur?'cur':''} ${y.ans>=0?'done':''}" data-i="${i}">${i+1}</button>`).join('')}</div>
   <div class="card"><div class="mut" style="font-size:13px;margin-bottom:6px">${T('qOf',{i:cur+1,n:N})} · ${esc(tn(q.t))}</div>${q.img||''}<h3>${esc(q.q)}</h3>
-  ${x.opts.map((p,k)=>`<button class="opt ${x.ans===k?'sel':''}" data-k="${k}"><span class="k">${x.ans===k?'●':k+1}</span><span>${esc(p.t)}</span></button>`).join('')}</div>
+  ${x.opts.map((p,k)=>`<button class="opt ${fb&&x.ans>=0?(p.c?'ok':(x.ans===k?'bad':'')):(x.ans===k?'sel':'')}" data-k="${k}"><span class="k">${x.ans===k?'●':k+1}</span><span>${esc(p.t)}</span></button>`).join('')}
+  ${fb&&x.ans>=0?`<div class="exp">${x.opts[x.ans].c?'✅ <b>'+T('ok')+'</b> ':'❌ <b>'+T('bad')+'</b> '}${esc(q.e)}</div>`:''}</div>
   <div class="row" style="margin-top:14px;gap:10px"><button class="btn ghost" id="pv" ${cur===0?'disabled':''}>${T('back')}</button>${cur<N-1?`<button class="btn" id="nx">${T('next')}</button>`:`<button class="btn" id="fin">${T('fin')}</button>`}</div>
   <p class="mut center" style="font-size:13px;margin-top:10px">${T('answered',{a:answered(),n:N})}</p></div>`;
   $('#x').onclick=()=>{if(confirm(T('abort'))){stopT();home()}};
   app.querySelectorAll('.nv').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()});
-  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{x.ans=+b.dataset.k;if(cur<N-1){cur++}draw()});
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fb&&x.ans>=0)return;x.ans=+b.dataset.k;if(!fb&&cur<N-1){cur++}draw()});
+  $('#fb').onchange=e=>{fb=e.target.checked;S('pdr_examfb',fb?1:0);draw()};
   $('#pv').onclick=()=>{if(cur>0){cur--;draw()}};
   const nx=$('#nx');if(nx)nx.onclick=()=>{cur++;draw()};
   const fin=$('#fin');if(fin)fin.onclick=()=>{const left=N-answered();if(left&&!confirm(T('unans',{n:left})))return;finish()};

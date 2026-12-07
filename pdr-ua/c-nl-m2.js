@@ -115,7 +115,7 @@ T('Автомагістраль і особливі умови',[
 ["обмеження швидкості в червоному колі на табло обов’язкове до виконання","een snelheid in een rode ring op een matrixbord is verplicht.",1,"Це обов’язкова вимога.","Dat is bindend."],
 ["слід знизити швидкість, коли бачиш мигаючі сигнали або затор на табло","bij knipperende signalen of file op het matrixbord verlaag je je snelheid.",1,"Попереду небезпека.","Er is gevaar voor je."],
 ["у затор на автомагістралі слід одразу вмикати аварійку, щоб попередити інших про загрозу","kom je in een file, zet dan je alarmlichten aan om achterliggers te waarschuwen.",1,"Це допомагає уникнути наїзду.","Dat voorkomt kop-staartbotsingen."],
-["у заторі слід залишати коридор для рятувальних служб між смугами","in de file vorm je een redsel baan voor hulpdiensten.",1,"Ліві до лівого краю, праві до правого.","Linkse naar links, rechtse naar rechts."],
+["у заторі слід залишати коридор для рятувальних служб між смугами","in de file maak je een vrije gang voor hulpdiensten.",1,"Ліві до лівого краю, праві до правого.","Wie links rijdt gaat naar links, wie rechts rijdt naar rechts."],
 ["при зупинці в заторі слід тримати дистанцію до авто попереду, щоб мати місце для маневру","in file laat je ruimte tussen jou en de voorligger voor een manoeuvre.",1,"Щоб не бути затиснутим.","Zodat je niet klem staat."],
 ["заднім ходом на автомагістралі можна їхати, якщо пропустив з’їзд","achteruitrijden op de snelweg is toegestaan als je de afslag mist.",0,"Заборонено.","Verboden."],
 ["розвернутись на автомагістралі через розрив у відбійнику допустимо","keren op de snelweg door een opening in de middenberm is toegestaan.",0,"Розвороти заборонені.","Keren is verboden."],

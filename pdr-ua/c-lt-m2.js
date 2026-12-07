@@ -11,7 +11,7 @@ T('Світло і сигнали',[
 ["звуковий сигнал у населеному пункті допустимо подавати, щоб привітатись зі знайомим","garso signalą gyvenvietėje galima duoti pasisveikinti su pažįstamu.",0,"Лише для запобігання ДТП.","Tik avarijai išvengti."],
 ["покажчик повороту слід увімкнути завчасно до початку маневру","posūkio signalą reikia įjungti iš anksto prieš pradedant manevrą.",1,"Так.","Taip."],
 ["увімкнений покажчик повороту дає вам перевагу в русі автоматично","įjungtas posūkio signalas automatiškai suteikia pirmenybę.",0,"Покажчик інформує, а не дає перевагу.","Signalas informuoja, o ne suteikia pirmenybę."],
-["аварійну сигналізацію вмикають при вимушеній зупинці","avarinę šviesos signalizaciją įjungia vynkšo sustojus.",1,"Так.","Taip."],
+["аварійну сигналізацію вмикають при вимушеній зупинці","avarinę šviesos signalizaciją įjungia priverstinai sustojus.",1,"Так.","Taip."],
 ["аварійну сигналізацію можна залишати увімкненою постійно, щоб рухатись у дощ","avarinę signalizaciją galima laikyti įjungtą visą laiką važiuojant lyjant.",0,"Лише при небезпеці чи вимушеній зупинці.","Tik esant pavojui ar priverstinai sustojus."],
 ["при буксируванні на гнучкому зчепленні на буксируваному авто слід увімкнути аварійну сигналізацію","tempiant lanksčia sąsaja, tempiamame automobilyje reikia įjungti avarinę signalizaciją.",1,"Так.","Taip."],
 ["стоп-сигнал позаду попереджає, що водій гальмує","stabdymo žibintas užpakalyje įspėja, kad vairuotojas stabdo.",1,"Так.","Taip."],
@@ -148,11 +148,9 @@ T('Світлофори і регулювальник',[
 ["водій, що повертає на зелений, поступається пішоходам, які переходять на зелений","vairuotojas, sukantis prie žalio, praleidžia prie žalio einančius pėsčiuosius.",1,"Так.","Taip."],
 ["сигнал світлофора з червоним і жовтим одночасно дозволяє рух","šviesoforo signalas su raudona ir geltona kartu leidžia judėti.",0,"Це підготовка до зеленого, рух ще заборонений.","Tai pasirengimas žaliam, judėti dar draudžiama."],
 ["сигнал світлофора діє тільки на смугу, над якою він розташований, якщо їх кілька","šviesoforo signalas galioja tik juostai, virš kurios jis yra, jei jų kelios.",1,"Так, якщо світлофори над окремими смугами.","Taip, jei šviesoforai virš atskirų juostų."],
-["дві дії водія відразу на червоний можуть вважатись безпечними, якщо ніхто не їде","du veiksmai prie raudono laikomi saugiais, jei niekas nevažiuoja.",0,"Червоний забороняє рух завжди.","Raudonas visada draudžia judėti."],
 ["сигнал регулювальника, піднята рука вгору, вказує стояти всім","reguliuotojo signalas – ranka aukštyn – reiškia stovėti visiems.",1,"Так.","Taip."],
 ["перед світлофором слід зупинятись перед лінією стоп або перед перехрестям","prieš šviesoforą reikia sustoti prieš stabdymo liniją arba sankryžą.",1,"Так.","Taip."],
 ["трамвайний світлофор діє лише для трамваїв і не стосується інших водіїв","tramvajaus šviesoforas galioja tik tramvajams ir nesaisto kitų vairuotojų.",1,"Так, якщо його сигнали явно призначені лише для трамваїв.","Taip, jei jo signalai skirti tik tramvajams."],
-["сліпучий сонячний промінь у світлофорі не слід враховувати, а їхати за іншими","apakinanti saulė šviesoforo nevertinama, reikia važiuoti paskui kitus.",0,"Слід переконатись у сигналі, а за потреби зупинитись.","Reikia įsitikinti signalu, prireikus sustoti."],
 ["несправний світлофор означає, що діють знаки пріоритету","sugedęs šviesoforas reiškia, kad galioja pirmenybės ženklai.",1,"Так.","Taip."],
 ]);
 T('Розмітка',[
