@@ -15,10 +15,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const api=async(p,body)=>{const r=await fetch(CFG.api+p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});return r.json()};
 const mail=()=>`<a href="mailto:${CFG.mail}">${CFG.mail}</a>`;
 function modal(html){document.querySelectorAll('.paym').forEach(m=>m.remove());const m=document.createElement('div');m.className='modal paym';m.innerHTML=`<div class="card pay">${html}</div>`;document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.dataset.x)m.remove()};return m}
-function open(){const x=t(),m=modal(`<h3>🔓 ${esc(x.title)}</h3><ul>${['b1','b2','b3','b4'].map(k=>`<li>${esc(x[k])}</li>`).join('')}</ul>
- <button class="btn" data-p="m1">${esc(x.m1)} — ${CFG.m1}</button><button class="btn" data-p="m3">${esc(x.m3)} — ${CFG.m3} · ${esc(x.best)}</button>
- <p class="mut">${esc(x.once)}<br>${esc(x.agree)}: <a href="/terms.html" target="_blank">Terms</a> · <a href="/refunds.html" target="_blank">Refunds</a></p><p class="err"></p>
- <button class="btn ghost" data-r="1">${esc(x.restore)}</button><button class="btn ghost" data-x="1">${esc(x.later)}</button>`);
+function open(){const x=t(),m=modal(`<div class="pay-h"><span class="pay-ic">🔓</span><h3>${esc(x.title)}</h3></div>
+ <ul class="pay-ul">${['b1','b2','b3','b4'].map(k=>`<li><i>✓</i><span>${esc(x[k])}</span></li>`).join('')}</ul>
+ <div class="pay-plans"><button class="plan" data-p="m1"><span class="pn">${esc(x.m1)}</span><b>${CFG.m1}</b></button>
+ <button class="plan best" data-p="m3"><em>−44%</em><span class="pn">${esc(x.m3)}</span><b>${CFG.m3}</b><small>${esc(x.best)}</small></button></div>
+ <p class="pay-sec">🔒 Creem · Visa · Mastercard · Apple Pay · Google Pay</p>
+ <p class="pay-fine">${esc(x.once)}<br>${esc(x.agree)}: <a href="/terms.html" target="_blank">Terms</a> · <a href="/refunds.html" target="_blank">Refunds</a></p><p class="err"></p>
+ <div class="pay-foot"><button class="lnk" data-r="1">${esc(x.restore)}</button><button class="lnk" data-x="1">${esc(x.later)}</button></div>`);
  m.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('/checkout',{plan:b.dataset.p});if(r.url){location.href=r.url;return}throw 0}catch(e){b.disabled=false;m.querySelector('.err').innerHTML=esc(x.fail)+' '+mail()}});
  m.querySelector('[data-r]').onclick=restore}
 function restore(){const x=t(),m=modal(`<h3>${esc(x.restore)}</h3><input type="email" placeholder="${esc(x.email)}" autocomplete="email"><button class="btn" data-s="1">${esc(x.send)}</button><p class="err"></p><button class="btn ghost" data-x="1">${esc(x.later)}</button>`);
