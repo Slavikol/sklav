@@ -12,7 +12,7 @@ const fromPath=()=>{const m=(location.pathname||'').match(/^\/([a-z]{2,4})\/?$/i
 const detect=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}const t=TZ[z.split('/').pop()];if(t&&P[t])return t;
  for(const l of LANGS){const reg=(l.split('-')[1]||''),r=UNSLUG[reg]||reg;if(reg&&P[r])return r}
  const first=(LANGS[0]||'').split('-')[0],byLang={uk:'ua',ru:'ua',de:'de',fr:'fr',it:'it',es:'es',pt:'pt',pl:'pl',nl:'nl',cs:'cs',sk:'sk',hu:'hu',ro:'ro',bg:'bg',hr:'hr',sl:'si',el:'gr',sv:'se',nb:'no',no:'no',da:'dk',fi:'fi',et:'ee',lv:'lv',lt:'lt',en:'gb'}[first];return byLang&&P[byLang]?byLang:'ua'};
-let cc=fromPath()||L('pdr_country',null)||detect();if(!P[cc])cc='ua';
+let cc=window.QCC||fromPath()||L('pdr_country',null)||detect();if(!P[cc])cc='ua';
 // показуємо адресу країни, лише якщо сервер справді її відкриває (інакше оновлення сторінки дало б помилку)
 let canPath=!!fromPath();
 const syncUrl=()=>{if(!canPath||!/^https?:$/.test(location.protocol))return;const u='/'+(SLUG[cc]||cc);if(location.pathname!==u)history.replaceState(null,'',u+location.search)};
@@ -47,10 +47,12 @@ const sv=(k,px)=>window.signSvg(k,px);
 let timer=null;const stopT=()=>{clearInterval(timer);timer=null;window.onkeydown=null};
 const isSign=q=>q.k&&q.k.startsWith('sg'),isMark=q=>q.k&&q.k.startsWith('mk'),isScene=q=>q.k&&q.k.startsWith('sc');
 
-function pickCountry(){const m=document.createElement('div');m.className='modal';const ready=c=>!!P[c];
- m.innerHTML=`<div class="card" style="text-align:left"><h3 style="text-align:center">${T('chooseC')}</h3><div class="cl">${window.COUNTRIES.map(([c,f,n])=>`<button class="cb2 ${c===cc?'cur':''}" data-c="${c}" ${ready(c)?'':'disabled'}>${f} <b>${n}</b>${ready(c)?`<small>${T('qcount',{n:P[c].questions.length})}</small>`:`<small>${T('soon')}</small>`}</button>`).join('')}</div><button class="btn" id="c">${T('close')}</button></div>`;
+function pickCountry(){const m=document.createElement('div');m.className='modal';const ready=c=>window.QFILES?window.QFILES.count[c]!=null:!!P[c];
+ m.innerHTML=`<div class="card" style="text-align:left"><h3 style="text-align:center">${T('chooseC')}</h3><div class="cl">${window.COUNTRIES.map(([c,f,n])=>`<button class="cb2 ${c===cc?'cur':''}" data-c="${c}" ${ready(c)?'':'disabled'}>${f} <b>${n}</b>${ready(c)?`<small>${T('qcount',{n:window.QFILES?window.QFILES.count[c]:P[c].questions.length})}</small>`:`<small>${T('soon')}</small>`}</button>`).join('')}</div><button class="btn" id="c">${T('close')}</button></div>`;
  document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.id==='c')m.remove()};
- m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{setCountry(b.dataset.c);m.remove();home()})}
+ m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;m.remove();if(!window.QFILES||c===window.QCC){setCountry(c);home();return}
+  // іншу країну довантажуємо перезавантаженням сторінки
+  S('pdr_country',c);if(canPath)location.href='/'+(SLUG[c]||c)+location.search;else location.reload()})}
 const ua0=()=>cc==='ua';
 const uiLang=()=>lang!=='uk'?(P[cc].lc||'en'):'uk';
 const locked=()=>!window.PAY.premium();
