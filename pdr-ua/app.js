@@ -15,7 +15,7 @@ const detect=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZon
 let cc=window.QCC||fromPath()||L('pdr_country',null)||detect();if(!P[cc])cc='ua';
 // показуємо адресу країни, лише якщо сервер справді її відкриває (інакше оновлення сторінки дало б помилку)
 let canPath=!!fromPath();
-const syncUrl=()=>{if(!canPath||!/^https?:$/.test(location.protocol))return;const u='/'+(SLUG[cc]||cc);if(location.pathname!==u)history.replaceState(null,'',u+location.search)};
+const syncUrl=()=>{if(!canPath||!/^https?:$/.test(location.protocol))return;const u='/'+(SLUG[cc]||cc)+'/';if(location.pathname!==u)history.replaceState(null,'',u+location.search)};
 const META={'Загальні положення':['📘','#2563eb'],'Обов’язки водія':['🪪','#7c3aed'],'Швидкість і дистанція':['⚡','#f59e0b'],'Світлофори і регулювальник':['🚦','#16a34a'],
  'Знаки: попереджувальні':['⚠️','#ef4444'],'Знаки: пріоритет і заборони':['⛔','#dc2626'],'Знаки: наказові та інформаційні':['ℹ️','#0ea5e9'],'Розмітка':['🛣️','#64748b'],
  'Перехрестя':['✖️','#8b5cf6'],'Перехрестя: схеми':['🚙','#0891b2'],'Обгін і роз’їзд':['🏎️','#ea580c'],'Маневрування':['↪️','#0d9488'],'Зупинка і стоянка':['🅿️','#2563eb'],
@@ -52,7 +52,7 @@ function pickCountry(){const m=document.createElement('div');m.className='modal'
  document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.id==='c')m.remove()};
  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;m.remove();if(!window.QFILES||c===window.QCC){setCountry(c);home();return}
   // іншу країну довантажуємо перезавантаженням сторінки
-  S('pdr_country',c);if(canPath)location.href='/'+(SLUG[c]||c)+location.search;else location.reload()})}
+  S('pdr_country',c);if(canPath)location.href='/'+(SLUG[c]||c)+'/'+location.search;else location.reload()})}
 const ua0=()=>cc==='ua';
 const uiLang=()=>lang!=='uk'?(P[cc].lc||'en'):'uk';
 const locked=()=>!window.PAY.premium();
