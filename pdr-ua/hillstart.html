@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hill Start — Rulemo</title>
+<meta name="description" content="Free hill-start driving game: clutch, gas, handbrake and safe distance. Don't stall, don't roll back.">
+<meta name="theme-color" content="#0a1124">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#070c1b;color:#eef2fb;font:15px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;touch-action:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:#0a1124}
+#hud{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#0c1530;border-bottom:1px solid #1d2b52;font-weight:700}
+#hud a{color:#9db4ff;text-decoration:none;font-weight:600}
+#hud .sp{flex:1}
+#hearts{letter-spacing:2px;color:#ff5a6a}#hearts .off{color:#33405f}
+#mute{background:none;border:0;color:#cbd5f5;font-size:18px;padding:0 4px}
+#scene{position:relative;flex:1 1 auto;min-height:120px}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tip{position:absolute;left:10px;right:10px;top:8px;padding:8px 12px;border-radius:12px;background:rgba(10,17,36,.82);border:1px solid #243566;font-size:14px;text-align:center;pointer-events:none}
+#tip.bad{border-color:#ff5a6a;color:#ffc9cf}
+#flash{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:34px;font-weight:900;color:#ff5a6a;text-shadow:0 2px 12px #000;opacity:0;pointer-events:none;transition:opacity .25s}
+#ctl{flex:0 0 auto;padding:6px 12px calc(10px + env(safe-area-inset-bottom));background:#0b1226;border-top:1px solid #1d2b52}
+#top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+#gauge{width:112px;height:112px}
+.btn2{flex:1;max-width:130px;border:1px solid #2b3d70;background:#15204a;color:#dfe8ff;border-radius:14px;padding:10px 6px;font-weight:800;font-size:13px}
+.btn2.on{background:#e5484d;border-color:#ff8b8f;color:#fff}
+#startb.go{background:#1f9d6a;border-color:#4be3a3;color:#fff}
+#pedals{display:flex;gap:10px;height:clamp(130px,24vh,210px)}
+.ped{position:relative;flex:1;border-radius:16px;overflow:hidden;background:#101835;border:2px solid #2a3a6e;touch-action:none}
+.ped i{position:absolute;left:0;right:0;bottom:0;height:0}
+.ped span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;opacity:.8;pointer-events:none}
+.ped.cl{border-color:#2dd4a0}.ped.cl i{background:linear-gradient(#34e0ae,#16866a)}
+.ped.br{border-color:#8a96b8}.ped.br i{background:linear-gradient(#aab4d0,#5b6688)}
+.ped.gs{border-color:#ff7a45}.ped.gs i{background:linear-gradient(#ff7a45,#c2371a)}
+#gr{position:relative;flex:0 0 58px;border-radius:29px;background:#0e1430;border:2px solid #2a3a6e;touch-action:none}
+#gr b:nth-child(1){top:0}#gr b:nth-child(2){top:25%}#gr b:nth-child(3){top:50%}#gr b:nth-child(4){top:75%}
+#gr b{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:#7d8bb5;height:25%;display:flex;align-items:center;justify-content:center}
+#gr u{position:absolute;left:4px;right:4px;height:46px;border-radius:50%;background:radial-gradient(#4a5a96,#232e5a);border:2px solid #9db4ff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;text-decoration:none;transition:top .12s;pointer-events:none}
+#gr.shake u{animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,9,22,.86);padding:18px;z-index:5}
+#over .card{background:#121c3d;border:1px solid #2c3e78;border-radius:22px;padding:22px 20px;width:100%;max-width:400px;text-align:center}
+#over h1{margin:0 0 4px;font-size:26px}#over p{margin:6px 0;color:#b9c6ee}
+#over ul{text-align:left;margin:10px 0;padding-left:18px;color:#c9d5f7;font-size:14px}
+#over .big{font-size:40px;font-weight:900;margin:4px 0}
+.cta{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:800;font-size:17px}
+.cta2{display:block;margin-top:12px;color:#9db4ff;text-decoration:none;font-size:14px}
+.keys{font-size:12px;color:#7d8bb5;margin-top:10px}
+</style></head><body>
+<div id="app">
+ <div id="hud"><a href="/" id="back">← Rulemo</a><span class="sp"></span><span id="score">0</span><span id="hearts"></span><button id="mute" aria-label="sound">🔊</button></div>
+ <div id="scene"><canvas id="cv"></canvas><div id="tip"></div><div id="flash"></div>
+  <div id="over"><div class="card"><h1 id="o_t"></h1><div class="big" id="o_s" style="display:none"></div><p id="o_p"></p><ul id="o_u"></ul><button class="cta" id="o_b"></button><a class="cta2" id="o_l" href="/"></a><div class="keys" id="o_k"></div></div></div>
+ </div>
+ <div id="ctl">
+  <div id="top"><button class="btn2" id="handb"></button><canvas id="gauge" width="224" height="224"></canvas><button class="btn2" id="startb"></button></div>
+  <div id="pedals">
+   <div class="ped cl" id="pc"><i></i><span id="lc"></span></div>
+   <div id="gr"><b>3</b><b>2</b><b>1</b><b>N</b><u>N</u></div>
+   <div class="ped br" id="pb"><i></i><span id="lb"></span></div>
+   <div class="ped gs" id="pg"><i></i><span id="lg"></span></div>
+  </div>
+ </div>
+</div>
+<script>
+(()=>{'use strict';
+/* ---------- texts ---------- */
+const TX={
+en:{play:'Play',again:'Play again',home:'Back to the driving tests',score:'Score',best:'Best',start:'START',hand:'Handbrake',clutch:'Clutch',brake:'Brake',gas:'Gas',
+ sub:"Don't stall. Don't roll back. Keep your distance.",
+ h1:'Clutch down → 1st gear → START the engine.',h2:'Rev to about 2000 rpm, release the clutch slowly until the car bites, then release the handbrake.',h3:'Follow the car ahead at 2–5 m. Stop at red lights.',
+ keys:'Keys: Z clutch · X brake · C gas · ↑↓ gear · H handbrake · Space start',
+ crashF:'You hit the car ahead.',crashB:'You rolled back into the car behind.',hearts:'Too many mistakes.',over:'Game over',
+ stall:'STALLED!',grind:'Clutch first!',red:'RED LIGHT!',
+ t_start:'Engine is off. Press the clutch and tap START.',t_clutch:'Press the clutch fully, then tap START.',t_gear:'Clutch down, select 1st gear.',t_wait:'Red light. Keep the handbrake on and the clutch down.',
+ t_go:'Green! Rev ~2000 rpm, ease the clutch up to the bite, then release the handbrake.',t_roll:'Rolling back! Brake or handbrake now!',t_close:'Too close to the car ahead — brake!',t_follow:'Keep a safe gap. Stop at red lights.',t_grind:'Press the clutch fully before changing gear.'},
+uk:{play:'Грати',again:'Ще раз',home:'Назад до тестів ПДР',score:'Рахунок',best:'Рекорд',start:'СТАРТ',hand:'Ручник',clutch:'Зчеплення',brake:'Гальмо',gas:'Газ',
+ sub:'Не глуши. Не відкочуйся. Тримай дистанцію.',
+ h1:'Зчеплення в підлогу → 1-ша передача → СТАРТ двигуна.',h2:'Дай ~2000 об/хв, повільно відпускай зчеплення до «схоплювання», тоді відпусти ручник.',h3:'Їдь за авто попереду на відстані 2–5 м. На червоне — стій.',
+ keys:'Клавіші: Z зчеплення · X гальмо · C газ · ↑↓ передача · H ручник · Пробіл старт',
+ crashF:'Ти врізався в авто попереду.',crashB:'Ти відкотився в авто позаду.',hearts:'Забагато помилок.',over:'Кінець гри',
+ stall:'ЗАГЛУХ!',grind:'Спершу зчеплення!',red:'ЧЕРВОНЕ!',
+ t_start:'Двигун вимкнений. Натисни зчеплення й тисни СТАРТ.',t_clutch:'Натисни зчеплення до кінця, потім СТАРТ.',t_gear:'Зчеплення в підлогу, увімкни 1-шу передачу.',t_wait:'Червоне світло. Тримай ручник і зчеплення.',
+ t_go:'Зелене! Дай ~2000 об/хв, плавно відпускай зчеплення до схоплювання, потім відпусти ручник.',t_roll:'Відкочуєшся! Гальмо або ручник!',t_close:'Занадто близько до авто попереду — гальмуй!',t_follow:'Тримай безпечну дистанцію. На червоне — стій.',t_grind:'Перед перемиканням до кінця натисни зчеплення.'},
+de:{play:'Spielen',again:'Nochmal',home:'Zurück zu den Theorietests',score:'Punkte',best:'Rekord',start:'START',hand:'Handbremse',clutch:'Kupplung',brake:'Bremse',gas:'Gas',
+ sub:'Nicht abwürgen. Nicht zurückrollen. Abstand halten.',
+ h1:'Kupplung treten → 1. Gang → Motor STARTEN.',h2:'Ca. 2000 U/min geben, Kupplung langsam kommen lassen, dann die Handbremse lösen.',h3:'Fahre 2–5 m hinter dem Vordermann. Bei Rot halten.',
+ keys:'Tasten: Z Kupplung · X Bremse · C Gas · ↑↓ Gang · H Handbremse · Leertaste Start',
+ crashF:'Du bist auf das Auto vor dir aufgefahren.',crashB:'Du bist ins Auto hinter dir zurückgerollt.',hearts:'Zu viele Fehler.',over:'Spiel vorbei',
+ stall:'ABGEWÜRGT!',grind:'Erst kuppeln!',red:'ROT!',
+ t_start:'Motor aus. Kupplung treten und START tippen.',t_clutch:'Kupplung ganz durchtreten, dann START.',t_gear:'Kupplung treten, 1. Gang einlegen.',t_wait:'Rotes Licht. Handbremse angezogen und Kupplung getreten lassen.',
+ t_go:'Grün! Ca. 2000 U/min, Kupplung langsam bis zum Schleifpunkt, dann Handbremse lösen.',t_roll:'Du rollst zurück! Bremse oder Handbremse!',t_close:'Zu nah am Vordermann — bremsen!',t_follow:'Sicheren Abstand halten. Bei Rot anhalten.',t_grind:'Vor dem Schalten die Kupplung ganz treten.'},
+fr:{play:'Jouer',again:'Rejouer',home:'Retour aux tests du code',score:'Score',best:'Record',start:'DÉMARRER',hand:'Frein à main',clutch:'Embrayage',brake:'Frein',gas:'Gaz',
+ sub:'Ne calez pas. Ne reculez pas. Gardez vos distances.',
+ h1:'Embrayage enfoncé → 1ʳᵉ → DÉMARRER le moteur.',h2:'Montez à ~2000 tr/min, relâchez doucement l’embrayage jusqu’au point de patinage, puis desserrez le frein à main.',h3:'Suivez la voiture devant à 2–5 m. Arrêt au feu rouge.',
+ keys:'Touches : Z embrayage · X frein · C gaz · ↑↓ vitesse · H frein à main · Espace démarrer',
+ crashF:'Vous avez percuté la voiture devant.',crashB:'Vous avez reculé dans la voiture derrière.',hearts:'Trop d’erreurs.',over:'Partie terminée',
+ stall:'CALÉ !',grind:'Embrayez d’abord !',red:'FEU ROUGE !',
+ t_start:'Moteur coupé. Appuyez sur l’embrayage puis DÉMARRER.',t_clutch:'Enfoncez l’embrayage à fond, puis DÉMARRER.',t_gear:'Embrayage enfoncé, passez la 1ʳᵉ.',t_wait:'Feu rouge. Gardez le frein à main et l’embrayage.',
+ t_go:'Vert ! ~2000 tr/min, relâchez l’embrayage jusqu’au point de patinage, puis le frein à main.',t_roll:'Vous reculez ! Frein ou frein à main !',t_close:'Trop près de la voiture devant — freinez !',t_follow:'Gardez une distance de sécurité. Arrêt au rouge.',t_grind:'Enfoncez l’embrayage à fond avant de changer de vitesse.'},
+es:{play:'Jugar',again:'Otra vez',home:'Volver a los tests',score:'Puntos',best:'Récord',start:'ARRANCAR',hand:'Freno de mano',clutch:'Embrague',brake:'Freno',gas:'Gas',
+ sub:'No calar. No retroceder. Mantén la distancia.',
+ h1:'Embrague a fondo → 1ª marcha → ARRANCAR el motor.',h2:'Sube a ~2000 rpm, suelta el embrague despacio hasta el punto de mordida y luego suelta el freno de mano.',h3:'Sigue al coche de delante a 2–5 m. Para en rojo.',
+ keys:'Teclas: Z embrague · X freno · C gas · ↑↓ marcha · H freno de mano · Espacio arrancar',
+ crashF:'Has chocado con el coche de delante.',crashB:'Has retrocedido contra el coche de detrás.',hearts:'Demasiados errores.',over:'Fin del juego',
+ stall:'¡CALADO!',grind:'¡Primero el embrague!',red:'¡ROJO!',
+ t_start:'Motor apagado. Pisa el embrague y pulsa ARRANCAR.',t_clutch:'Pisa el embrague a fondo y pulsa ARRANCAR.',t_gear:'Embrague pisado, mete la 1ª.',t_wait:'Semáforo en rojo. Mantén el freno de mano y el embrague.',
+ t_go:'¡Verde! ~2000 rpm, suelta el embrague hasta morder y luego el freno de mano.',t_roll:'¡Retrocedes! ¡Freno o freno de mano!',t_close:'Demasiado cerca del coche de delante — ¡frena!',t_follow:'Mantén la distancia de seguridad. Para en rojo.',t_grind:'Pisa el embrague a fondo antes de cambiar de marcha.'},
+pl:{play:'Graj',again:'Jeszcze raz',home:'Wróć do testów',score:'Wynik',best:'Rekord',start:'START',hand:'Ręczny',clutch:'Sprzęgło',brake:'Hamulec',gas:'Gaz',
+ sub:'Nie zgaś silnika. Nie cofaj. Trzymaj odstęp.',
+ h1:'Sprzęgło wciśnięte → 1. bieg → URUCHOM silnik.',h2:'Daj ok. 2000 obr./min, powoli puszczaj sprzęgło do punktu chwytania, potem zwolnij hamulec ręczny.',h3:'Jedź za autem z przodu w odstępie 2–5 m. Na czerwonym stój.',
+ keys:'Klawisze: Z sprzęgło · X hamulec · C gaz · ↑↓ bieg · H ręczny · Spacja start',
+ crashF:'Uderzyłeś w auto z przodu.',crashB:'Cofnąłeś się w auto z tyłu.',hearts:'Za dużo błędów.',over:'Koniec gry',
+ stall:'ZGASŁ!',grind:'Najpierw sprzęgło!',red:'CZERWONE!',
+ t_start:'Silnik wyłączony. Wciśnij sprzęgło i dotknij START.',t_clutch:'Wciśnij sprzęgło do końca, potem START.',t_gear:'Sprzęgło wciśnięte, wrzuć 1. bieg.',t_wait:'Czerwone światło. Trzymaj ręczny i sprzęgło.',
+ t_go:'Zielone! Ok. 2000 obr./min, puszczaj sprzęgło do punktu chwytania, potem ręczny.',t_roll:'Cofasz! Hamulec lub ręczny!',t_close:'Za blisko auta z przodu — hamuj!',t_follow:'Trzymaj bezpieczny odstęp. Na czerwonym stój.',t_grind:'Przed zmianą biegu wciśnij sprzęgło do końca.'}
+};
+const LC={ua:'uk',de:'de',at:'de',ch:'de',fr:'fr',be:'fr',es:'es',pl:'pl'};
+function pickLang(){const q=new URLSearchParams(location.search).get('lang');if(q&&TX[q])return q;
+ let c=null;try{c=JSON.parse(localStorage.getItem('pdr_country'))}catch(e){c=localStorage.getItem('pdr_country')}
+ if(c&&LC[c])return LC[c];if(c)return 'en';
+ const n=(navigator.language||'en').slice(0,2).toLowerCase();return TX[n]?n:'en'}
+const LG=pickLang(),T=Object.assign({},TX.en,TX[LG]);document.documentElement.lang=LG;
+const $=id=>document.getElementById(id);
+
+/* ---------- physics (tested headless) ---------- */
+//<<PHYS
+const GRAV=1.2,GEARK=[0,2.2,4.2,6.4];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function bite(c){let e=clamp((0.74-c)/0.46,0,1);return e*e*(3-2*e)}
+function phys(S,dt,ev){
+ const k=GEARK[S.gear],e=S.gear?bite(S.clutch):0,rpmW=k?S.v/k*1000:0;
+ let a=-GRAV-0.04*S.v;
+ if(S.eng){
+  const tgt=900+S.gas*5600,slip=S.rpm-rpmW;
+  S.rpm+=((tgt-S.rpm)*3-e*slip*6)*dt;
+  if(S.rpm>6500)S.rpm=6500;
+  a+=e*slip*0.0022;
+  if(S.gear&&e>0.3&&S.rpm<480){S.eng=false;ev&&ev('stall')}
+ }else{
+  S.rpm=Math.max(0,S.rpm-2500*dt);
+  if(e>0.5&&k)a+=e*(0-rpmW)*0.03;
+ }
+ let v=S.v+a*dt;
+ const bf=Math.max(S.brake*8,S.hand?4.5:0);
+ if(bf>0){const d=bf*dt;if(Math.abs(v)<=d)v=0;else v-=Math.sign(v)*d}
+ S.v=v;S.x+=v*dt;
+}
+//PHYS>>
+
+/* ---------- state ---------- */
+const LEN={limo:5.6,pick:4.4,van:4.7};
+const RED0=10,YEL=1.5;
+let st='menu',P,van,limo,lights,time,hearts,maxX,passed,best=+localStorage.getItem('rulemo_hill_best')||0;
+let shake=0,flashT=0,hes=0,hesCd=8,parts=[],overMsg='';
+const inp={clutch:null,brake:null,gas:null},kb={clutch:0,brake:0,gas:0};
+let muted=localStorage.getItem('rulemo_hill_mute')==='1';
+
+function reset(){
+ P={x:0,v:0,rpm:0,gear:0,clutch:0,brake:0,gas:0,hand:true,eng:false,src:{clutch:false,brake:false,gas:false}};
+ limo={x:-LEN.pick-1.8,v:0,len:LEN.limo,br:false};
+ van={x:3.2+LEN.van,v:0,len:LEN.van,br:true};
+ lights=[];time=0;hearts=3;maxX=0;passed=0;hes=0;hesCd=8;parts=[];overMsg='';
+ for(let i=0;i<4;i++)addLight();
+}
+function addLight(){const i=lights.length;lights.push({xs:14+i*48,off:i?Math.random()*20:0,red:i?Math.max(5,RED0-i*.3):RED0,green:7,pen:false})}
+function lightState(L,t){const p=L.red+L.green+YEL,u=(t+L.off)%p;return u<L.red?'red':u<L.red+L.green?'green':'yel'}
+const lvl=()=>1+Math.floor(passed/2);
+
+/* ---------- audio ---------- */
+let AC,osc,og,flt;
+function audioInit(){if(AC||muted)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();osc=AC.createOscillator();osc.type='sawtooth';flt=AC.createBiquadFilter();flt.type='lowpass';flt.frequency.value=500;og=AC.createGain();og.gain.value=0;osc.connect(flt);flt.connect(og);og.connect(AC.destination);osc.start()}catch(e){AC=null}}
+function audioUpd(){if(!AC)return;const on=P.eng&&!muted&&st==='play';og.gain.setTargetAtTime(on?0.05+P.gas*0.07:0,AC.currentTime,.05);osc.frequency.setTargetAtTime(Math.max(18,P.rpm/60*2),AC.currentTime,.04);flt.frequency.setTargetAtTime(380+P.gas*700,AC.currentTime,.1)}
+function beep(f,d,ty,g){if(!AC||muted)return;const o=AC.createOscillator(),x=AC.createGain();o.type=ty||'square';o.frequency.value=f;x.gain.value=g||.08;o.connect(x);x.connect(AC.destination);o.start();x.gain.setTargetAtTime(0,AC.currentTime+d*.6,d*.2);o.stop(AC.currentTime+d)}
+function noise(d){if(!AC||muted)return;const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.4;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()}
+
+/* ---------- events ---------- */
+function say(msg,bad){const t=$('tip');t.textContent=msg;t.className=bad?'bad':''}
+function flash(m){const f=$('flash');f.textContent=m;f.style.opacity=1;clearTimeout(flashT);flashT=setTimeout(()=>f.style.opacity=0,900)}
+function hurt(m){hearts--;shake=.5;flash(m);beep(160,.3,'sawtooth');drawHearts();if(hearts<=0)end(T.hearts)}
+function end(msg){if(st!=='play')return;st='over';overMsg=msg;audioUpd();showOver()}
+function crash(msg,x){shake=1.2;noise(.6);for(let i=0;i<26;i++)parts.push({x:x*S0(),y:-22,vx:(Math.random()-.5)*260,vy:-Math.random()*240,l:1});end(msg)}
+function ev(k){if(k==='stall'){hurt(T.stall)}}
+function shiftTo(g){
+ if(st!=='play'||g===P.gear)return;
+ if(g!==0&&P.clutch<0.8){$('gr').classList.remove('shake');void $('gr').offsetWidth;$('gr').classList.add('shake');flash(T.grind);say(T.t_grind,true);beep(90,.2,'sawtooth');return}
+ P.gear=g;beep(300,.05,'square',.04);
+}
+function startEngine(){
+ if(st!=='play'||P.eng)return;
+ if(P.gear!==0&&P.clutch<0.8){say(T.t_clutch,true);return}
+ P.eng=true;P.rpm=Math.max(P.rpm,800);beep(120,.25,'sawtooth',.06);
+}
+function toggleHand(){if(st==='play'){P.hand=!P.hand;beep(P.hand?220:180,.08,'square',.05)}}
+
+/* ---------- traffic AI ---------- */
+function nextLight(x){for(const L of lights)if(L.xs>=x-.3)return L;return null}
+function vanAI(dt){
+ const vmax=Math.min(7.5,3.2+.35*lvl());let vd=vmax;
+ const L=nextLight(van.x);
+ if(L){const d=L.xs-.6-van.x,s=lightState(L,time),stop=s==='red'||(s==='yel'&&d>van.v*van.v/7+1);
+  if(stop&&d<70)vd=Math.min(vd,Math.sqrt(Math.max(0,5*d)));if(stop&&d<.3)vd=0}
+ const gap=(van.x-van.len)-P.x;if(gap>14)vd=Math.min(vd,Math.max(P.v,0)+.6);
+ if(lvl()>=2){hesCd-=dt;if(hesCd<0&&hes<=0){hes=1.2+Math.random();hesCd=7+Math.random()*7}}
+ if(hes>0){hes-=dt;vd=0}
+ if(vd>van.v)van.v=Math.min(vd,van.v+1.7*dt);else van.v=Math.max(vd,van.v-4*dt);
+ van.br=vd<van.v-.05||(vd===0&&van.v<.05);van.x+=van.v*dt;
+}
+function limoAI(dt){
+ const gap=(P.x-LEN.pick)-limo.x;let vd=0;
+ if(gap>2.6)vd=Math.max(P.v,0)+1.2;else if(gap>1.5)vd=Math.max(P.v,0);
+ if(vd>limo.v)limo.v=Math.min(vd,limo.v+2*dt);else limo.v=Math.max(vd,limo.v-4*dt);
+ limo.br=vd<limo.v;limo.x+=limo.v*dt;
+ if(limo.x>P.x-LEN.pick-1.2&&P.v>=0)limo.x=P.x-LEN.pick-1.2;   // never push the player
+}
+
+/* ---------- pedals ---------- */
+function pedal(k,dt,upKb,dnKb,dnTouch){
+ const tp=inp[k];
+ if(tp!==null){P[k]+=clamp(tp-P[k],-14*dt,14*dt)}
+ else if(kb[k]){P[k]=Math.min(1,P[k]+upKb*dt)}
+ else P[k]=Math.max(0,P[k]-(P.src[k]?dnKb:dnTouch)*dt);
+ if(tp!==null)P.src[k]=false;else if(kb[k])P.src[k]=true;
+}
+function tick(dt){
+ time+=dt;
+ pedal('clutch',dt,4,.8,3.2);pedal('brake',dt,8,8,7);pedal('gas',dt,3.5,4,5);
+ const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n;i++)phys(P,h,ev);
+ if(st!=='play')return;
+ vanAI(dt);limoAI(dt);
+ while(lights.length<6||lights[lights.length-1].xs<van.x+160)addLight();
+ // distances / crashes
+ const gf=(van.x-van.len)-P.x,gb=(P.x-LEN.pick)-limo.x;
+ if(gf<=0){P.x=van.x-van.len;crash(T.crashF,LEN.pick);return}
+ if(gb<=0){crash(T.crashB,-LEN.pick);return}
+ // red light violation + score
+ for(const L of lights){if(!L.pen&&P.x>L.xs){L.pen=true;if(lightState(L,time)==='red')hurt(T.red);else passed++}}
+ if(P.x>maxX)maxX=P.x;
+ $('score').textContent=T.score+' '+score();
+ audioUpd();
+ // coaching
+ const lt=nextLight(P.x),ls=lt?lightState(lt,time):'red';
+ if(!P.eng)say(P.clutch>.8||!P.gear?T.t_start:T.t_clutch);
+ else if(P.v<-.3)say(T.t_roll,true);
+ else if(gf<1)say(T.t_close,true);
+ else if(P.gear===0&&P.v<.2)say(T.t_gear);
+ else if(P.hand&&van.v<.2)say(T.t_wait);
+ else if(P.hand&&P.v<.2)say(T.t_go);
+ else say(T.t_follow);
+}
+const score=()=>Math.floor(maxX)*10+passed*100;
+
+/* ---------- rendering ---------- */
+const cv=$('cv'),cx=cv.getContext('2d'),gc=$('gauge').getContext('2d');
+let W=0,H=0,DPR=1;const ANG=Math.atan(0.12);
+const S0=()=>clamp(W/21,13,28);
+const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random()*.6,r:Math.random()*1.2+.3,p:Math.random()*6}));
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}
+addEventListener('resize',resize);
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function drawCar(x1,len,kind,col,brk,S){
+ const L=len*S,x0=x1-L,wr=.36*S,by=-.3*S;
+ const bh=(kind==='van'?1.35:kind==='limo'?.62:.7)*S;
+ cx.fillStyle=col;
+ if(kind==='van'){rr(x0,by-bh,L,bh,.12*S);cx.fill();cx.fillStyle='rgba(255,255,255,.18)';cx.fillRect(x0+.15*S,by-bh+.2*S,L*.6,.04*S);
+  cx.fillStyle='#1b2a52';cx.beginPath();cx.moveTo(x1-1.1*S,by-bh+.15*S);cx.lineTo(x1-.15*S,by-bh+.15*S);cx.lineTo(x1-.05*S,by-.55*S);cx.lineTo(x1-1.1*S,by-.55*S);cx.fill()}
+ else if(kind==='limo'){rr(x0,by-bh,L,bh,.15*S);cx.fill();cx.fillStyle='#1b2a52';
+  cx.fillStyle=col;cx.beginPath();cx.moveTo(x0+.9*S,by-bh);cx.lineTo(x0+1.4*S,by-bh-.42*S);cx.lineTo(x1-1.2*S,by-bh-.42*S);cx.lineTo(x1-.7*S,by-bh);cx.fill();
+  cx.fillStyle='#1b2a52';cx.beginPath();cx.moveTo(x0+1.4*S,by-bh-.05*S);cx.lineTo(x0+1.65*S,by-bh-.36*S);cx.lineTo(x1-1.3*S,by-bh-.36*S);cx.lineTo(x1-.95*S,by-bh-.05*S);cx.fill()}
+ else{rr(x0,by-bh,L,bh,.14*S);cx.fill();
+  cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(x0+.1*S,by-bh-.12*S,1.5*S,.14*S);
+  cx.fillStyle=col;cx.beginPath();cx.moveTo(x1-2.3*S,by-bh);cx.lineTo(x1-1.9*S,by-bh-.5*S);cx.lineTo(x1-.8*S,by-bh-.5*S);cx.lineTo(x1-.45*S,by-bh);cx.fill();
+  cx.fillStyle='#1b2a52';cx.beginPath();cx.moveTo(x1-2.1*S,by-bh-.04*S);cx.lineTo(x1-1.8*S,by-bh-.42*S);cx.lineTo(x1-.9*S,by-bh-.42*S);cx.lineTo(x1-.62*S,by-bh-.04*S);cx.fill()}
+ // lights
+ cx.fillStyle=brk?'#ff2a3a':'#8a1d27';cx.fillRect(x0,by-bh+.12*S,.12*S,.2*S);
+ if(brk){cx.fillStyle='rgba(255,40,60,.25)';cx.beginPath();cx.arc(x0,by-bh+.22*S,.5*S,0,7);cx.fill()}
+ cx.fillStyle='#ffe9a0';cx.fillRect(x1-.12*S,by-bh+.12*S,.12*S,.2*S);
+ // wheels
+ for(const wx of[x0+.2*L,x1-.2*L]){cx.fillStyle='#07090f';cx.beginPath();cx.arc(wx,-wr,wr,0,7);cx.fill();cx.fillStyle='#8f9bbd';cx.beginPath();cx.arc(wx,-wr,wr*.45,0,7);cx.fill()}
+}
+function gapLabel(xa,xb,y,m,S){
+ if(xb-xa<2)return;const bad=m<1.5;cx.strokeStyle=bad?'#ff5a6a':'#e8eeff';cx.fillStyle=cx.strokeStyle;cx.lineWidth=1.5;
+ cx.beginPath();cx.moveTo(xa,y);cx.lineTo(xb,y);cx.moveTo(xa,y-4);cx.lineTo(xa,y+4);cx.moveTo(xb,y-4);cx.lineTo(xb,y+4);cx.stroke();
+ cx.save();cx.translate((xa+xb)/2,y-6);cx.rotate(ANG);cx.font='700 '+Math.round(S*.62)+'px system-ui';cx.textAlign='center';cx.fillText(Math.max(0,m).toFixed(1)+' m',0,0);cx.restore()}
+function lightDraw(L,S){
+ const x=(L.xs-P.x)*S,s=lightState(L,time);
+ cx.fillStyle='rgba(255,255,255,.7)';cx.fillRect(x-1.5,-2,3,2);cx.fillRect(x-.2*S,0,.4*S,0);
+ cx.fillStyle='#8a94b3';cx.fillRect(x+.6*S,-4.2*S,.12*S,4.2*S);
+ cx.fillStyle='#151c33';rr(x+.35*S,-5.4*S,.62*S,1.5*S,.12*S);cx.fill();
+ [['red','#ff3347',-5.2],['yel','#ffc233',-4.7],['green','#35e07b',-4.2]].forEach(([k,c,y])=>{cx.fillStyle=s===k?c:'#2a3150';cx.beginPath();cx.arc(x+.66*S,y*S+.2*S,.2*S,0,7);cx.fill();if(s===k){cx.fillStyle=c+'44';cx.beginPath();cx.arc(x+.66*S,y*S+.2*S,.55*S,0,7);cx.fill()}})
+}
+function signDraw(x,S){cx.fillStyle='#8a94b3';cx.fillRect(x,-2.6*S,.1*S,2.6*S);cx.fillStyle='#e03a3a';cx.beginPath();cx.moveTo(x+.05*S,-3.9*S);cx.lineTo(x-.6*S,-2.6*S);cx.lineTo(x+.7*S,-2.6*S);cx.closePath();cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x+.05*S,-3.6*S);cx.lineTo(x-.4*S,-2.72*S);cx.lineTo(x+.5*S,-2.72*S);cx.closePath();cx.fill();cx.fillStyle='#111';cx.font='700 '+Math.round(.32*S)+'px system-ui';cx.textAlign='center';cx.fillText('12%',x+.05*S,-2.85*S)}
+function render(dt){
+ if(!W)return;const S=S0();
+ cx.setTransform(DPR,0,0,DPR,0,0);
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#050a1c');g.addColorStop(1,'#14224a');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ const t=performance.now()/1000;for(const s of stars){cx.globalAlpha=.5+.5*Math.sin(t*1.3+s.p);cx.fillStyle='#fff';cx.fillRect(s.x*W,s.y*H,s.r,s.r)}cx.globalAlpha=1;
+ // hills (parallax)
+ cx.fillStyle='#0d1736';cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W;x+=12){const wx=x+P.x*S*.12;cx.lineTo(x,H*.52-Math.sin(wx/90)*22-Math.sin(wx/37)*7-x*.05)}cx.lineTo(W,H);cx.fill();
+ cx.save();
+ if(shake>0){cx.translate((Math.random()-.5)*shake*10,(Math.random()-.5)*shake*10);shake=Math.max(0,shake-dt*2.2)}
+ cx.translate(W*.4,H*.66);cx.rotate(-ANG);
+ // road
+ cx.fillStyle='#2b3350';cx.fillRect(-W*2,0,W*5,H);cx.fillStyle='#434d73';cx.fillRect(-W*2,0,W*5,3);
+ cx.fillStyle='#1b2240';cx.fillRect(-W*2,.5*S,W*5,.12*S);
+ // road dashes scrolling
+ cx.fillStyle='rgba(255,255,255,.18)';const dl=1.6*S,off=((-P.x*S)%(dl*2)+dl*2)%(dl*2);for(let x=-W*1.5+off;x<W*2;x+=dl*2)cx.fillRect(x,.95*S,dl,.08*S);
+ // signs
+ const sx0=Math.floor((P.x-30)/90)*90;for(let k=0;k<4;k++){const wx=sx0+k*90+20;signDraw((wx-P.x)*S,S)}
+ for(const L of lights){const x=(L.xs-P.x)*S;if(x>-W&&x<W*2)lightDraw(L,S)}
+ // cars
+ drawCar((limo.x-P.x)*S+0,limo.len,'limo','#e9edf7',limo.br,S);
+ drawCar((van.x-P.x)*S,van.len,'van','#c9d1e6',van.br,S);
+ drawCar(0,LEN.pick,'pick','#2fd0bd',P.brake>.1||P.hand,S);
+ // distance labels
+ const gf=(van.x-van.len)-P.x,gb=(P.x-LEN.pick)-limo.x,yb=-2.4*S;
+ gapLabel((limo.x-P.x)*S,-LEN.pick*S,yb,gb,S);
+ gapLabel(0,(van.x-van.len-P.x)*S,yb,gf,S);
+ // particles
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt;cx.fillStyle='rgba(255,'+Math.round(120+100*p.l)+',60,'+Math.max(0,p.l)+')';cx.fillRect(p.x,p.y,4,4)}
+ parts=parts.filter(p=>p.l>0);
+ cx.restore();
+}
+function gauge(){
+ const c=gc,w=224,cxn=112,cyn=112,r=92;c.clearRect(0,0,w,w);
+ c.lineWidth=14;c.lineCap='round';const a0=Math.PI*.75,a1=Math.PI*2.25;
+ c.strokeStyle='#1c2750';c.beginPath();c.arc(cxn,cyn,r,a0,a1);c.stroke();
+ const f=clamp(P.rpm/7000,0,1);c.strokeStyle=f>.78?'#ff4b4b':'#ff9b3d';c.beginPath();c.arc(cxn,cyn,r,a0,a0+(a1-a0)*Math.max(.001,f));c.stroke();
+ c.fillStyle='#eef2fb';c.font='900 56px system-ui';c.textAlign='center';c.fillText(P.gear?P.gear:'N',cxn,cyn+14);
+ c.font='700 20px system-ui';c.fillStyle='#93a1bd';c.fillText(Math.round(Math.abs(P.v)*3.6)+' km/h',cxn,cyn+46);
+ c.font='700 15px system-ui';c.fillText(Math.round(P.rpm/100)*100+' rpm',cxn,cyn-40)}
+
+/* ---------- UI ---------- */
+function drawHearts(){$('hearts').innerHTML=[0,1,2].map(i=>'<span class="'+(i<hearts?'':'off')+'">♥</span>').join('')}
+function ui(){
+ $('pc').firstChild.style.height=P.clutch*100+'%';$('pb').firstChild.style.height=P.brake*100+'%';$('pg').firstChild.style.height=P.gas*100+'%';
+ $('handb').classList.toggle('on',P.hand);$('startb').classList.toggle('go',!P.eng);$('startb').style.opacity=P.eng?.45:1;
+ const gr=$('gr'),u=gr.querySelector('u'),slot=[3,2,1,0].indexOf(P.gear),h=gr.clientHeight;u.textContent=P.gear?P.gear:'N';u.style.top=((slot+.5)/4*h-23)+'px';
+}
+function showOver(){
+ const o=$('over');o.style.display='flex';
+ const first=overMsg==='';
+ $('o_t').textContent=first?'Hill Start':T.over;
+ $('o_s').style.display=first?'none':'block';
+ if(!first){const sc=score();if(sc>best){best=sc;localStorage.setItem('rulemo_hill_best',best)}$('o_s').textContent=sc;$('o_p').textContent=overMsg+'  ·  '+T.best+' '+best}
+ else $('o_p').textContent=T.sub;
+ $('o_u').innerHTML=first?'<li>'+T.h1+'</li><li>'+T.h2+'</li><li>'+T.h3+'</li>':'';
+ $('o_b').textContent=first?T.play:T.again;$('o_l').textContent='← '+T.home;$('o_k').textContent=matchMedia('(pointer:fine)').matches?T.keys:'';
+}
+function newGame(){reset();st='play';$('over').style.display='none';drawHearts();$('score').textContent=T.score+' 0';audioInit();if(AC&&AC.state==='suspended')AC.resume()}
+function bindPedal(el,key){
+ const set=e=>{const r=el.getBoundingClientRect();inp[key]=clamp(((r.bottom-e.clientY)/r.height-.08)/.84,0,1)};
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);set(e);audioInit();e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))set(e)});
+ const up=()=>{inp[key]=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
+bindPedal($('pc'),'clutch');bindPedal($('pb'),'brake');bindPedal($('pg'),'gas');
+const grEl=$('gr');
+function gearPick(e){const r=grEl.getBoundingClientRect(),i=clamp(Math.floor((e.clientY-r.top)/r.height*4),0,3);shiftTo([3,2,1,0][i])}
+grEl.addEventListener('pointerdown',e=>{grEl.setPointerCapture(e.pointerId);gearPick(e);audioInit()});
+grEl.addEventListener('pointermove',e=>{if(grEl.hasPointerCapture(e.pointerId))gearPick(e)});
+$('handb').addEventListener('pointerdown',e=>{audioInit();toggleHand();e.preventDefault()});
+$('startb').addEventListener('pointerdown',e=>{audioInit();startEngine();e.preventDefault()});
+$('o_b').onclick=newGame;
+$('mute').onclick=()=>{muted=!muted;localStorage.setItem('rulemo_hill_mute',muted?'1':'0');$('mute').textContent=muted?'🔇':'🔊';if(muted&&og)og.gain.value=0;else audioInit()};
+$('mute').textContent=muted?'🔇':'🔊';
+const KM={KeyZ:'clutch',KeyX:'brake',KeyC:'gas'};
+addEventListener('keydown',e=>{if(e.repeat)return;const k=KM[e.code];if(k){kb[k]=1;audioInit();e.preventDefault();return}
+ if(e.code==='ArrowUp'){shiftTo(Math.min(3,P.gear+1));e.preventDefault()}
+ else if(e.code==='ArrowDown'){shiftTo(Math.max(0,P.gear-1));e.preventDefault()}
+ else if(e.code==='KeyH')toggleHand();
+ else if(e.code==='Space'||e.code==='Enter'){if(st==='play')startEngine();else newGame();e.preventDefault()}
+ else if(e.code==='KeyR')newGame()});
+addEventListener('keyup',e=>{const k=KM[e.code];if(k)kb[k]=0});
+['lc','lb','lg'].forEach((id,i)=>$(id).textContent=[T.clutch,T.brake,T.gas][i]);
+$('handb').textContent='🅿 '+T.hand;$('startb').textContent=T.start;
+
+/* ---------- loop ---------- */
+reset();st='menu';overMsg='';drawHearts();
+$('score').textContent=T.score+' 0';
+addEventListener('load',()=>{resize();showOver()});
+resize();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!W||!H)resize();
+ if(st==='play')tick(dt);else{pedal('clutch',dt,4,.8,3.2);pedal('brake',dt,8,8,7);pedal('gas',dt,3.5,4,5)}
+ render(dt);gauge();ui();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window.__hill={get P(){return P},get van(){return van},get limo(){return limo},phys,GEARK};
+})();
+</script></body></html>
