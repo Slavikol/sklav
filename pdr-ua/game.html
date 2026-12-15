@@ -241,11 +241,33 @@ function lightState(L,t){const p=L.red+L.green+YEL,u=(t+L.off)%p;return u<L.red?
 const lvl=()=>1+Math.floor(passed/2);
 
 /* ================= audio ================= */
-let AC,osc,og,flt;
-function audioInit(){if(AC||SV.mute)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();osc=AC.createOscillator();osc.type='sawtooth';flt=AC.createBiquadFilter();flt.type='lowpass';flt.frequency.value=500;og=AC.createGain();og.gain.value=0;osc.connect(flt);flt.connect(og);og.connect(AC.destination);osc.start()}catch(e){AC=null}}
-function audioUpd(){if(!AC)return;const on=P.eng&&!SV.mute&&st==='play';og.gain.setTargetAtTime(on?0.05+P.gas*0.07:0,AC.currentTime,.05);osc.frequency.setTargetAtTime(Math.max(18,P.rpm/60*2),AC.currentTime,.04);flt.frequency.setTargetAtTime(380+P.gas*700,AC.currentTime,.1)}
-function beep(f,d,ty,g){if(!AC||SV.mute)return;const o=AC.createOscillator(),x=AC.createGain();o.type=ty||'square';o.frequency.value=f;x.gain.value=g||.08;o.connect(x);x.connect(AC.destination);o.start();x.gain.setTargetAtTime(0,AC.currentTime+d*.6,d*.2);o.stop(AC.currentTime+d)}
-function noise(d){if(!AC||SV.mute)return;const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.4;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()}
+let AC,osc,osc2,og,flt,silent;
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
+function audioInit(){
+ if(SV.mute)return;
+ try{
+  if(!AC){
+   AC=new(window.AudioContext||window.webkitAudioContext)();
+   osc=AC.createOscillator();osc.type='sawtooth';osc2=AC.createOscillator();osc2.type='square';
+   flt=AC.createBiquadFilter();flt.type='lowpass';flt.frequency.value=900;
+   og=AC.createGain();og.gain.value=0;const g2=AC.createGain();g2.gain.value=.45;
+   osc.connect(flt);osc2.connect(g2);g2.connect(flt);flt.connect(og);og.connect(AC.destination);osc.start();osc2.start();
+   const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0); // iOS unlock
+  }
+  if(AC.state!=='running')AC.resume();
+  // iOS: make the page ignore the silent switch (play a silent <audio> in the gesture)
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!silent){silent=new Audio(SILENT);silent.loop=true;silent.volume=.01;silent.setAttribute('playsinline','');}
+  if(silent.paused)silent.play().catch(()=>{});
+ }catch(e){}
+}
+['touchstart','touchend','pointerdown','click','keydown'].forEach(n=>document.addEventListener(n,audioInit,{capture:true,passive:true}));
+function audioUpd(){if(!AC)return;const on=P.eng&&!SV.mute&&st==='play';
+ og.gain.setTargetAtTime(on?0.16+P.gas*0.16:0,AC.currentTime,.05);
+ const f=Math.max(40,P.rpm/60*3);osc.frequency.setTargetAtTime(f,AC.currentTime,.04);osc2.frequency.setTargetAtTime(f*1.5,AC.currentTime,.04);
+ flt.frequency.setTargetAtTime(700+P.gas*1500,AC.currentTime,.1)}
+function beep(f,d,ty,g){if(!AC||SV.mute)return;const o=AC.createOscillator(),x=AC.createGain();o.type=ty||'square';o.frequency.value=f;x.gain.value=(g||.08)*2.2;o.connect(x);x.connect(AC.destination);o.start();x.gain.setTargetAtTime(0,AC.currentTime+d*.6,d*.2);o.stop(AC.currentTime+d)}
+function noise(d){if(!AC||SV.mute)return;const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.9;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()}
 const chime=()=>{beep(880,.12,'sine',.07);setTimeout(()=>beep(1320,.16,'sine',.06),70)};
 const horn=()=>{beep(340,.35,'sawtooth',.06);beep(420,.35,'sawtooth',.05)};
 
@@ -515,7 +537,7 @@ grEl.addEventListener('pointerdown',e=>{grEl.setPointerCapture(e.pointerId);gear
 grEl.addEventListener('pointermove',e=>{if(grEl.hasPointerCapture(e.pointerId))gearPick(e)});
 $('handb').addEventListener('pointerdown',e=>{audioInit();toggleHand();e.preventDefault()});
 $('startb').addEventListener('pointerdown',e=>{audioInit();startEngine();e.preventDefault()});
-$('mute').onclick=()=>{SV.mute=!SV.mute;save();$('mute').textContent=SV.mute?'🔇':'🔊';if(SV.mute&&og)og.gain.value=0;else audioInit()};
+$('mute').onclick=()=>{SV.mute=!SV.mute;save();$('mute').textContent=SV.mute?'🔇':'🔊';if(SV.mute&&og)og.gain.value=0;else{audioInit();beep(660,.12,'sine',.08)}};
 $('mute').textContent=SV.mute?'🔇':'🔊';
 const KM={KeyZ:'clutch',KeyX:'brake',KeyC:'gas'};
 addEventListener('keydown',e=>{if(e.repeat)return;const k=KM[e.code];if(k){kb[k]=1;audioInit();e.preventDefault();return}
