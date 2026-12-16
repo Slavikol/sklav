@@ -112,6 +112,7 @@ details.rules summary{font-size:13px;color:#9db4ff;font-weight:700;cursor:pointe
  <div id="flash"></div><div id="ov"></div>
  </div>
 </div>
+<script src="game-lang.js"></script>
 <script>
 (()=>{'use strict';
 /* ================= texts ================= */
@@ -267,8 +268,18 @@ fr:{t_s1:'Étape 1 : gardez un peu de gaz (environ 2000 tr/min).',t_s2:'Étape 2
 es:{t_s1:'Paso 1: mantén un poco de gas (unas 2000 rpm).',t_s2:'Paso 2: sube despacio el embrague hasta la zona amarilla (punto de mordida).',t_s3:'Paso 3: suelta el freno de mano y luego el embrague con suavidad.',t_first:'Se arranca en 1ª: pisa el embrague y mete la 1.',t_stopc:'Pisa el embrague antes de parar o se calará.'},
 pl:{t_s1:'Krok 1: trzymaj trochę gazu (ok. 2000 obr./min).',t_s2:'Krok 2: powoli podnoś sprzęgło do żółtej strefy (punkt chwytania).',t_s3:'Krok 3: zwolnij ręczny, potem płynnie puść sprzęgło.',t_first:'Rusza się na 1. biegu: sprzęgło i wrzuć 1.',t_stopc:'Przed zatrzymaniem wciśnij sprzęgło, inaczej silnik zgaśnie.'}};
 for(const l in EY)Object.assign(TX[l],EY[l]);
+const EZ={en:{manual:'Manual',automatic:'Automatic',t_a_start:'Press the brake and tap START.',t_a_gear:'Hold the brake and select D.',t_a_go:'Green light: release the handbrake, lift off the brake, press the gas gently.',t_stopfirst:'Stop completely first.',a_h1:'Automatic: hold the brake → START → select D → release the handbrake and brake, then press the gas.'},
+uk:{manual:'Механіка',automatic:'Автомат',t_a_start:'Натисни гальмо й тисни СТАРТ.',t_a_gear:'Тримай гальмо й увімкни D.',t_a_go:'Зелене: зніми ручник, відпусти гальмо, плавно натисни газ.',t_stopfirst:'Спершу повністю зупинись.',a_h1:'Автомат: тримай гальмо → СТАРТ → увімкни D → зніми ручник, відпусти гальмо й тисни газ.'},
+de:{manual:'Schaltung',automatic:'Automatik',t_a_start:'Bremse treten und START tippen.',t_a_gear:'Bremse halten und D einlegen.',t_a_go:'Grün: Handbremse lösen, Bremse loslassen, sanft Gas geben.',t_stopfirst:'Erst ganz anhalten.',a_h1:'Automatik: Bremse halten → START → D → Handbremse und Bremse lösen, dann Gas geben.'},
+fr:{manual:'Manuelle',automatic:'Automatique',t_a_start:'Freinez et appuyez sur DÉMARRER.',t_a_gear:'Freinez et passez en D.',t_a_go:'Vert : desserrez le frein à main, lâchez le frein, accélérez doucement.',t_stopfirst:'Arrêtez-vous d’abord complètement.',a_h1:'Automatique : freinez → DÉMARRER → D → desserrez le frein à main et le frein, puis accélérez.'},
+es:{manual:'Manual',automatic:'Automático',t_a_start:'Pisa el freno y pulsa ARRANCAR.',t_a_gear:'Pisa el freno y pon D.',t_a_go:'Verde: quita el freno de mano, suelta el freno y acelera con suavidad.',t_stopfirst:'Primero detente por completo.',a_h1:'Automático: pisa el freno → ARRANCAR → D → quita el freno de mano y el freno, luego acelera.'},
+pl:{manual:'Manualna',automatic:'Automat',t_a_start:'Wciśnij hamulec i dotknij START.',t_a_gear:'Trzymaj hamulec i włącz D.',t_a_go:'Zielone: zwolnij ręczny, puść hamulec, delikatnie dodaj gazu.',t_stopfirst:'Najpierw całkowicie się zatrzymaj.',a_h1:'Automat: hamulec → START → D → zwolnij ręczny i hamulec, potem gaz.'}};
+for(const l in EZ)Object.assign(TX[l],EZ[l]);
 const LANGS=['en','uk','de','fr','es','pl'],LNAME={en:'English',uk:'Українська',de:'Deutsch',fr:'Français',es:'Español',pl:'Polski'};
-const LC={ua:'uk',de:'de',at:'de',ch:'de',fr:'fr',be:'fr',es:'es',pl:'pl',gb:'en',us:'en',ie:'en'};
+if(window.GL)for(const l in GL){TX[l]=Object.assign({},TX.en,GL[l].g);WN[l]=GL[l].w;LNAME[l]=GL[l].n;LANGS.push(l)}
+const LC={ua:'uk',de:'de',at:'de',ch:'de',fr:'fr',be:'nl',es:'es',pl:'pl',gb:'en',us:'en',ie:'en',it:'it',nl:'nl',cs:'cs',ro:'ro',md:'ro',pt:'pt',se:'sv',no:'nb',dk:'da',fi:'fi',gr:'el',hu:'hu',sk:'sk',bg:'bg',hr:'hr',lt:'lt',lv:'lv',ee:'et',si:'sl'};
+const siteCC=()=>{let c=null;try{c=JSON.parse(localStorage.getItem('pdr_country'))}catch(e){c=localStorage.getItem('pdr_country')}return c==='cz'?'cs':c};
+const TZ={Kyiv:'ua',Kiev:'ua',Uzhgorod:'ua',Zaporozhye:'ua',Simferopol:'ua',Berlin:'de',Busingen:'de',Paris:'fr',Rome:'it',Madrid:'es',Canary:'es',Ceuta:'es',Warsaw:'pl',London:'gb',Belfast:'gb',New_York:'us',Chicago:'us',Denver:'us',Los_Angeles:'us',Phoenix:'us',Detroit:'us',Anchorage:'us',Honolulu:'us',Boise:'us',Amsterdam:'nl',Prague:'cs',Bucharest:'ro',Lisbon:'pt',Madeira:'pt',Azores:'pt',Vienna:'at',Zurich:'ch',Brussels:'be',Dublin:'ie',Chisinau:'md',Stockholm:'se',Oslo:'no',Copenhagen:'dk',Helsinki:'fi',Bratislava:'sk',Budapest:'hu',Athens:'gr',Sofia:'bg',Zagreb:'hr',Vilnius:'lt',Riga:'lv',Tallinn:'ee',Ljubljana:'si'};
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -296,14 +307,20 @@ const SV=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('rulemo_game_v1'))
 const save=()=>{try{localStorage.setItem('rulemo_game_v1',JSON.stringify(SV))}catch(e){}};
 
 /* ---- country & language ---- */
+// same order as the theory tests: the country chosen there, then time zone, then browser language
 function initCountry(){
- if(SV.country&&RULES[SV.country])return SV.country;
- let c=null;try{c=JSON.parse(localStorage.getItem('pdr_country'))}catch(e){c=localStorage.getItem('pdr_country')}
- if(c==='cz')c='cs';if(c&&RULES[c])return c;
- const r=((navigator.language||'').split('-')[1]||'').toLowerCase();if(r==='cz')return 'cs';if(RULES[r])return r;return 'gb'}
+ const site=siteCC();
+ if(SV.country&&RULES[SV.country]&&SV.siteCC===(site||''))return SV.country;
+ if(site&&RULES[site])return site;
+ let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}const t=TZ[z.split('/').pop()];if(t)return t;
+ const ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(l=>String(l).toLowerCase());
+ const fix={cz:'cs',uk:'gb',el:'gr'};
+ for(const l of ls){const reg=l.split('-')[1]||'',r=fix[reg]||reg;if(RULES[r])return r}
+ const by={uk:'ua',ru:'ua',de:'de',fr:'fr',it:'it',es:'es',pt:'pt',pl:'pl',nl:'nl',cs:'cs',sk:'sk',hu:'hu',ro:'ro',bg:'bg',hr:'hr',sl:'si',el:'gr',sv:'se',nb:'no',no:'no',da:'dk',fi:'fi',et:'ee',lv:'lv',lt:'lt',en:'gb'}[(ls[0]||'').split('-')[0]];
+ return by||'ua'}
 let CC=initCountry();
-function initLang(){const q=new URLSearchParams(location.search).get('lang');if(q&&TX[q])return q;if(SV.lang&&TX[SV.lang])return SV.lang;if(LC[CC])return LC[CC];
- const n=(navigator.language||'en').slice(0,2).toLowerCase();return TX[n]?n:'en'}
+function initLang(){const q=new URLSearchParams(location.search).get('lang');if(q&&TX[q])return q;if(SV.langManual&&TX[SV.lang])return SV.lang;
+ return TX[LC[CC]]?LC[CC]:'en'}
 let LG=initLang(),T=Object.assign({},TX.en,TX[LG]);document.documentElement.lang=LG;
 let RL=Object.assign({},RULES_DEF,RULES[CC]);
 const tagT=k=>T['tag_'+k].split('|');
@@ -313,6 +330,13 @@ const tagT=k=>T['tag_'+k].split('|');
 const GEARK=[0,2.2,4.2,6.4],GEARF=[0,1,.68,.48],GEARL=[0,1,1.5,2.3];
 function bite(c){let e=clamp((0.74-c)/0.46,0,1);return e*e*(3-2*e)}
 function phys(S,dt,ev){
+ if(S.auto){ // automatic: idle creep in D, no clutch, no stall; on a very steep slope it can still roll back
+  const on=S.eng&&S.gear===1&&!S.park,drive=on?(1.15+S.gas*3.3)*S.dmul*Math.max(0,1-Math.max(0,S.v)/15):0;
+  let v=S.v+(-S.grav-0.04*S.v+drive)*dt;
+  const bf=Math.max(S.brake*8*S.bmul,S.hand||S.park?4.5:0);
+  if(bf>0){const d=bf*dt;if(Math.abs(v)<=d)v=0;else v-=Math.sign(v)*d}
+  S.v=v;S.x+=v*dt;
+  S.rpm=S.eng?S.rpm+((850+S.gas*3200+(on?(Math.max(0,v)%5)*330:0)-S.rpm)*5)*dt:Math.max(0,S.rpm-2500*dt);return}
  const k=GEARK[S.gear],e=S.gear?bite(S.clutch):0,rpmW=k?S.v/k*1000:0;
  let a=-S.grav-0.04*S.v;
  if(S.eng){
@@ -444,7 +468,7 @@ function applyCfg(c){CF=c;ANG=Math.atan(c.g);const M=MODELS[SV.model]||MODELS[0]
  P.grav=9.81*Math.sin(ANG);P.bmul=(c.bm||1)*M.gr;P.dmul=(c.dm||1)*M.pw;P.rev=M.rev}
 function reset(c){
  const M=MODELS[SV.model]||MODELS[0];
- P={x:0,v:0,rpm:0,gear:0,clutch:0,brake:0,gas:0,hand:true,eng:false,grav:1.2,bmul:1,dmul:1,rev:1,len:CARS[M.id].len,src:{clutch:false,brake:false,gas:false}};
+ P={auto:!!SV.auto,park:!!SV.auto,x:0,v:0,rpm:0,gear:0,clutch:0,brake:0,gas:0,hand:true,eng:false,grav:1.2,bmul:1,dmul:1,rev:1,len:CARS[M.id].len,src:{clutch:false,brake:false,gas:false}};
  applyCfg(c);
  lights=[];coinsL=[];crossings=[];time=0;hearts=3;passed=0;score=0;combo=1;safeT=0;safeTime=0;playTime=0;impT=0;hornT=0;hes=0;hesCd=8;parts=[];runCoins=0;endlessW=0;bike=null;bikeT=rnd(10,20);still=0;clean=false;perfRun=0;
  for(let i=0;i<4;i++)addLight();
@@ -545,14 +569,20 @@ function hurt(m){hearts--;safeT=0;combo=1;shake=.5;flash(m);beep(160,.3,'sawtoot
 function crash(msg,x){shake=1.2;noise(.6);for(let i=0;i<26;i++)parts.push({x:x*S0(),y:-22,vx:(Math.random()-.5)*260,vy:-Math.random()*240,l:1,c:0});finish(false,msg)}
 function ev(k){if(k==='stall')hurt(T.stall)}
 function shiftTo(g){
- if(st!=='play'||g===P.gear)return;
+ if(st!=='play')return;
+ if(P.auto){ // 0=N, 1=D, 2=P
+  const cur=P.park?2:P.gear;if(g===cur)return;
+  if((cur===2&&P.brake<.25)||(g===2&&Math.abs(P.v)>.3)){const e=$('gr');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');say(cur===2?T.t_a_gear:T.t_stopfirst,true);P.warn=time+2;beep(90,.2,'sawtooth');return}
+  P.park=g===2;P.gear=g===2?0:g;beep(300,.05,'square',.04);return}
+ if(g===P.gear)return;
  if(g!==0&&P.clutch<0.8){$('gr').classList.remove('shake');void $('gr').offsetWidth;$('gr').classList.add('shake');flash(T.grind);say(T.t_grind,true);beep(90,.2,'sawtooth');return}
  P.gear=g;beep(300,.05,'square',.04);
 }
 function startEngine(){
  if(st!=='play')return;
  if(P.eng){if(Math.abs(P.v)<.3){P.eng=false;beep(90,.2,'sawtooth',.05)}return}
- if(P.gear!==0&&P.clutch<0.8){say(T.t_clutch,true);return}
+ if(P.auto){if(P.gear!==0||P.brake<.25){say(T.t_a_start,true);P.warn=time+2;return}}
+ else if(P.gear!==0&&P.clutch<0.8){say(T.t_clutch,true);return}
  P.eng=true;P.rpm=Math.max(P.rpm,800);beep(120,.25,'sawtooth',.06);
 }
 function toggleHand(){if(st==='play'){P.hand=!P.hand;beep(P.hand?220:180,.08,'square',.05)}}
@@ -642,21 +672,25 @@ function tick(dt){
  hud();
  // coaching
  const nc=nextCross(P.x),cd=nc?nc.x-P.x:99;
- if(!P.eng)say(P.clutch>.8||!P.gear?T.t_start:T.t_clutch);
+ if(time<(P.warn||0)){}
+ else if(P.auto&&!P.eng)say(T.t_a_start);
+ else if(P.auto&&(P.park||P.gear===0)&&P.v>-.3&&P.v<.2)say(T.t_a_gear);
+ else if(P.auto&&P.v>-.3&&P.hand&&stopDist(P.x,0)>=4&&!(van.on&&van.v<.2&&gf<7))say(T.t_a_go);
+ else if(!P.eng)say(P.clutch>.8||!P.gear?T.t_start:T.t_clutch);
  else if(P.v<-.3)say(T.t_roll,true);
  else if(gf<1)say(T.t_close,true);
  else if(impT>2.5)say(T.t_hurry,true);
- else if(P.gear===0&&P.v<.2)say(T.t_gear);
- else if(P.gear&&P.v>.3&&P.v<2.2&&P.brake>.3&&P.clutch<.5)say(T.t_stopc,true);
+ else if(!P.auto&&P.gear===0&&P.v<.2)say(T.t_gear);
+ else if(!P.auto&&P.gear&&P.v>.3&&P.v<2.2&&P.brake>.3&&P.clutch<.5)say(T.t_stopc,true);
  else if(nc&&cd<30&&cd>-P.len&&pedOn(nc))say(T.t_ped,true);
  else if(nc&&cd<30&&cd>0&&RL.ped==='intent'&&pedWait(nc))say(T.t_pedw,true);
  else if(RL.ry&&ls==='redyel'&&P.v<.3)say(T.t_ry);
  else if(RL.fg&&ls==='fgreen'&&lt&&lt.xs-P.x<40)say(T.t_fg);
  else if(P.hand&&(stopDist(P.x,0)<4||(van.on&&van.v<.2&&gf<7)))say(T.t_wait);
- else if(P.gear>1&&P.v<.8)say(T.t_first,true);
- else if(P.hand&&P.v<.2)say(P.gas<.2?T.t_s1:bite(P.clutch)<.15?T.t_s2:T.t_s3);
- else if(P.gear&&P.v>.3&&P.v<2.2&&P.brake>.3&&P.clutch<.5)say(T.t_stopc,true);
- else if(P.gear&&P.gear<3&&P.rpm>4300&&P.clutch<.3&&P.v>1)say(T.t_up);
+ else if(!P.auto&&P.gear>1&&P.v<.8)say(T.t_first,true);
+ else if(!P.auto&&P.hand&&P.v<.2)say(P.gas<.2?T.t_s1:bite(P.clutch)<.15?T.t_s2:T.t_s3);
+ else if(!P.auto&&P.gear&&P.v>.3&&P.v<2.2&&P.brake>.3&&P.clutch<.5)say(T.t_stopc,true);
+ else if(!P.auto&&P.gear&&P.gear<3&&P.rpm>4300&&P.clutch<.3&&P.v>1)say(T.t_up);
  else say(T.t_follow);
 }
 function hud(){
@@ -901,17 +935,19 @@ function gauge(){
  c.lineWidth=14;c.lineCap='round';const a0=Math.PI*.75,a1=Math.PI*2.25;
  c.strokeStyle='#1c2750';c.beginPath();c.arc(cxn,cyn,r,a0,a1);c.stroke();
  const f=clamp(P.rpm/7000,0,1);c.strokeStyle=f>.78?'#ff4b4b':'#ff9b3d';c.beginPath();c.arc(cxn,cyn,r,a0,a0+(a1-a0)*Math.max(.001,f));c.stroke();
- c.fillStyle='#eef2fb';c.font='900 56px system-ui';c.textAlign='center';c.fillText(P.gear?P.gear:'N',cxn,cyn+14);
+ c.fillStyle='#eef2fb';c.font='900 56px system-ui';c.textAlign='center';c.fillText(gearLab(),cxn,cyn+14);
  const mph=RL.u==='mph';c.font='700 20px system-ui';c.fillStyle='#93a1bd';c.fillText(Math.round(Math.abs(P.v)*(mph?2.237:3.6))+(mph?' mph':' km/h'),cxn,cyn+46);
  c.font='700 15px system-ui';c.fillText(Math.round(P.rpm/100)*100+' rpm',cxn,cyn-40)}
 
 /* ================= UI ================= */
 function drawHearts(){$('hearts').innerHTML=[0,1,2].map(i=>'<span class="'+(i<hearts?'':'off')+'">♥</span>').join('')}
+const gearLab=()=>P.auto?(P.park?'P':P.gear?'D':'N'):(P.gear?String(P.gear):'N');
 function ui(){
  const bt=st==='play'&&P.eng&&P.gear>0&&bite(P.clutch)>.12&&bite(P.clutch)<.75&&Math.abs(P.v)<1.5,pc=$('pc');if(bt&&!pc.classList.contains('bite')&&navigator.vibrate)try{navigator.vibrate(25)}catch(e){}pc.classList.toggle('bite',bt);
  $('pc').firstChild.style.height=P.clutch*100+'%';$('pb').firstChild.style.height=P.brake*100+'%';$('pg').firstChild.style.height=P.gas*100+'%';
  $('handb').classList.toggle('on',P.hand);$('startb').classList.toggle('go',!P.eng);$('startb').style.opacity=P.eng&&Math.abs(P.v)>=.3?.4:1;const sl=P.eng?'STOP':T.start;if($('startb').textContent!==sl)$('startb').textContent=sl;
- const gr=$('gr'),u=gr.querySelector('u'),slot=[3,2,1,0].indexOf(P.gear),h=gr.clientHeight;u.textContent=P.gear?P.gear:'N';u.style.top=((slot+.5)/4*h-23)+'px';
+ const gr=$('gr');if(gr.dataset.a!==String(P.auto)){gr.dataset.a=String(P.auto);gr.innerHTML=(P.auto?['P','N','D']:['3','2','1','N']).map((x,i,a)=>'<b style="top:'+i*100/a.length+'%;height:'+100/a.length+'%">'+x+'</b>').join('')+'<u>N</u>';$('pc').style.display=P.auto?'none':''}
+ const u=gr.querySelector('u'),slots=P.auto?[2,0,1]:[3,2,1,0],slot=slots.indexOf(P.auto&&P.park?2:P.gear),h=gr.clientHeight,lab=gearLab();if(u.textContent!==lab)u.textContent=lab;u.style.top=((slot+.5)/slots.length*h-23)+'px';
 }
 const ov=$('ov');
 let endT=0;
@@ -925,6 +961,7 @@ const totalStars=()=>Object.values(SV.stars).reduce((a,b)=>a+b,0);
 const unlocked=i=>i===0||(SV.stars[i-1]||0)>=1;
 const nextLevel=()=>{for(let i=0;i<LV.length;i++)if(!(SV.stars[i]>=1))return i;return LV.length-1};
 const topbar=()=>'<div class="mrow"><span>🪙 '+SV.coins+'</span><span>★ '+totalStars()+'/'+LV.length*3+'</span></div>';
+const transHtml=()=>'<div class="row2">'+[['m',T.manual],['a',T.automatic]].map(([k,n])=>'<button class="cta alt" style="margin-top:8px'+((k==='a')===!!SV.auto?';border-color:#34e0ae;background:#123a3a':'')+'" data-a="trans" data-i="'+k+'">'+(k==='a'?'🅰️ ':'🕹 ')+n+'</button>').join('')+'</div>';
 const chipHtml=()=>'<button class="chip" data-a="country">'+flag(CC)+' '+cname(CC)+' ▾</button>';
 
 function ruleLines(){const a=[];
@@ -935,7 +972,7 @@ const rulesBox=open=>'<details class="rules"'+(open?' open':'')+'><summary>'+fla
 
 function menuScreen(){st='menu';hudMode();checkAch();
  const ios=/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone;
- show('<p class="logo2">Rulemo Game</p><p>'+T.sub+'</p>'+topbar()+
+ show('<p class="logo2">Rulemo Game</p><p>'+T.sub+'</p>'+topbar()+transHtml()+
  (SV.gift!==today()?'<button class="cta" style="background:linear-gradient(135deg,#d97706,#db2777)" data-a="gift">🎁 '+T.gift+' · +25 🪙</button>':'')+
  '<div class="row2"><button class="cta alt" data-a="levels">🗺 '+T.levels+'</button><button class="cta alt" data-a="garage">🚗 '+T.garage+'</button></div>'+
  '<div class="row2"><button class="cta alt" style="margin-top:8px" data-a="endless">♾ '+T.endless+(SV.best?' · '+SV.best:'')+'</button><button class="cta alt" style="margin-top:8px" data-a="ach">🏆 '+T.ach+' '+Object.keys(SV.ach).length+'/'+ACH.length+'</button></div>'+chipHtml()+
@@ -970,8 +1007,8 @@ function introScreen(i){st='intro';$('flash').style.opacity=0;lvIdx=i;const l=i<
  reset(CF);hudMode();drawHearts();hud();
  const tg=l.t?tagT(l.t):null;
  show('<h2>'+(i<0?'♾ '+T.endless:l.ic+' '+T.lvl+' '+(i+1)+' · '+tg[0])+'</h2>'+
-  (i<0?'<p>'+T.sub+'</p>':'<p><b>'+T.goal.replace('{n}',l.n)+'</b></p><p>'+tg[1]+'</p>')+
-  '<details class="rules"'+(i===0&&!won(0)&&innerHeight>520?' open':'')+'><summary>🎮 '+T.howto+'</summary><ul><li>'+T.h1+'</li><li>'+T.h2+'</li><li>'+T.h3+'</li></ul></details>'+rulesBox(),
+  transHtml()+(i<0?'<p>'+T.sub+'</p>':'<p><b>'+T.goal.replace('{n}',l.n)+'</b></p><p>'+tg[1]+'</p>')+
+  '<details class="rules"'+(i===0&&!won(0)&&innerHeight>520?' open':'')+'><summary>🎮 '+T.howto+'</summary><ul>'+(SV.auto?'<li>'+T.a_h1+'</li>':'<li>'+T.h1+'</li><li>'+T.h2+'</li>')+'<li>'+T.h3+'</li></ul></details>'+rulesBox(),
   '<button class="cta alt" data-a="menu">☰ '+T.menu+'</button><button class="cta" data-a="go">'+T.go+'</button>')}
 function hudMode(){const inGame=st==='play'||st==='pause'||st==='intro'||st==='won'||st==='lost';
  $('lvname').textContent=inGame?(lvIdx<0?'♾ '+T.endless:T.lvl+' '+(lvIdx+1)):'Rulemo Game';
@@ -992,17 +1029,18 @@ function finish(win,msg){
 function pause(){if(st==='play'){st='pause';show('<h2>⏸ '+T.paused+'</h2>','<button class="cta alt" data-a="retry">↻ '+T.retry+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button><button class="cta" style="flex-basis:100%" data-a="resume">▶ '+T.resume+'</button>')}}
 function applyStatic(){['lc','lb','lg'].forEach((id,i)=>$(id).textContent=[T.clutch,T.brake,T.gas][i]);$('handb').textContent='🅿 '+T.hand;$('startb').textContent=T.start}
 function setLang(l){LG=l;T=Object.assign({},TX.en,TX[l]);document.documentElement.lang=l;applyStatic()}
-function setCountry(c){CC=c;SV.country=c;RL=Object.assign({},RULES_DEF,RULES[c]);if(!SV.langManual&&LC[c])setLang(LC[c]);save()}
+function setCountry(c){CC=c;SV.country=c;RL=Object.assign({},RULES_DEF,RULES[c]);SV.siteCC=siteCC()||'';if(!SV.langManual&&TX[LC[c]])setLang(LC[c]);save()}
 function act(a,raw){const i=+raw;audioInit();if(a!=='lock')clearTimeout(endT);
  if(a==='gift'){if(SV.gift!==today()){SV.gift=today();SV.coins+=25;save();chime();menuScreen();confetti()}}
  else if(a==='ach')achScreen();
+ else if(a==='trans'){SV.auto=raw==='a'?1:0;save();if(st==='intro')introScreen(lvIdx);else{reset(CF);menuScreen()}}
  else if(a==='cont')introScreen(nextLevel());
  else if(a==='levels')levelsScreen();
  else if(a==='menu'){lvIdx=-1;CF=LV[2];reset(CF);menuScreen()}
  else if(a==='garage')garageScreen();
  else if(a==='country')countryScreen();
  else if(a==='cc'){setCountry(raw);countryScreen()}
- else if(a==='lang'){SV.langManual=1;setLang(raw);save();countryScreen()}
+ else if(a==='lang'){SV.langManual=1;SV.lang=raw;setLang(raw);save();countryScreen()}
  else if(a==='endless')introScreen(-1);
  else if(a==='lvl')introScreen(i);
  else if(a==='lock'){flash(T.locked)}
@@ -1029,7 +1067,7 @@ function bindPedal(el,key){
  const up=()=>{inp[key]=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
 bindPedal($('pc'),'clutch');bindPedal($('pb'),'brake');bindPedal($('pg'),'gas');
 const grEl=$('gr');
-function gearPick(e){const r=grEl.getBoundingClientRect(),i=clamp(Math.floor((e.clientY-r.top)/r.height*4),0,3);shiftTo([3,2,1,0][i])}
+function gearPick(e){const r=grEl.getBoundingClientRect(),i=clamp(Math.floor((e.clientY-r.top)/r.height*4),0,3);shiftTo(P.auto?[2,0,1][clamp(Math.floor((e.clientY-r.top)/r.height*3),0,2)]:[3,2,1,0][i])}
 grEl.addEventListener('pointerdown',e=>{grEl.setPointerCapture(e.pointerId);gearPick(e);audioInit()});
 grEl.addEventListener('pointermove',e=>{if(grEl.hasPointerCapture(e.pointerId))gearPick(e)});
 $('handb').addEventListener('pointerdown',e=>{audioInit();toggleHand();e.preventDefault()});
@@ -1038,8 +1076,8 @@ $('mute').onclick=()=>{SV.mute=!SV.mute;save();$('mute').textContent=SV.mute?'�
 $('mute').textContent=SV.mute?'🔇':'🔊';
 const KM={KeyZ:'clutch',KeyX:'brake',KeyC:'gas'};
 addEventListener('keydown',e=>{if(e.repeat)return;const k=KM[e.code];if(k){kb[k]=1;audioInit();e.preventDefault();return}
- if(e.code==='ArrowUp'){shiftTo(Math.min(3,P.gear+1));e.preventDefault()}
- else if(e.code==='ArrowDown'){shiftTo(Math.max(0,P.gear-1));e.preventDefault()}
+ if(e.code==='ArrowUp'){shiftTo(P.auto?(P.park?0:1):Math.min(3,P.gear+1));e.preventDefault()}
+ else if(e.code==='ArrowDown'){shiftTo(P.auto?(P.gear?0:2):Math.max(0,P.gear-1));e.preventDefault()}
  else if(e.code==='KeyH')toggleHand();
  else if(e.code==='KeyP'||e.code==='Escape'){if(st==='play')pause();else if(st==='pause')act('resume')}
  else if(e.code==='Space'||e.code==='Enter'){if(st==='play')startEngine();else if(st==='intro')begin();e.preventDefault()}
