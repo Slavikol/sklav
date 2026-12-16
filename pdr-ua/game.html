@@ -4,11 +4,13 @@
 <title>Rulemo Game — hill-start driving game</title>
 <meta name="description" content="Rulemo Game: free manual-transmission driving game. 30 levels of hill starts, clutch, handbrake, pedestrians, rain, snow and night. Country-specific traffic rules, cars, stars and coins.">
 <meta name="theme-color" content="#0a1124">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#070c1b;color:#eef2fb;font:15px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;touch-action:none}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:#0a1124}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:#0a1124}
+#main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 #hud{display:flex;align-items:center;gap:8px;padding:7px 10px;padding-top:max(7px,env(safe-area-inset-top));background:#0c1530;border-bottom:1px solid #1d2b52;font-weight:700;font-size:14px;white-space:nowrap}
 #hud button{background:none;border:0;color:#cbd5f5;font-size:18px;padding:0 4px;font-family:inherit}
 #hud .sp{flex:1}
@@ -21,7 +23,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tip.bad{border-color:#ff5a6a;color:#ffc9cf}
 #sc{position:absolute;left:12px;top:56px;font-weight:900;font-size:20px;text-shadow:0 2px 8px #000;pointer-events:none;color:#fff}
 #sc small{font-size:13px;color:#ffd36b;margin-left:6px}
-#flash{z-index:9;position:absolute;left:0;right:0;top:44%;text-align:center;font-size:34px;font-weight:900;color:#ff5a6a;text-shadow:0 2px 12px #000;opacity:0;pointer-events:none;transition:opacity .25s}
+#flash{z-index:9;position:absolute;left:0;right:0;top:34%;text-align:center;font-size:34px;font-weight:900;color:#ff5a6a;text-shadow:0 2px 12px #000;opacity:0;pointer-events:none;transition:opacity .25s}
 #flash.good{color:#ffd36b}
 #ctl{flex:0 0 auto;padding:6px 12px calc(10px + env(safe-area-inset-bottom));background:#0b1226;border-top:1px solid #1d2b52}
 #top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -42,8 +44,12 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gr u{position:absolute;left:4px;right:4px;height:46px;border-radius:50%;background:radial-gradient(#4a5a96,#232e5a);border:2px solid #9db4ff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;text-decoration:none;transition:top .12s;pointer-events:none}
 #gr.shake u{animation:sh .25s}
 @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,9,22,.82);padding:12px;z-index:5;touch-action:pan-y}
-#ov .card{background:#121c3d;border:1px solid #2c3e78;border-radius:22px;padding:18px 16px;width:100%;max-width:430px;max-height:97%;overflow:auto;text-align:center;-webkit-overflow-scrolling:touch}
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,9,22,.82);padding:8px;z-index:5;touch-action:pan-y}
+#ov .card{background:#121c3d;border:1px solid #2c3e78;border-radius:22px;width:100%;max-width:460px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;text-align:center;position:relative;z-index:2}
+#ov .card.big{max-width:780px}
+#ov .body{flex:0 1 auto;min-height:0;overflow:auto;padding:14px 14px 10px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#ov .foot{flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px 12px;border-top:1px solid #243566;background:#121c3d}
+#ov .foot .cta{flex:1;width:auto;margin:0}#ov .foot .cta:not(.alt){flex:2 1 60%}
 #ov h1{margin:0 0 4px;font-size:26px}#ov h2{margin:0 0 6px;font-size:21px}#ov p{margin:6px 0;color:#b9c6ee}
 #ov h3{margin:14px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#9db4ff;text-align:left}
 .logo2{font-size:34px;font-weight:900;letter-spacing:-.5px;background:linear-gradient(90deg,#6ea0ff,#c084fc,#34e0ae);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
@@ -54,8 +60,8 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cta2{display:block;margin-top:12px;color:#9db4ff;text-decoration:none;font-size:14px}
 .keys{font-size:12px;color:#7d8bb5;margin-top:10px}
 .stars{font-size:38px;letter-spacing:4px;color:#33405f;margin:4px 0}.stars .on{color:#ffd36b;text-shadow:0 0 14px #ffb300}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
-.grid3{grid-template-columns:1fr 1fr 1fr}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px;margin-top:6px}
+.grid3{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 .lv{border:1px solid #2c3e78;background:#16224b;border-radius:16px;padding:9px 6px;color:#eef2fb;font-family:inherit;text-align:center}
 .lv b{display:block;font-size:12px;color:#9db4ff}.lv .ic{font-size:24px}.lv small{display:block;font-size:12px;color:#c9d5f7;min-height:30px}
 .lv .st{color:#33405f;letter-spacing:2px}.lv .st .on{color:#ffd36b}
@@ -71,11 +77,27 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rules{text-align:left;background:#0f1936;border:1px solid #2a3c75;border-radius:14px;padding:8px 12px;margin-top:10px}
 .rules b{font-size:13px;color:#9db4ff}.rules ul{margin:4px 0;font-size:12.5px;padding-left:16px}.rules small{display:block;color:#7d8bb5;font-size:11px}
 .row2{display:flex;gap:8px}.row2 .cta{margin-top:12px}.wrap{flex-wrap:wrap}.wrap .cta{width:auto;flex:1;min-width:30%;margin-top:6px;padding:9px 6px;font-size:13px}
+details.rules summary{font-size:13px;color:#9db4ff;font-weight:700;cursor:pointer;padding:2px 0}
+.conf{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards;z-index:3}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.ach{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid #2c3e78;background:#16224b;border-radius:14px;padding:8px 10px;margin-top:8px;opacity:.55}
+.ach.done{opacity:1;border-color:#34e0ae}.ach i{font-style:normal;font-size:26px}.ach div{flex:1}.ach b{display:block;font-size:14px}.ach small{color:#b9c6ee}.ach em{font-style:normal;color:#ffd36b;font-weight:800;font-size:13px}
+@media (min-aspect-ratio:1/1){
+ #ctl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;background:none;border:0;pointer-events:none;padding:0 max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ #top{pointer-events:auto;margin:0;gap:6px}
+ #gauge{width:clamp(80px,22vh,140px);height:clamp(80px,22vh,140px);background:rgba(10,17,36,.75);border-radius:50%}
+ .btn2{flex:none;width:clamp(72px,11vw,130px)}
+ #pedals{pointer-events:auto;width:min(46%,460px);height:clamp(130px,40vh,270px)}
+ .ped{background:rgba(16,24,53,.85)}
+ .ped span{font-size:clamp(8px,1.3vw,11px);letter-spacing:0}
+ #tip{left:50%;right:auto;transform:translateX(-50%);width:min(94%,620px)}
+}
 </style></head><body>
 <div id="app">
- <div id="hud"><button id="menub" aria-label="menu">☰</button><span id="lvname"></span><span class="sp"></span><span id="coins">🪙 0</span><span id="hearts"></span><button id="pauseb" aria-label="pause">⏸</button><button id="mute" aria-label="sound">🔊</button></div>
+ <div id="hud"><button id="menub" aria-label="menu">☰</button><span id="lvname"></span><span class="sp"></span><span id="coins">🪙 0</span><span id="hearts"></span><button id="pauseb" aria-label="pause">⏸</button><button id="fsb" aria-label="full screen"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button><button id="mute" aria-label="sound">🔊</button></div>
  <div id="prog"><i></i></div>
- <div id="scene"><canvas id="cv"></canvas><div id="tip"></div><div id="sc"></div><div id="flash"></div><div id="ov"></div></div>
+ <div id="main">
+ <div id="scene"><canvas id="cv"></canvas><div id="tip"></div><div id="sc"></div></div>
  <div id="ctl">
   <div id="top"><button class="btn2" id="handb"></button><canvas id="gauge" width="224" height="224"></canvas><button class="btn2" id="startb"></button></div>
   <div id="pedals">
@@ -84,6 +106,8 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
    <div class="ped br" id="pb"><i></i><span id="lb"></span></div>
    <div class="ped gs" id="pg"><i></i><span id="lg"></span></div>
   </div>
+ </div>
+ <div id="flash"></div><div id="ov"></div>
  </div>
 </div>
 <script>
@@ -217,6 +241,20 @@ pl:{play:'Graj',continue:'Kontynuuj',levels:'Poziomy',endless:'Tryb bez końca',
  tag_steep:'Stromy podjazd|Mocno ściąga w tył — więcej gazu i ręczny.',tag_snow:'Śnieg|Ślisko: słabe hamulce, mniejsza przyczepność.',tag_ice:'Gołoledź|Bardzo ślisko. Płynne sprzęgło, łagodny gaz, hamuj wcześnie.',tag_climb:'Długi podjazd|Szybszy ruch — przyda się 2. bieg.',
  tag_pass:'Przełęcz|Noc, śnieg i bardzo stromy stok. Powodzenia!',tag_storm:'Burza|Fatalna pogoda i chaos na drodze. Zachowaj spokój.',tag_final:'Wielki finał|Wszystko naraz. Pokaż, czego się nauczyłeś!'}
 };
+const EX={
+en:{perfect:'PERFECT START!',pstarts:'Perfect starts',howto:'How to drive',gift:'Daily gift',ach:'Achievements',full:'Full screen',ios:'For full screen on iPhone: Share → Add to Home Screen.',unl:'Achievement',
+a_win:'First climb|Complete a level',a_p10:'Smooth clutch|Make 10 perfect starts',a_p50:'Clutch master|Make 50 perfect starts',a_clean:'Flawless|Finish a level with 3 stars',a_ch1:'Graduate|Complete levels 1–5',a_ped:'Courteous driver|Complete 5 zebra levels',a_cars:'Collector|Own 3 cars',a_all:'Champion|Complete all 30 levels'},
+uk:{perfect:'ІДЕАЛЬНИЙ СТАРТ!',pstarts:'Ідеальні старти',howto:'Як керувати',gift:'Подарунок дня',ach:'Досягнення',full:'Повний екран',ios:'Щоб було на весь екран на iPhone: Поділитися → На початковий екран.',unl:'Досягнення',
+a_win:'Перший підйом|Пройди рівень',a_p10:'М’яке зчеплення|10 ідеальних стартів',a_p50:'Майстер зчеплення|50 ідеальних стартів',a_clean:'Бездоганно|Пройди рівень на 3 зірки',a_ch1:'Випускник|Пройди рівні 1–5',a_ped:'Ввічливий водій|Пройди 5 рівнів із зеброю',a_cars:'Колекціонер|Май 3 авто',a_all:'Чемпіон|Пройди всі 30 рівнів'},
+de:{perfect:'PERFEKTER START!',pstarts:'Perfekte Starts',howto:'So wird gefahren',gift:'Tagesgeschenk',ach:'Erfolge',full:'Vollbild',ios:'Vollbild auf dem iPhone: Teilen → Zum Home-Bildschirm.',unl:'Erfolg',
+a_win:'Erster Anstieg|Schaffe ein Level',a_p10:'Sanfte Kupplung|10 perfekte Starts',a_p50:'Kupplungsprofi|50 perfekte Starts',a_clean:'Makellos|Ein Level mit 3 Sternen',a_ch1:'Absolvent|Level 1–5 schaffen',a_ped:'Höflicher Fahrer|5 Zebrastreifen-Level schaffen',a_cars:'Sammler|Besitze 3 Autos',a_all:'Champion|Alle 30 Level schaffen'},
+fr:{perfect:'DÉMARRAGE PARFAIT !',pstarts:'Démarrages parfaits',howto:'Comment conduire',gift:'Cadeau du jour',ach:'Succès',full:'Plein écran',ios:'Plein écran sur iPhone : Partager → Sur l’écran d’accueil.',unl:'Succès',
+a_win:'Première côte|Réussissez un niveau',a_p10:'Embrayage doux|10 démarrages parfaits',a_p50:'As de l’embrayage|50 démarrages parfaits',a_clean:'Sans faute|Un niveau avec 3 étoiles',a_ch1:'Diplômé|Réussissez les niveaux 1–5',a_ped:'Conducteur courtois|5 niveaux avec passage piéton',a_cars:'Collectionneur|Possédez 3 voitures',a_all:'Champion|Réussissez les 30 niveaux'},
+es:{perfect:'¡ARRANQUE PERFECTO!',pstarts:'Arranques perfectos',howto:'Cómo conducir',gift:'Regalo del día',ach:'Logros',full:'Pantalla completa',ios:'Pantalla completa en iPhone: Compartir → Añadir a pantalla de inicio.',unl:'Logro',
+a_win:'Primera cuesta|Completa un nivel',a_p10:'Embrague suave|10 arranques perfectos',a_p50:'Maestro del embrague|50 arranques perfectos',a_clean:'Impecable|Un nivel con 3 estrellas',a_ch1:'Graduado|Completa los niveles 1–5',a_ped:'Conductor amable|5 niveles con paso de peatones',a_cars:'Coleccionista|Ten 3 coches',a_all:'Campeón|Completa los 30 niveles'},
+pl:{perfect:'IDEALNY START!',pstarts:'Idealne starty',howto:'Jak prowadzić',gift:'Prezent dnia',ach:'Osiągnięcia',full:'Pełny ekran',ios:'Pełny ekran na iPhonie: Udostępnij → Do ekranu początkowego.',unl:'Osiągnięcie',
+a_win:'Pierwszy podjazd|Ukończ poziom',a_p10:'Miękkie sprzęgło|10 idealnych startów',a_p50:'Mistrz sprzęgła|50 idealnych startów',a_clean:'Bezbłędnie|Poziom na 3 gwiazdki',a_ch1:'Absolwent|Ukończ poziomy 1–5',a_ped:'Uprzejmy kierowca|5 poziomów z przejściem',a_cars:'Kolekcjoner|Miej 3 auta',a_all:'Mistrz|Ukończ 30 poziomów'}};
+for(const l in EX)Object.assign(TX[l],EX[l]);
 const LANGS=['en','uk','de','fr','es','pl'],LNAME={en:'English',uk:'Українська',de:'Deutsch',fr:'Français',es:'Español',pl:'Polski'};
 const LC={ua:'uk',de:'de',at:'de',ch:'de',fr:'fr',be:'fr',es:'es',pl:'pl',gb:'en',us:'en',ie:'en'};
 const $=id=>document.getElementById(id);
@@ -240,6 +278,7 @@ function cname(c){try{return new Intl.DisplayNames([LG],{type:'region'}).of(iso(
 /* ================= save ================= */
 const SV=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('rulemo_game_v1'))||{}}catch(e){}
  d.stars=d.stars||{};d.coins=d.coins||0;d.skin=d.skin||0;d.owned=d.owned||[0];d.model=d.model||0;d.ownedM=d.ownedM||[0];
+ d.perf=d.perf||0;d.ach=d.ach||{};d.gift=d.gift||'';
  d.best=d.best||+localStorage.getItem('rulemo_hill_best')||0;
  if(d.mute===undefined)d.mute=localStorage.getItem('rulemo_hill_mute')==='1';return d})();
 const save=()=>{try{localStorage.setItem('rulemo_game_v1',JSON.stringify(SV))}catch(e){}};
@@ -357,7 +396,7 @@ function reset(c){
  const M=MODELS[SV.model]||MODELS[0];
  P={x:0,v:0,rpm:0,gear:0,clutch:0,brake:0,gas:0,hand:true,eng:false,grav:1.2,bmul:1,dmul:1,rev:1,len:CARS[M.id].len,src:{clutch:false,brake:false,gas:false}};
  applyCfg(c);
- lights=[];coinsL=[];crossings=[];time=0;hearts=3;passed=0;score=0;combo=1;safeT=0;safeTime=0;playTime=0;impT=0;hornT=0;hes=0;hesCd=8;parts=[];runCoins=0;endlessW=0;bike=null;bikeT=rnd(10,20);
+ lights=[];coinsL=[];crossings=[];time=0;hearts=3;passed=0;score=0;combo=1;safeT=0;safeTime=0;playTime=0;impT=0;hornT=0;hes=0;hesCd=8;parts=[];runCoins=0;endlessW=0;bike=null;bikeT=rnd(10,20);still=0;clean=false;perfRun=0;
  for(let i=0;i<4;i++)addLight();
  if(c.lead)P.x=lights[0].xs-1.2;
  lastX=P.x;
@@ -434,6 +473,21 @@ function noise(d){if(!AC||SV.mute)return;const n=AC.sampleRate*d,b=AC.createBuff
 const chime=()=>{beep(880,.12,'sine',.07);setTimeout(()=>beep(1320,.16,'sine',.06),70)};
 const horn=()=>{beep(340,.35,'sawtooth',.06);beep(420,.35,'sawtooth',.05)};
 
+/* ================= extras ================= */
+const won=i=>(SV.stars[i]||0)>=1;
+const ACH=[['win','🏁',20,()=>LV.some((l,i)=>won(i))],['p10','🦶',30,()=>SV.perf>=10],['p50','🏅',80,()=>SV.perf>=50],['clean','✨',30,()=>Object.values(SV.stars).includes(3)],
+ ['ch1','🎓',40,()=>[0,1,2,3,4].every(won)],['ped','🚸',60,()=>LV.filter((l,i)=>l.zebra&&won(i)).length>=5],['cars','🚗',50,()=>SV.ownedM.length>=3],['all','🏆',200,()=>LV.every((l,i)=>won(i))]];
+function checkAch(){const got=[];for(const [id,ic,c,f] of ACH)if(!SV.ach[id]&&f()){SV.ach[id]=1;SV.coins+=c;got.push(ic+' '+T.unl+': '+T['a_'+id].split('|')[0]+' · +'+c+' 🪙')}if(got.length){save();$('coins').textContent='🪙 '+SV.coins}return got}
+const today=()=>new Date().toDateString();
+// a perfect start: from standstill to moving without rolling back or stalling
+let still=0,clean=false,perfRun=0;
+function startWatch(dt){
+ if(!P.eng){clean=false;still=0;return}
+ if(Math.abs(P.v)<.08){still+=dt;if(still>.8)clean=true}
+ else{still=0;if(P.v<-.12)clean=false;
+  if(clean&&P.v>1.2){clean=false;perfRun++;SV.perf++;SV.coins+=2;runCoins+=2;score+=150*combo;save();$('coins').textContent='🪙 '+SV.coins;flash(T.perfect,true);chime()}}
+}
+
 /* ================= events ================= */
 function say(msg,bad){const t=$('tip');if(t.textContent!==msg)t.textContent=msg;t.className=bad?'bad':''}
 function flash(m,good){const f=$('flash');f.textContent=m;f.className=good?'good':'';f.style.opacity=1;clearTimeout(flashT);flashT=setTimeout(()=>f.style.opacity=0,900)}
@@ -509,7 +563,7 @@ function tick(dt){
  time+=dt;pedals(dt);
  const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n;i++)phys(P,h,ev);
  if(st!=='play')return;
- pedsUpdate(dt);vanAI(dt);rearAI(dt);bikeAI(dt);
+ pedsUpdate(dt);vanAI(dt);rearAI(dt);bikeAI(dt);startWatch(dt);
  while(lights.length<6||lights[lights.length-1].xs<(van.on?van.x:P.x)+160)addLight();
  const gf=van.on?(van.x-van.len)-P.x:Infinity,gb=(P.x-P.len)-limo.x;
  if(gf<=0){P.x=van.x-van.len;crash(van.v<0?T.crashFr:T.crashF,0);return}
@@ -534,7 +588,7 @@ function tick(dt){
  const waiting=van.on?(van.v>1.2&&gf>6):(ls==='green');
  if((CF.imp||PERS[limo.persona].hon)&&P.v<.3&&waiting&&limo.stall<=0){impT+=dt;if(impT>2.5){hornT-=dt;safeT=0;combo=1;if(hornT<=0){horn();hornT=1.6}}}else{impT=0;hornT=0}
  if(!CF.endless&&passed>=CF.n){finish(true);return}
- hud();audioUpd();
+ hud();
  // coaching
  const nc=nextCross(P.x),cd=nc?nc.x-P.x:99;
  if(!P.eng)say(P.clutch>.8||!P.gear?T.t_start:T.t_clutch);
@@ -558,14 +612,16 @@ function hud(){
 
 /* ================= rendering ================= */
 const cv=$('cv');let cx=cv.getContext('2d');const gc=$('gauge').getContext('2d');
-let W=0,H=0,DPR=1;
-const S0=()=>clamp(W/21,13,28);
+let W=0,H=0,DPR=1,GY=0;
+const S0=()=>clamp(Math.min(W/21,GY/8.5),13,48);
 const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random()*.55,r:Math.random()*1.2+.3,p:Math.random()*6}));
 const bld=(()=>{let x=0;const a=[];for(let i=0;i<16;i++){const w=2.6+Math.random()*3,h=3.5+Math.random()*7;const win=[];for(let k=0;k<14;k++)win.push(Math.random()<.5);a.push({x,w,h,win});x+=w+.4+Math.random()*1.2}return{a,total:x}})();
 const clouds=Array.from({length:6},()=>({x:Math.random()*1.4,y:.08+Math.random()*.25,s:.6+Math.random()*.8}));
 const drops=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),s:.6+Math.random()*.8}));
-function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;
+ GY=matchMedia('(min-aspect-ratio:1/1)').matches?Math.max(H*.42,H-$('ctl').offsetHeight-14):H*.66}
 addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('scene'));
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
 const fa=wx=>CF.sky==='fog'?clamp(1-(Math.abs(wx-P.x)-12)/30,.04,1):1;
 
@@ -657,7 +713,7 @@ function render(dt){
  if(sk==='day'||sk==='rain'||sk==='snow'||sk==='fog'){cx.fillStyle=sk==='day'?'rgba(255,255,255,.85)':'rgba(220,226,240,.55)';for(const c of clouds){const x=((c.x*W+t*6*c.s)%(W*1.4))-W*.2,y=c.y*H;cx.beginPath();cx.ellipse(x,y,46*c.s,13*c.s,0,0,7);cx.ellipse(x+22*c.s,y-8*c.s,30*c.s,12*c.s,0,0,7);cx.fill()}}
  cx.save();
  if(shake>0){cx.translate((Math.random()-.5)*shake*10,(Math.random()-.5)*shake*10);shake=Math.max(0,shake-dt*2.2)}
- cx.translate(W*.4,H*.66);cx.rotate(-ANG);
+ cx.translate(W*.4,GY);cx.rotate(-ANG);
  // city (parallax)
  {const per=bld.total*S,sh=(((-P.x*S*.35)%per)+per)%per;
   for(let o=sh-per*Math.ceil((W*1.3)/per+1);o<W*2;o+=per)for(const b of bld.a){const x=o+b.x*S,bw=b.w*S,bh=b.h*S;if(x>W*2||x+bw<-W*1.3)continue;cx.fillStyle=BLD[sk];cx.fillRect(x,-bh-.2*S,bw,bh);
@@ -709,7 +765,11 @@ function ui(){
  const gr=$('gr'),u=gr.querySelector('u'),slot=[3,2,1,0].indexOf(P.gear),h=gr.clientHeight;u.textContent=P.gear?P.gear:'N';u.style.top=((slot+.5)/4*h-23)+'px';
 }
 const ov=$('ov');
-function show(html){ov.innerHTML='<div class="card">'+html+'</div>';ov.style.display='flex'}
+let endT=0;
+function show(body,foot,big){inp.clutch=inp.brake=inp.gas=null;kb.clutch=kb.brake=kb.gas=0;$('flash').style.opacity=0;$('coins').textContent='🪙 '+SV.coins;
+ ov.innerHTML='<div class="card'+(big?' big':'')+'"><div class="body">'+body+'</div>'+(foot?'<div class="foot">'+foot+'</div>':'')+'</div>';ov.style.display='flex'}
+function confetti(){const c=['#ffd36b','#34e0ae','#6ea0ff','#c084fc','#ff5a6a'];for(let i=0;i<60;i++){const e=document.createElement('i');e.className='conf';e.style.cssText='left:'+Math.random()*100+'%;background:'+c[i%5]+';animation-duration:'+rnd(1.6,3.2)+'s;animation-delay:'+Math.random()*.6+'s';ov.appendChild(e);setTimeout(()=>e.remove(),4200)}}
+const BACK=()=>'<button class="cta alt" data-a="menu">← '+T.back+'</button>';
 function hide(){ov.style.display='none'}
 const starStr=n=>'<span class="st">'+[1,2,3].map(i=>'<span class="'+(i<=n?'on':'')+'">★</span>').join('')+'</span>';
 const totalStars=()=>Object.values(SV.stars).reduce((a,b)=>a+b,0);
@@ -722,21 +782,25 @@ function ruleLines(){const a=[];
  if(RL.ry)a.push(T.r_ry);if(RL.fg)a.push(T.r_fg);
  a.push(RL.ped==='intent'?T.r_ped_wait:T.r_ped_on);a.push(T.r_block);
  if(RL.u==='mph')a.push(T.r_mph);if(RL.left)a.push(T.r_left);return a}
-const rulesBox=()=>'<div class="rules"><b>'+flag(CC)+' '+T.r_title.replace('{c}',cname(CC))+'</b><ul>'+ruleLines().map(x=>'<li>'+x+'</li>').join('')+'</ul><small>'+T.r_note+'</small></div>';
+const rulesBox=open=>'<details class="rules"'+(open?' open':'')+'><summary>'+flag(CC)+' '+T.r_title.replace('{c}',cname(CC))+'</summary><ul>'+ruleLines().map(x=>'<li>'+x+'</li>').join('')+'</ul><small>'+T.r_note+'</small></details>';
 
-function menuScreen(){st='menu';hudMode();
+function menuScreen(){st='menu';hudMode();checkAch();
+ const ios=/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone;
  show('<p class="logo2">Rulemo Game</p><p>'+T.sub+'</p>'+topbar()+
- '<button class="cta" data-a="cont">▶ '+(totalStars()?T.continue:T.play)+'</button>'+
+ (SV.gift!==today()?'<button class="cta" style="background:linear-gradient(135deg,#d97706,#db2777)" data-a="gift">🎁 '+T.gift+' · +25 🪙</button>':'')+
  '<div class="row2"><button class="cta alt" data-a="levels">🗺 '+T.levels+'</button><button class="cta alt" data-a="garage">🚗 '+T.garage+'</button></div>'+
- '<button class="cta alt" data-a="endless" style="margin-top:8px">♾ '+T.endless+(SV.best?' · '+T.best+' '+SV.best:'')+'</button>'+chipHtml()+
- '<a class="cta2" href="/">← '+T.home+'</a><div class="keys">'+(matchMedia('(pointer:fine)').matches?T.keys:'')+'</div>')}
+ '<div class="row2"><button class="cta alt" style="margin-top:8px" data-a="endless">♾ '+T.endless+(SV.best?' · '+SV.best:'')+'</button><button class="cta alt" style="margin-top:8px" data-a="ach">🏆 '+T.ach+' '+Object.keys(SV.ach).length+'/'+ACH.length+'</button></div>'+chipHtml()+
+ '<a class="cta2" href="/">← '+T.home+'</a>'+(ios?'<div class="keys">'+T.ios+'</div>':'')+'<div class="keys">'+(matchMedia('(pointer:fine)').matches?T.keys:'')+'</div>',
+ '<button class="cta" data-a="cont">▶ '+(totalStars()?T.continue+' · '+T.lvl+' '+(nextLevel()+1):T.play)+'</button>')}
+function achScreen(){st='menu';checkAch();
+ show('<h2>🏆 '+T.ach+'</h2><p>'+T.pstarts+': <b>'+SV.perf+'</b></p>'+ACH.map(([id,ic,c])=>{const t=T['a_'+id].split('|');return '<div class="ach'+(SV.ach[id]?' done':'')+'"><i>'+ic+'</i><div><b>'+t[0]+'</b><small>'+t[1]+'</small></div><em>'+(SV.ach[id]?'✓':'+'+c+' 🪙')+'</em></div>'}).join(''),BACK())}
 function levelsScreen(){st='menu';
  let h='<h2>'+T.levels+'</h2>'+topbar();
  for(let c=0;c<LV.length/5;c++){h+='<h3>'+T['ch'+(c+1)]+'</h3><div class="grid2">';
   for(let i=c*5;i<c*5+5;i++){const l=LV[i],ok=unlocked(i),tg=tagT(l.t);
    h+='<button class="lv'+(ok?'':' lock')+'" data-a="'+(ok?'lvl':'lock')+'" data-i="'+i+'"><b>'+T.lvl+' '+(i+1)+'</b><span class="ic">'+(ok?l.ic:'🔒')+'</span><small>'+tg[0]+'</small>'+starStr(SV.stars[i]||0)+'</button>'}
   h+='</div>'}
- show(h+'<button class="cta alt" data-a="menu">← '+T.back+'</button>')}
+ show(h,BACK(),1)}
 function preview(cv2,id){const g=cv2.getContext("2d"),S=26;const keep=cx;cx=g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv2.width,cv2.height);g.translate(cv2.width/2+CARS[id].len*S/2,cv2.height-6);
  const sk=SKINS[SV.skin]||SKINS[0];drawCar(0,id,sk.c,false,S,sk.gold);cx=keep}
 function garageScreen(){st='menu';
@@ -745,43 +809,44 @@ function garageScreen(){st='menu';
  MODELS.forEach((m,i)=>{const own=SV.ownedM.includes(i),sel=SV.model===i;
   h+='<button class="sk'+(sel?' sel':'')+'" data-a="model" data-i="'+i+'"><canvas class="cvp" data-m="'+m.id+'" width="208" height="96"></canvas><span><b>'+T['car_'+m.id]+'</b>'+bar(T.s_pow,m.pw*m.rev,1.7)+bar(T.s_grip,m.gr,1.25)+bar(T.s_size,CARS[m.id].len,4.8)+'<div style="margin-top:4px">'+(sel?'✓ '+T.sel:own?T.use:T.buy+' · 🪙 '+m.p)+'</div></span></button>'});
  h+='<h3>'+T.colors+'</h3><div class="sw">'+SKINS.map((s,i)=>{const own=SV.owned.includes(i),sel=SV.skin===i;
-  return '<button class="'+(sel?'sel':'')+'" data-a="skin" data-i="'+i+'"><i style="background:'+(s.gold?'linear-gradient(#fff2b0,#ffd36b,#c58a12)':s.c)+'"></i>'+(sel?'✓':own?'':'🪙 '+s.p)+'</button>'}).join('')+'</div>'+
-  '<button class="cta alt" data-a="menu">← '+T.back+'</button>';
- show(h);ov.querySelectorAll('canvas.cvp').forEach(c=>preview(c,c.dataset.m))}
+  return '<button class="'+(sel?'sel':'')+'" data-a="skin" data-i="'+i+'"><i style="background:'+(s.gold?'linear-gradient(#fff2b0,#ffd36b,#c58a12)':s.c)+'"></i>'+(sel?'✓':own?'':'🪙 '+s.p)+'</button>'}).join('')+'</div>';
+ show(h,BACK());ov.querySelectorAll('canvas.cvp').forEach(c=>preview(c,c.dataset.m))}
 function countryScreen(){st='menu';
  show('<h2>'+T.country+'</h2><div class="grid2 grid3">'+COUNTRIES.map(c=>'<button class="lv'+(c===CC?' sel':'')+'" data-a="cc" data-i="'+c+'"><span class="ic">'+flag(c)+'</span><small style="min-height:0">'+cname(c)+'</small></button>').join('')+'</div>'+
  '<h3>'+T.lang+'</h3><div class="row2 wrap">'+LANGS.map(l=>'<button class="cta alt" data-a="lang" data-i="'+l+'"'+(l===LG?' style="border-color:#34e0ae"':'')+'>'+LNAME[l]+'</button>').join('')+'</div>'+
- rulesBox()+'<button class="cta alt" data-a="menu">← '+T.back+'</button>')}
-function introScreen(i){st='intro';lvIdx=i;const l=i<0?{t:null}:LV[i];
+ rulesBox(1),BACK(),1)}
+function introScreen(i){st='intro';$('flash').style.opacity=0;lvIdx=i;const l=i<0?{t:null}:LV[i];
  if(i<0)CF={endless:1,g:.12,sky:'day',vm:3.2};else CF=l;
  reset(CF);hudMode();drawHearts();hud();
  const tg=l.t?tagT(l.t):null;
  show('<h2>'+(i<0?'♾ '+T.endless:l.ic+' '+T.lvl+' '+(i+1)+' · '+tg[0])+'</h2>'+
   (i<0?'<p>'+T.sub+'</p>':'<p><b>'+T.goal.replace('{n}',l.n)+'</b></p><p>'+tg[1]+'</p>')+
-  (i<=0?'<ul><li>'+T.h1+'</li><li>'+T.h2+'</li><li>'+T.h3+'</li></ul>':'')+rulesBox()+
-  '<button class="cta" data-a="go">'+T.go+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button>')}
+  '<details class="rules"'+(i===0&&!won(0)&&innerHeight>520?' open':'')+'><summary>🎮 '+T.howto+'</summary><ul><li>'+T.h1+'</li><li>'+T.h2+'</li><li>'+T.h3+'</li></ul></details>'+rulesBox(),
+  '<button class="cta alt" data-a="menu">☰ '+T.menu+'</button><button class="cta" data-a="go">'+T.go+'</button>')}
 function hudMode(){const inGame=st==='play'||st==='pause'||st==='intro'||st==='won'||st==='lost';
  $('lvname').textContent=inGame?(lvIdx<0?'♾ '+T.endless:T.lvl+' '+(lvIdx+1)):'Rulemo Game';
  $('coins').textContent='🪙 '+SV.coins;$('hearts').style.visibility=inGame?'visible':'hidden';$('pauseb').style.visibility=inGame?'visible':'hidden';$('sc').style.display=inGame?'block':'none';$('tip').style.display=inGame?'block':'none';$('prog').style.visibility=inGame&&lvIdx>=0?'visible':'hidden'}
 function begin(){hide();st='play';audioInit();if(AC&&AC.state==='suspended')AC.resume();say(T.t_start);hud()}
 function finish(win,msg){
- if(st!=='play')return;audioUpd();
+ if(st!=='play')return;
  if(win){st='won';const mist=3-hearts,ratio=playTime?safeTime/playTime:0;let s=1;if(mist<=1)s=2;if(mist===0&&ratio>=.6)s=3;
   const old=SV.stars[lvIdx]||0;let bonus=0;if(s>old){bonus=10*(s-old);SV.stars[lvIdx]=s;SV.coins+=bonus}save();beep(660,.15,'sine',.08);setTimeout(()=>beep(990,.25,'sine',.08),150);
-  const hasNext=lvIdx<LV.length-1;
-  show('<h2>🎉 '+T.done+'</h2><div class="stars">'+[1,2,3].map(i=>'<span class="'+(i<=s?'on':'')+'">★</span>').join('')+'</div>'+
-   '<p>'+T.score+': <b>'+Math.floor(score)+'</b> · 🪙 +'+(runCoins+bonus)+(bonus?' ('+T.bonus+' +'+bonus+')':'')+'</p><p>'+T.mist+': '+mist+' · '+T.safe+': '+Math.round(ratio*100)+'%</p>'+
-   (hasNext?'<button class="cta" data-a="next">'+T.next+' →</button>':'')+'<div class="row2"><button class="cta alt" data-a="retry">↻ '+T.retry+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button></div>')}
+  const hasNext=lvIdx<LV.length-1,got=checkAch();
+  endT=setTimeout(()=>{show('<h2>🎉 '+T.done+'</h2><div class="stars">'+[1,2,3].map(i=>'<span class="'+(i<=s?'on':'')+'">★</span>').join('')+'</div>'+
+   '<p>'+T.score+': <b>'+Math.floor(score)+'</b> · 🪙 +'+(runCoins+bonus)+(bonus?' ('+T.bonus+' +'+bonus+')':'')+'</p><p>'+T.mist+': '+mist+' · '+T.safe+': '+Math.round(ratio*100)+'%</p><p>✨ '+T.pstarts+': '+perfRun+'</p>'+got.map(x=>'<p style="color:#34e0ae;font-weight:800">'+x+'</p>').join(''),
+   '<button class="cta alt" data-a="retry">↻ '+T.retry+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button>'+(hasNext?'<button class="cta" style="flex-basis:100%" data-a="next">'+T.next+' →</button>':''));confetti()},700)}
  else{st='lost';let nb=false;if(lvIdx<0){if(score>SV.best){SV.best=Math.floor(score);nb=true}}save();
-  show('<h2>💥 '+(lvIdx<0?T.over:T.failed)+'</h2><p>'+(msg||'')+'</p>'+(lvIdx<0?'<div class="stars" style="color:#fff;font-size:44px">'+Math.floor(score)+'</div><p>'+(nb?'🏆 ':'')+T.best+': '+SV.best+'</p>':'')+
-   '<p>🪙 +'+runCoins+'</p><button class="cta" data-a="retry">↻ '+T.retry+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button>')}
+  endT=setTimeout(()=>show('<h2>💥 '+(lvIdx<0?T.over:T.failed)+'</h2><p>'+(msg||'')+'</p>'+(lvIdx<0?'<div class="stars" style="color:#fff;font-size:44px">'+Math.floor(score)+'</div><p>'+(nb?'🏆 ':'')+T.best+': '+SV.best+'</p>':'')+'<p>🪙 +'+runCoins+'</p>',
+   '<button class="cta alt" data-a="menu">☰ '+T.menu+'</button><button class="cta" data-a="retry">↻ '+T.retry+'</button>'),1000)}
 }
-function pause(){if(st==='play'){st='pause';show('<h2>⏸ '+T.paused+'</h2><button class="cta" data-a="resume">▶ '+T.resume+'</button><div class="row2"><button class="cta alt" data-a="retry">↻ '+T.retry+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button></div>')}}
+function pause(){if(st==='play'){st='pause';show('<h2>⏸ '+T.paused+'</h2>','<button class="cta alt" data-a="retry">↻ '+T.retry+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button><button class="cta" style="flex-basis:100%" data-a="resume">▶ '+T.resume+'</button>')}}
 function applyStatic(){['lc','lb','lg'].forEach((id,i)=>$(id).textContent=[T.clutch,T.brake,T.gas][i]);$('handb').textContent='🅿 '+T.hand;$('startb').textContent=T.start}
 function setLang(l){LG=l;T=Object.assign({},TX.en,TX[l]);document.documentElement.lang=l;applyStatic()}
 function setCountry(c){CC=c;SV.country=c;RL=Object.assign({},RULES_DEF,RULES[c]);if(!SV.langManual&&LC[c])setLang(LC[c]);save()}
-function act(a,raw){const i=+raw;audioInit();
- if(a==='cont')introScreen(nextLevel());
+function act(a,raw){const i=+raw;audioInit();if(a!=='lock')clearTimeout(endT);
+ if(a==='gift'){if(SV.gift!==today()){SV.gift=today();SV.coins+=25;save();chime();menuScreen();confetti()}}
+ else if(a==='ach')achScreen();
+ else if(a==='cont')introScreen(nextLevel());
  else if(a==='levels')levelsScreen();
  else if(a==='menu'){lvIdx=-1;CF=LV[2];reset(CF);menuScreen()}
  else if(a==='garage')garageScreen();
@@ -801,6 +866,11 @@ function act(a,raw){const i=+raw;audioInit();
 ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset.i)});
 $('menub').onclick=()=>{if(st==='play')pause();else if(st!=='menu'){act('menu')}};
 $('pauseb').onclick=pause;
+const de=document.documentElement,fsReq=de.requestFullscreen||de.webkitRequestFullscreen,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function goFull(){if(fsReq&&!fsOn())try{const p=fsReq.call(de);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+if(!fsReq)$('fsb').style.display='none';
+$('fsb').onclick=()=>{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFull()};
+ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&['go','cont','endless','lvl'].includes(b.dataset.a)&&matchMedia('(pointer:coarse)').matches)goFull()});
 
 function bindPedal(el,key){
  const set=e=>{const r=el.getBoundingClientRect();inp[key]=clamp(((r.bottom-e.clientY)/r.height-.08)/.84,0,1)};
@@ -825,7 +895,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;const k=KM[e.code];if(k){kb[k]
  else if(e.code==='Space'||e.code==='Enter'){if(st==='play')startEngine();else if(st==='intro')begin();e.preventDefault()}
  else if(e.code==='KeyR'&&(st==='play'||st==='lost'||st==='won'))act('retry')});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)kb[k]=0});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(og)og.gain.value=0;if(silent)silent.pause();if(AC)AC.suspend()}else if(AC)AC.resume()});
 applyStatic();
 
 /* ================= loop ================= */
@@ -835,6 +905,7 @@ let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!W||!H)resize();
  if(st==='play')tick(dt);else if(st!=='pause')pedals(dt);
+ audioUpd();
  render(dt);gauge();ui();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.__g={get P(){return P},get van(){return van},get limo(){return limo},get st(){return st},get CF(){return CF},get hearts(){return hearts},get passed(){return passed},get score(){return score},get crossings(){return crossings},get lights(){return lights},get time(){return time},get RL(){return RL},LV,inp,kb,SV,act,shiftTo,startEngine,toggleHand,stopDist,phys,setCountry,MODELS};
