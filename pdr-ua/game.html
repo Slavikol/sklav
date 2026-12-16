@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rulemo Game — hill-start driving game</title>
-<meta name="description" content="Rulemo Game: free manual-transmission driving game. Hill starts, clutch, handbrake, safe distance, rain, snow and night. 8 levels, stars, coins and car skins.">
+<meta name="description" content="Rulemo Game: free manual-transmission driving game. 30 levels of hill starts, clutch, handbrake, pedestrians, rain, snow and night. Country-specific traffic rules, cars, stars and coins.">
 <meta name="theme-color" content="#0a1124">
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
 <style>
@@ -42,26 +42,35 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gr u{position:absolute;left:4px;right:4px;height:46px;border-radius:50%;background:radial-gradient(#4a5a96,#232e5a);border:2px solid #9db4ff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;text-decoration:none;transition:top .12s;pointer-events:none}
 #gr.shake u{animation:sh .25s}
 @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,9,22,.82);padding:14px;z-index:5;touch-action:pan-y}
-#ov .card{background:#121c3d;border:1px solid #2c3e78;border-radius:22px;padding:20px 18px;width:100%;max-width:420px;max-height:96%;overflow:auto;text-align:center}
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,9,22,.82);padding:12px;z-index:5;touch-action:pan-y}
+#ov .card{background:#121c3d;border:1px solid #2c3e78;border-radius:22px;padding:18px 16px;width:100%;max-width:430px;max-height:97%;overflow:auto;text-align:center;-webkit-overflow-scrolling:touch}
 #ov h1{margin:0 0 4px;font-size:26px}#ov h2{margin:0 0 6px;font-size:21px}#ov p{margin:6px 0;color:#b9c6ee}
+#ov h3{margin:14px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#9db4ff;text-align:left}
 .logo2{font-size:34px;font-weight:900;letter-spacing:-.5px;background:linear-gradient(90deg,#6ea0ff,#c084fc,#34e0ae);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
-.mrow{display:flex;gap:8px;justify-content:center;margin:10px 0;font-weight:800;color:#ffd36b}
-#ov ul{text-align:left;margin:10px 0;padding-left:18px;color:#c9d5f7;font-size:14px}
+.mrow{display:flex;gap:10px;justify-content:center;margin:10px 0;font-weight:800;color:#ffd36b}
+#ov ul{text-align:left;margin:8px 0;padding-left:18px;color:#c9d5f7;font-size:13.5px}
 .cta{display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:800;font-size:17px;font-family:inherit}
 .cta.alt{background:#1a2756;border:1px solid #34478a;font-size:15px;padding:11px;color:#dfe8ff}
 .cta2{display:block;margin-top:12px;color:#9db4ff;text-decoration:none;font-size:14px}
 .keys{font-size:12px;color:#7d8bb5;margin-top:10px}
 .stars{font-size:38px;letter-spacing:4px;color:#33405f;margin:4px 0}.stars .on{color:#ffd36b;text-shadow:0 0 14px #ffb300}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-.lv{border:1px solid #2c3e78;background:#16224b;border-radius:16px;padding:10px 8px;color:#eef2fb;font-family:inherit;text-align:center}
-.lv b{display:block;font-size:12px;color:#9db4ff}.lv .ic{font-size:26px}.lv small{display:block;font-size:12px;color:#c9d5f7;min-height:30px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+.grid3{grid-template-columns:1fr 1fr 1fr}
+.lv{border:1px solid #2c3e78;background:#16224b;border-radius:16px;padding:9px 6px;color:#eef2fb;font-family:inherit;text-align:center}
+.lv b{display:block;font-size:12px;color:#9db4ff}.lv .ic{font-size:24px}.lv small{display:block;font-size:12px;color:#c9d5f7;min-height:30px}
 .lv .st{color:#33405f;letter-spacing:2px}.lv .st .on{color:#ffd36b}
-.lv.lock{opacity:.4}
-.sk{display:flex;align-items:center;gap:10px;border:1px solid #2c3e78;background:#16224b;border-radius:14px;padding:8px 10px;margin-top:8px;color:#eef2fb;font-family:inherit;width:100%;font-size:14px;font-weight:700}
-.sk i{width:44px;height:22px;border-radius:8px 12px 6px 6px;display:block;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
-.sk span{flex:1;text-align:left}.sk.sel{border-color:#34e0ae;background:#123a3a}
-.row2{display:flex;gap:8px}.row2 .cta{margin-top:12px}
+.lv.lock{opacity:.4}.lv.sel{border-color:#34e0ae;background:#123a3a}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid #34478a;background:#16224b;color:#eef2fb;border-radius:20px;padding:6px 12px;font-family:inherit;font-weight:700;font-size:13px;margin-top:8px}
+.sk{display:flex;align-items:center;gap:10px;border:1px solid #2c3e78;background:#16224b;border-radius:14px;padding:6px 10px;margin-top:8px;color:#eef2fb;font-family:inherit;width:100%;font-size:13px;font-weight:700;text-align:left}
+.sk canvas{width:104px;height:48px;flex:0 0 auto}
+.sk span{flex:1}.sk.sel{border-color:#34e0ae;background:#123a3a}
+.bar{display:flex;align-items:center;gap:6px;font-size:10px;color:#9db4ff;font-weight:600;margin-top:2px}.bar u{display:block;width:60px;height:5px;border-radius:3px;background:#22305f;text-decoration:none}.bar u i{display:block;height:5px;border-radius:3px;background:#34e0ae}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw button{border:2px solid #2c3e78;background:#16224b;border-radius:14px;padding:8px 4px;color:#eef2fb;font-family:inherit;font-size:11px;font-weight:700}
+.sw button.sel{border-color:#34e0ae}.sw i{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 4px;border:2px solid rgba(255,255,255,.35)}
+.rules{text-align:left;background:#0f1936;border:1px solid #2a3c75;border-radius:14px;padding:8px 12px;margin-top:10px}
+.rules b{font-size:13px;color:#9db4ff}.rules ul{margin:4px 0;font-size:12.5px;padding-left:16px}.rules small{display:block;color:#7d8bb5;font-size:11px}
+.row2{display:flex;gap:8px}.row2 .cta{margin-top:12px}.wrap{flex-wrap:wrap}.wrap .cta{width:auto;flex:1;min-width:30%;margin-top:6px;padding:9px 6px;font-size:13px}
 </style></head><body>
 <div id="app">
  <div id="hud"><button id="menub" aria-label="menu">☰</button><span id="lvname"></span><span class="sp"></span><span id="coins">🪙 0</span><span id="hearts"></span><button id="pauseb" aria-label="pause">⏸</button><button id="mute" aria-label="sound">🔊</button></div>
@@ -85,108 +94,179 @@ en:{play:'Play',continue:'Continue',levels:'Levels',endless:'Endless mode',garag
  goal:'Pass {n} traffic lights',done:'Level complete!',failed:'Level failed',use:'Select',sel:'Selected',buy:'Buy',need:'Not enough coins',go:"Let's go!",combo:'Combo',mist:'Mistakes',safe:'Safe distance',bonus:'Star bonus',
  home:'Back to the driving tests',score:'Score',best:'Best',start:'START',hand:'Handbrake',clutch:'Clutch',brake:'Brake',gas:'Gas',
  sub:"Don't stall. Don't roll back. Keep your distance.",
- h1:'Clutch down → 1st gear → START the engine.',h2:'Rev to about 2000 rpm, release the clutch slowly until the car bites, then release the handbrake.',h3:'Follow the van at 2–5 m. Stop at red lights. Collect coins!',
+ h1:'Clutch down → 1st gear → START the engine.',h2:'Rev to about 2000 rpm, release the clutch slowly until the car bites, then release the handbrake.',h3:'Follow the car ahead at 2–5 m. Stop at red lights. Collect coins!',
  keys:'Keys: Z clutch · X brake · C gas · ↑↓ gear · H handbrake · Space start · P pause',
- crashF:'You hit the car ahead.',crashB:'You rolled back into the car behind.',hearts:'Too many mistakes.',over:'Game over',
- stall:'STALLED!',grind:'Clutch first!',red:'RED LIGHT!',
+ crashF:'You hit the car ahead.',crashB:'You rolled back into the car behind.',crashFr:'The car ahead rolled back into you — keep a bigger gap!',hearts:'Too many mistakes.',over:'Game over',
+ stall:'STALLED!',grind:'Clutch first!',red:'RED LIGHT!',f_ped:'YIELD!',f_block:"DON'T BLOCK!",
  t_start:'Engine is off. Press the clutch and tap START.',t_clutch:'Press the clutch fully, then tap START.',t_gear:'Clutch down, select 1st gear.',t_wait:'Red light. Keep the handbrake on and the clutch down.',
  t_go:'Green! Rev ~2000 rpm, ease the clutch up to the bite, then release the handbrake.',t_roll:'Rolling back! Brake or handbrake now!',t_close:'Too close to the car ahead — brake!',t_follow:'Keep a safe gap (2–5 m). Stop at red lights.',t_grind:'Press the clutch fully before changing gear.',
  t_up:'Revs are high — clutch, shift up!',t_hurry:'Hurry up — the traffic is moving!',
- tag_day:'Sunny day|Learn the basics on a gentle slope.',tag_night:'Night|Dark road — watch the gap to the van.',tag_rain:'Rain|Wet road: the brakes are weaker.',tag_rush:'Rush hour|Stop-and-go traffic, a tailgater behind you.',
- tag_steep:'Steep hill 18%|Gravity pulls hard — use more gas and the handbrake.',tag_snow:'Snow|Slippery: weak brakes and less grip.',tag_climb:'Long climb|Faster traffic — you will need 2nd gear.',tag_pass:'Mountain pass 20%|Night, snow and a steep slope. Good luck!'},
+ t_ped:'Pedestrian on the crossing — stop before it!',t_pedw:'A pedestrian is waiting — let them cross.',t_ry:'Red + amber: get ready — find the bite point, but do not move yet.',t_fg:'Flashing green — amber is next, be ready to stop.',
+ r_title:'Rules: {c}',r_ry:'Red + amber shows before green — it still means stop. Get ready to start.',r_fg:'A flashing green warns that amber is coming — be ready to stop.',r_ped_wait:'Let pedestrians who are waiting to cross go first.',r_ped_on:'Stop for pedestrians on the crossing.',r_block:'Never stop on a pedestrian crossing.',r_mph:'Speeds are shown in mph.',r_left:'Traffic drives on the left.',r_note:'Simplified for the game — always follow your official traffic rules.',
+ country:'Country',lang:'Language',cars:'Cars',colors:'Colors',
+ car_pick:'Pickup',car_hatch:'Hatchback',car_sedan:'Sedan',car_sport:'Sports car',car_suv:'SUV',car_mini:'Mini',s_pow:'Power',s_grip:'Brakes',s_size:'Size',
+ ch1:'First gears',ch2:'City traffic',ch3:'Pedestrians',ch4:'Steep & slippery',ch5:'Mixed conditions',ch6:'Masters',
+ tag_day:'Sunny day|Learn the basics on a gentle slope.',tag_dusk:'Dusk|Low light — headlights on. Same skills, less visibility.',tag_night:'Night|Dark road — watch the gap to the car ahead.',tag_rain:'Rain|Wet road: the brakes are weaker.',tag_fog:'Fog|Poor visibility — lights and signs appear late.',
+ tag_rush:'Rush hour|Stop-and-go traffic and an impatient driver behind you.',tag_stall:'Stalling driver|The driver behind you stalls and rolls back — expect surprises.',tag_roll:'Rolling van|The vehicle ahead rolls back when it starts. Keep a big gap!',tag_truck:'Heavy traffic|Slow buses and trucks ahead, a driver who rolls back behind.',
+ tag_zebra:'Zebra crossing|Stop before the crossing and let pedestrians cross.',tag_lead:'First in line|No car ahead. Start on green and watch for pedestrians.',tag_school:'School run|Groups of children cross — be patient.',
+ tag_steep:'Steep hill|Gravity pulls hard — use more gas and the handbrake.',tag_snow:'Snow|Slippery: weak brakes and less grip.',tag_ice:'Ice|Very slippery. Smooth clutch, gentle gas, early braking.',tag_climb:'Long climb|Faster traffic — you will need 2nd gear.',
+ tag_pass:'Mountain pass|Night, snow and a very steep slope. Good luck!',tag_storm:'Storm|Heavy weather and chaos on the road. Stay calm.',tag_final:'Grand finale|Everything at once. Show what you have learned!'},
 uk:{play:'Грати',continue:'Продовжити',levels:'Рівні',endless:'Нескінченний режим',garage:'Гараж',lvl:'Рівень',coins:'Монети',locked:'Спершу пройди попередній рівень',back:'Назад',next:'Наступний рівень',retry:'Ще раз',menu:'Меню',resume:'Продовжити',paused:'Пауза',
  goal:'Проїдь {n} світлофорів',done:'Рівень пройдено!',failed:'Рівень провалено',use:'Обрати',sel:'Обрано',buy:'Купити',need:'Не вистачає монет',go:'Поїхали!',combo:'Комбо',mist:'Помилки',safe:'Безпечна дистанція',bonus:'Бонус за зірки',
  home:'Назад до тестів ПДР',score:'Рахунок',best:'Рекорд',start:'СТАРТ',hand:'Ручник',clutch:'Зчеплення',brake:'Гальмо',gas:'Газ',
  sub:'Не глуши. Не відкочуйся. Тримай дистанцію.',
- h1:'Зчеплення в підлогу → 1-ша передача → СТАРТ двигуна.',h2:'Дай ~2000 об/хв, повільно відпускай зчеплення до «схоплювання», тоді відпусти ручник.',h3:'Їдь за фургоном на відстані 2–5 м. На червоне — стій. Збирай монети!',
+ h1:'Зчеплення в підлогу → 1-ша передача → СТАРТ двигуна.',h2:'Дай ~2000 об/хв, повільно відпускай зчеплення до «схоплювання», тоді відпусти ручник.',h3:'Їдь за авто попереду на відстані 2–5 м. На червоне — стій. Збирай монети!',
  keys:'Клавіші: Z зчеплення · X гальмо · C газ · ↑↓ передача · H ручник · Пробіл старт · P пауза',
- crashF:'Ти врізався в авто попереду.',crashB:'Ти відкотився в авто позаду.',hearts:'Забагато помилок.',over:'Кінець гри',
- stall:'ЗАГЛУХ!',grind:'Спершу зчеплення!',red:'ЧЕРВОНЕ!',
+ crashF:'Ти врізався в авто попереду.',crashB:'Ти відкотився в авто позаду.',crashFr:'Авто попереду відкотилось на тебе — тримай більшу дистанцію!',hearts:'Забагато помилок.',over:'Кінець гри',
+ stall:'ЗАГЛУХ!',grind:'Спершу зчеплення!',red:'ЧЕРВОНЕ!',f_ped:'ПРОПУСТИ!',f_block:'НЕ БЛОКУЙ!',
  t_start:'Двигун вимкнений. Натисни зчеплення й тисни СТАРТ.',t_clutch:'Натисни зчеплення до кінця, потім СТАРТ.',t_gear:'Зчеплення в підлогу, увімкни 1-шу передачу.',t_wait:'Червоне світло. Тримай ручник і зчеплення.',
  t_go:'Зелене! Дай ~2000 об/хв, плавно відпускай зчеплення до схоплювання, потім відпусти ручник.',t_roll:'Відкочуєшся! Гальмо або ручник!',t_close:'Занадто близько до авто попереду — гальмуй!',t_follow:'Тримай безпечну дистанцію (2–5 м). На червоне — стій.',t_grind:'Перед перемиканням до кінця натисни зчеплення.',
  t_up:'Великі оберти — зчеплення й вище передача!',t_hurry:'Рухайся — потік їде!',
- tag_day:'Сонячний день|Основи на пологому підйомі.',tag_night:'Ніч|Темна дорога — стеж за дистанцією до фургона.',tag_rain:'Дощ|Мокра дорога: гальма слабші.',tag_rush:'Година пік|Їде-стоїть, позаду «тисне» авто.',
- tag_steep:'Крутий підйом 18%|Авто сильно тягне назад — більше газу й ручник.',tag_snow:'Сніг|Слизько: слабкі гальма, менше зчеплення.',tag_climb:'Довгий підйом|Швидший потік — знадобиться 2-га передача.',tag_pass:'Гірський перевал 20%|Ніч, сніг і крутий схил. Успіхів!'},
+ t_ped:'Пішохід на переході — зупинись перед ним!',t_pedw:'Пішохід чекає — дай йому перейти.',t_ry:'Червоний + жовтий: готуйся — знайди точку схоплювання, але ще не рушай.',t_fg:'Миготливий зелений — далі жовтий, будь готовий зупинитись.',
+ r_title:'Правила: {c}',r_ry:'Перед зеленим вмикається червоний із жовтим — це ще «стій». Готуйся рушати.',r_fg:'Миготливий зелений попереджає про жовтий — будь готовий зупинитись.',r_ped_wait:'Пропускай і тих пішоходів, що чекають, щоб перейти.',r_ped_on:'Зупиняйся перед пішоходами, що вже на переході.',r_block:'Ніколи не зупиняйся на пішохідному переході.',r_mph:'Швидкість показано в милях на годину.',r_left:'Рух лівосторонній.',r_note:'Спрощено для гри — завжди дотримуйся чинних правил своєї країни.',
+ country:'Країна',lang:'Мова',cars:'Авто',colors:'Кольори',
+ car_pick:'Пікап',car_hatch:'Хетчбек',car_sedan:'Седан',car_sport:'Спорткар',car_suv:'Позашляховик',car_mini:'Міні',s_pow:'Потужність',s_grip:'Гальма',s_size:'Розмір',
+ ch1:'Перші передачі',ch2:'Міський рух',ch3:'Пішоходи',ch4:'Круто й слизько',ch5:'Змішані умови',ch6:'Майстри',
+ tag_day:'Сонячний день|Основи на пологому підйомі.',tag_dusk:'Сутінки|Мало світла — фари ввімкнені. Ті самі навички.',tag_night:'Ніч|Темна дорога — стеж за дистанцією до авто попереду.',tag_rain:'Дощ|Мокра дорога: гальма слабші.',tag_fog:'Туман|Погана видимість — світлофори й знаки видно пізно.',
+ tag_rush:'Година пік|Їде-стоїть, позаду нетерплячий водій.',tag_stall:'Водій заглухає|Водій позаду глухне й відкочується — чекай сюрпризів.',tag_roll:'Відкат попереду|Авто попереду відкочується на старті. Тримай велику дистанцію!',tag_truck:'Щільний рух|Повільні автобуси й вантажівки, позаду водій, що відкочується.',
+ tag_zebra:'Зебра|Зупинись перед переходом і пропусти пішоходів.',tag_lead:'Перший у черзі|Попереду нікого. Рушай на зелене й дивись на перехід.',tag_school:'Діти до школи|Групи дітей переходять дорогу — май терпіння.',
+ tag_steep:'Крутий підйом|Авто сильно тягне назад — більше газу й ручник.',tag_snow:'Сніг|Слизько: слабкі гальма, менше зчеплення.',tag_ice:'Ожеледиця|Дуже слизько. Плавне зчеплення, м’який газ, гальмуй раніше.',tag_climb:'Довгий підйом|Швидший потік — знадобиться 2-га передача.',
+ tag_pass:'Гірський перевал|Ніч, сніг і дуже крутий схил. Успіхів!',tag_storm:'Буря|Негода й хаос на дорозі. Зберігай спокій.',tag_final:'Великий фінал|Усе одразу. Покажи, чого навчився!'},
 de:{play:'Spielen',continue:'Weiter',levels:'Level',endless:'Endlos-Modus',garage:'Garage',lvl:'Level',coins:'Münzen',locked:'Schließe zuerst das vorige Level ab',back:'Zurück',next:'Nächstes Level',retry:'Nochmal',menu:'Menü',resume:'Weiter',paused:'Pause',
  goal:'Passiere {n} Ampeln',done:'Level geschafft!',failed:'Level verloren',use:'Wählen',sel:'Gewählt',buy:'Kaufen',need:'Zu wenig Münzen',go:'Los geht’s!',combo:'Combo',mist:'Fehler',safe:'Sicherer Abstand',bonus:'Sternebonus',
  home:'Zurück zu den Theorietests',score:'Punkte',best:'Rekord',start:'START',hand:'Handbremse',clutch:'Kupplung',brake:'Bremse',gas:'Gas',
  sub:'Nicht abwürgen. Nicht zurückrollen. Abstand halten.',
- h1:'Kupplung treten → 1. Gang → Motor STARTEN.',h2:'Ca. 2000 U/min geben, Kupplung langsam kommen lassen, dann die Handbremse lösen.',h3:'Fahre 2–5 m hinter dem Transporter. Bei Rot halten. Sammle Münzen!',
+ h1:'Kupplung treten → 1. Gang → Motor STARTEN.',h2:'Ca. 2000 U/min geben, Kupplung langsam kommen lassen, dann die Handbremse lösen.',h3:'Fahre 2–5 m hinter dem Vordermann. Bei Rot halten. Sammle Münzen!',
  keys:'Tasten: Z Kupplung · X Bremse · C Gas · ↑↓ Gang · H Handbremse · Leertaste Start · P Pause',
- crashF:'Du bist auf das Auto vor dir aufgefahren.',crashB:'Du bist ins Auto hinter dir zurückgerollt.',hearts:'Zu viele Fehler.',over:'Spiel vorbei',
- stall:'ABGEWÜRGT!',grind:'Erst kuppeln!',red:'ROT!',
+ crashF:'Du bist auf das Auto vor dir aufgefahren.',crashB:'Du bist ins Auto hinter dir zurückgerollt.',crashFr:'Das Auto vor dir ist zurückgerollt — halte mehr Abstand!',hearts:'Zu viele Fehler.',over:'Spiel vorbei',
+ stall:'ABGEWÜRGT!',grind:'Erst kuppeln!',red:'ROT!',f_ped:'VORRANG GEBEN!',f_block:'NICHT BLOCKIEREN!',
  t_start:'Motor aus. Kupplung treten und START tippen.',t_clutch:'Kupplung ganz durchtreten, dann START.',t_gear:'Kupplung treten, 1. Gang einlegen.',t_wait:'Rotes Licht. Handbremse angezogen und Kupplung getreten lassen.',
  t_go:'Grün! Ca. 2000 U/min, Kupplung langsam bis zum Schleifpunkt, dann Handbremse lösen.',t_roll:'Du rollst zurück! Bremse oder Handbremse!',t_close:'Zu nah am Vordermann — bremsen!',t_follow:'Sicheren Abstand halten (2–5 m). Bei Rot anhalten.',t_grind:'Vor dem Schalten die Kupplung ganz treten.',
  t_up:'Hohe Drehzahl — kuppeln und hochschalten!',t_hurry:'Los — der Verkehr rollt!',
- tag_day:'Sonniger Tag|Grundlagen an einer leichten Steigung.',tag_night:'Nacht|Dunkle Straße — achte auf den Abstand zum Transporter.',tag_rain:'Regen|Nasse Straße: schwächere Bremsen.',tag_rush:'Stoßverkehr|Stop-and-go, ein Drängler hinter dir.',
- tag_steep:'Steile Steigung 18%|Starker Zug nach hinten — mehr Gas und Handbremse.',tag_snow:'Schnee|Glatt: schwache Bremsen, weniger Grip.',tag_climb:'Lange Steigung|Schnellerer Verkehr — du brauchst den 2. Gang.',tag_pass:'Bergpass 20%|Nacht, Schnee und steile Strecke. Viel Glück!'},
+ t_ped:'Fußgänger auf dem Überweg — vorher anhalten!',t_pedw:'Ein Fußgänger wartet — lass ihn queren.',t_ry:'Rot + Gelb: bereitmachen — Schleifpunkt finden, aber noch nicht losfahren.',t_fg:'Grün blinkt — gleich Gelb, sei bereit anzuhalten.',
+ r_title:'Regeln: {c}',r_ry:'Vor Grün leuchten Rot und Gelb gemeinsam — es heißt noch Halt. Mach dich zum Anfahren bereit.',r_fg:'Grünes Blinken warnt vor Gelb — sei bereit anzuhalten.',r_ped_wait:'Lass auch wartende Fußgänger, die queren wollen, zuerst gehen.',r_ped_on:'Halte vor Fußgängern auf dem Überweg an.',r_block:'Halte niemals auf dem Fußgängerüberweg.',r_mph:'Geschwindigkeiten in mph.',r_left:'Es herrscht Linksverkehr.',r_note:'Fürs Spiel vereinfacht — beachte stets die amtlichen Verkehrsregeln.',
+ country:'Land',lang:'Sprache',cars:'Autos',colors:'Farben',
+ car_pick:'Pick-up',car_hatch:'Kompaktwagen',car_sedan:'Limousine',car_sport:'Sportwagen',car_suv:'SUV',car_mini:'Kleinstwagen',s_pow:'Leistung',s_grip:'Bremsen',s_size:'Größe',
+ ch1:'Erste Gänge',ch2:'Stadtverkehr',ch3:'Fußgänger',ch4:'Steil & glatt',ch5:'Gemischte Bedingungen',ch6:'Meister',
+ tag_day:'Sonniger Tag|Grundlagen an einer leichten Steigung.',tag_dusk:'Dämmerung|Wenig Licht — Scheinwerfer an. Gleiche Technik.',tag_night:'Nacht|Dunkle Straße — achte auf den Abstand zum Vordermann.',tag_rain:'Regen|Nasse Straße: schwächere Bremsen.',tag_fog:'Nebel|Schlechte Sicht — Ampeln und Schilder tauchen spät auf.',
+ tag_rush:'Stoßverkehr|Stop-and-go und ein ungeduldiger Fahrer hinter dir.',tag_stall:'Abwürgender Fahrer|Der Fahrer hinter dir würgt ab und rollt zurück — rechne mit Überraschungen.',tag_roll:'Rollender Vordermann|Das Fahrzeug vor dir rollt beim Anfahren zurück. Großen Abstand halten!',tag_truck:'Dichter Verkehr|Langsame Busse und Lkw vorn, hinten ein Fahrer, der zurückrollt.',
+ tag_zebra:'Zebrastreifen|Vor dem Zebrastreifen halten und Fußgänger queren lassen.',tag_lead:'Erster in der Schlange|Kein Auto vor dir. Bei Grün anfahren und auf Fußgänger achten.',tag_school:'Schulweg|Kindergruppen queren — hab Geduld.',
+ tag_steep:'Steile Steigung|Starker Zug nach hinten — mehr Gas und Handbremse.',tag_snow:'Schnee|Glatt: schwache Bremsen, weniger Grip.',tag_ice:'Glatteis|Sehr glatt. Weich kuppeln, sanft Gas geben, früh bremsen.',tag_climb:'Lange Steigung|Schnellerer Verkehr — du brauchst den 2. Gang.',
+ tag_pass:'Bergpass|Nacht, Schnee und sehr steile Strecke. Viel Glück!',tag_storm:'Sturm|Unwetter und Chaos auf der Straße. Ruhe bewahren.',tag_final:'Großes Finale|Alles auf einmal. Zeig, was du gelernt hast!'},
 fr:{play:'Jouer',continue:'Continuer',levels:'Niveaux',endless:'Mode infini',garage:'Garage',lvl:'Niveau',coins:'Pièces',locked:'Terminez d’abord le niveau précédent',back:'Retour',next:'Niveau suivant',retry:'Rejouer',menu:'Menu',resume:'Reprendre',paused:'Pause',
  goal:'Passez {n} feux',done:'Niveau réussi !',failed:'Niveau raté',use:'Choisir',sel:'Choisi',buy:'Acheter',need:'Pas assez de pièces',go:'C’est parti !',combo:'Combo',mist:'Erreurs',safe:'Distance de sécurité',bonus:'Bonus étoiles',
  home:'Retour aux tests du code',score:'Score',best:'Record',start:'DÉMARRER',hand:'Frein à main',clutch:'Embrayage',brake:'Frein',gas:'Gaz',
  sub:'Ne calez pas. Ne reculez pas. Gardez vos distances.',
- h1:'Embrayage enfoncé → 1ʳᵉ → DÉMARRER le moteur.',h2:'Montez à ~2000 tr/min, relâchez doucement l’embrayage jusqu’au point de patinage, puis desserrez le frein à main.',h3:'Suivez la camionnette à 2–5 m. Arrêt au feu rouge. Ramassez les pièces !',
+ h1:'Embrayage enfoncé → 1ʳᵉ → DÉMARRER le moteur.',h2:'Montez à ~2000 tr/min, relâchez doucement l’embrayage jusqu’au point de patinage, puis desserrez le frein à main.',h3:'Suivez le véhicule devant à 2–5 m. Arrêt au feu rouge. Ramassez les pièces !',
  keys:'Touches : Z embrayage · X frein · C gaz · ↑↓ vitesse · H frein à main · Espace démarrer · P pause',
- crashF:'Vous avez percuté la voiture devant.',crashB:'Vous avez reculé dans la voiture derrière.',hearts:'Trop d’erreurs.',over:'Partie terminée',
- stall:'CALÉ !',grind:'Embrayez d’abord !',red:'FEU ROUGE !',
+ crashF:'Vous avez percuté la voiture devant.',crashB:'Vous avez reculé dans la voiture derrière.',crashFr:'La voiture devant a reculé sur vous — gardez plus de distance !',hearts:'Trop d’erreurs.',over:'Partie terminée',
+ stall:'CALÉ !',grind:'Embrayez d’abord !',red:'FEU ROUGE !',f_ped:'CÉDEZ !',f_block:'NE BLOQUEZ PAS !',
  t_start:'Moteur coupé. Appuyez sur l’embrayage puis DÉMARRER.',t_clutch:'Enfoncez l’embrayage à fond, puis DÉMARRER.',t_gear:'Embrayage enfoncé, passez la 1ʳᵉ.',t_wait:'Feu rouge. Gardez le frein à main et l’embrayage.',
  t_go:'Vert ! ~2000 tr/min, relâchez l’embrayage jusqu’au point de patinage, puis le frein à main.',t_roll:'Vous reculez ! Frein ou frein à main !',t_close:'Trop près de la voiture devant — freinez !',t_follow:'Gardez une distance de sécurité (2–5 m). Arrêt au rouge.',t_grind:'Enfoncez l’embrayage à fond avant de changer de vitesse.',
  t_up:'Régime élevé — embrayez, passez la vitesse supérieure !',t_hurry:'Avancez — le trafic roule !',
- tag_day:'Journée ensoleillée|Les bases sur une pente douce.',tag_night:'Nuit|Route sombre — surveillez la distance avec la camionnette.',tag_rain:'Pluie|Route mouillée : freins moins efficaces.',tag_rush:'Heure de pointe|Circulation en accordéon, un collé-serré derrière vous.',
- tag_steep:'Forte pente 18 %|Ça tire fort en arrière — plus de gaz et le frein à main.',tag_snow:'Neige|Glissant : freins faibles, moins d’adhérence.',tag_climb:'Longue montée|Trafic plus rapide — il faudra la 2ᵉ.',tag_pass:'Col de montagne 20 %|Nuit, neige et pente raide. Bonne chance !'},
+ t_ped:'Piéton sur le passage — arrêtez-vous avant !',t_pedw:'Un piéton attend — laissez-le traverser.',t_ry:'Rouge + orange : préparez-vous — trouvez le point de patinage, sans bouger.',t_fg:'Vert clignotant — l’orange arrive, soyez prêt à vous arrêter.',
+ r_title:'Règles : {c}',r_ry:'Le rouge et l’orange s’allument ensemble avant le vert — c’est encore l’arrêt. Préparez-vous à démarrer.',r_fg:'Le vert clignotant annonce l’orange — soyez prêt à vous arrêter.',r_ped_wait:'Laissez passer aussi les piétons qui s’apprêtent à traverser.',r_ped_on:'Arrêtez-vous devant les piétons engagés sur le passage.',r_block:'Ne vous arrêtez jamais sur un passage piéton.',r_mph:'Vitesses affichées en mph.',r_left:'La circulation se fait à gauche.',r_note:'Simplifié pour le jeu — respectez toujours le code de la route officiel.',
+ country:'Pays',lang:'Langue',cars:'Voitures',colors:'Couleurs',
+ car_pick:'Pick-up',car_hatch:'Compacte',car_sedan:'Berline',car_sport:'Sportive',car_suv:'SUV',car_mini:'Mini',s_pow:'Puissance',s_grip:'Freinage',s_size:'Taille',
+ ch1:'Premières vitesses',ch2:'Circulation urbaine',ch3:'Piétons',ch4:'Pentes et verglas',ch5:'Conditions mixtes',ch6:'Maîtres',
+ tag_day:'Journée ensoleillée|Les bases sur une pente douce.',tag_dusk:'Crépuscule|Peu de lumière — phares allumés. Mêmes gestes.',tag_night:'Nuit|Route sombre — surveillez la distance avec la voiture devant.',tag_rain:'Pluie|Route mouillée : freins moins efficaces.',tag_fog:'Brouillard|Mauvaise visibilité — feux et panneaux apparaissent tard.',
+ tag_rush:'Heure de pointe|Circulation en accordéon et un conducteur pressé derrière vous.',tag_stall:'Conducteur qui cale|Le conducteur derrière cale et recule — attendez-vous à des surprises.',tag_roll:'Véhicule qui recule|Le véhicule devant recule au démarrage. Gardez une grande distance !',tag_truck:'Trafic dense|Bus et camions lents devant, un conducteur qui recule derrière.',
+ tag_zebra:'Passage piéton|Arrêtez-vous avant le passage et laissez traverser les piétons.',tag_lead:'Premier de la file|Personne devant. Démarrez au vert et surveillez le passage.',tag_school:'Sortie d’école|Des groupes d’enfants traversent — soyez patient.',
+ tag_steep:'Forte pente|Ça tire fort en arrière — plus de gaz et le frein à main.',tag_snow:'Neige|Glissant : freins faibles, moins d’adhérence.',tag_ice:'Verglas|Très glissant. Embrayage doux, gaz léger, freinez tôt.',tag_climb:'Longue montée|Trafic plus rapide — il faudra la 2ᵉ.',
+ tag_pass:'Col de montagne|Nuit, neige et pente très raide. Bonne chance !',tag_storm:'Tempête|Mauvais temps et chaos sur la route. Gardez votre calme.',tag_final:'Grande finale|Tout en même temps. Montrez ce que vous avez appris !'},
 es:{play:'Jugar',continue:'Continuar',levels:'Niveles',endless:'Modo infinito',garage:'Garaje',lvl:'Nivel',coins:'Monedas',locked:'Termina antes el nivel anterior',back:'Atrás',next:'Siguiente nivel',retry:'Reintentar',menu:'Menú',resume:'Reanudar',paused:'Pausa',
  goal:'Pasa {n} semáforos',done:'¡Nivel completado!',failed:'Nivel fallido',use:'Elegir',sel:'Elegido',buy:'Comprar',need:'Monedas insuficientes',go:'¡Vamos!',combo:'Combo',mist:'Errores',safe:'Distancia segura',bonus:'Bonus de estrellas',
  home:'Volver a los tests',score:'Puntos',best:'Récord',start:'ARRANCAR',hand:'Freno de mano',clutch:'Embrague',brake:'Freno',gas:'Gas',
  sub:'No calar. No retroceder. Mantén la distancia.',
- h1:'Embrague a fondo → 1ª marcha → ARRANCAR el motor.',h2:'Sube a ~2000 rpm, suelta el embrague despacio hasta el punto de mordida y luego suelta el freno de mano.',h3:'Sigue a la furgoneta a 2–5 m. Para en rojo. ¡Recoge monedas!',
+ h1:'Embrague a fondo → 1ª marcha → ARRANCAR el motor.',h2:'Sube a ~2000 rpm, suelta el embrague despacio hasta el punto de mordida y luego suelta el freno de mano.',h3:'Sigue al vehículo de delante a 2–5 m. Para en rojo. ¡Recoge monedas!',
  keys:'Teclas: Z embrague · X freno · C gas · ↑↓ marcha · H freno de mano · Espacio arrancar · P pausa',
- crashF:'Has chocado con el coche de delante.',crashB:'Has retrocedido contra el coche de detrás.',hearts:'Demasiados errores.',over:'Fin del juego',
- stall:'¡CALADO!',grind:'¡Primero el embrague!',red:'¡ROJO!',
+ crashF:'Has chocado con el coche de delante.',crashB:'Has retrocedido contra el coche de detrás.',crashFr:'El coche de delante retrocedió contra ti — ¡deja más distancia!',hearts:'Demasiados errores.',over:'Fin del juego',
+ stall:'¡CALADO!',grind:'¡Primero el embrague!',red:'¡ROJO!',f_ped:'¡CEDE!',f_block:'¡NO BLOQUEES!',
  t_start:'Motor apagado. Pisa el embrague y pulsa ARRANCAR.',t_clutch:'Pisa el embrague a fondo y pulsa ARRANCAR.',t_gear:'Embrague pisado, mete la 1ª.',t_wait:'Semáforo en rojo. Mantén el freno de mano y el embrague.',
  t_go:'¡Verde! ~2000 rpm, suelta el embrague hasta morder y luego el freno de mano.',t_roll:'¡Retrocedes! ¡Freno o freno de mano!',t_close:'Demasiado cerca del coche de delante — ¡frena!',t_follow:'Mantén la distancia de seguridad (2–5 m). Para en rojo.',t_grind:'Pisa el embrague a fondo antes de cambiar de marcha.',
  t_up:'Muchas revoluciones — ¡embrague y sube de marcha!',t_hurry:'¡Avanza — el tráfico se mueve!',
- tag_day:'Día soleado|Lo básico en una cuesta suave.',tag_night:'Noche|Carretera oscura — vigila la distancia con la furgoneta.',tag_rain:'Lluvia|Calzada mojada: los frenos son más débiles.',tag_rush:'Hora punta|Tráfico lento y un coche pegado detrás.',
- tag_steep:'Cuesta empinada 18 %|Tira mucho hacia atrás — más gas y freno de mano.',tag_snow:'Nieve|Resbaladizo: frenos débiles y menos agarre.',tag_climb:'Subida larga|Tráfico más rápido — necesitarás la 2ª.',tag_pass:'Puerto de montaña 20 %|Noche, nieve y mucha pendiente. ¡Suerte!'},
+ t_ped:'Peatón en el paso — ¡detente antes!',t_pedw:'Un peatón espera — déjalo cruzar.',t_ry:'Rojo + ámbar: prepárate — busca el punto de mordida, pero aún no avances.',t_fg:'Verde intermitente — viene el ámbar, prepárate para parar.',
+ r_title:'Reglas: {c}',r_ry:'Antes del verde se encienden rojo y ámbar a la vez — aún significa parar. Prepárate para arrancar.',r_fg:'El verde intermitente avisa de que viene el ámbar — prepárate para parar.',r_ped_wait:'Deja pasar también a los peatones que esperan para cruzar.',r_ped_on:'Detente ante los peatones que ya están en el paso.',r_block:'Nunca te detengas sobre un paso de peatones.',r_mph:'Velocidades en mph.',r_left:'Se circula por la izquierda.',r_note:'Simplificado para el juego — sigue siempre las normas de tráfico oficiales.',
+ country:'País',lang:'Idioma',cars:'Coches',colors:'Colores',
+ car_pick:'Pick-up',car_hatch:'Compacto',car_sedan:'Berlina',car_sport:'Deportivo',car_suv:'SUV',car_mini:'Mini',s_pow:'Potencia',s_grip:'Frenos',s_size:'Tamaño',
+ ch1:'Primeras marchas',ch2:'Tráfico urbano',ch3:'Peatones',ch4:'Empinado y resbaladizo',ch5:'Condiciones mixtas',ch6:'Maestros',
+ tag_day:'Día soleado|Lo básico en una cuesta suave.',tag_dusk:'Anochecer|Poca luz — luces encendidas. Mismas técnicas.',tag_night:'Noche|Carretera oscura — vigila la distancia con el coche de delante.',tag_rain:'Lluvia|Calzada mojada: los frenos son más débiles.',tag_fog:'Niebla|Poca visibilidad — semáforos y señales aparecen tarde.',
+ tag_rush:'Hora punta|Tráfico lento y un conductor impaciente detrás.',tag_stall:'Conductor que cala|El conductor de atrás cala y retrocede — espera sorpresas.',tag_roll:'Vehículo que retrocede|El vehículo de delante retrocede al arrancar. ¡Deja mucha distancia!',tag_truck:'Tráfico denso|Autobuses y camiones lentos delante y un conductor que retrocede detrás.',
+ tag_zebra:'Paso de peatones|Detente antes del paso y deja cruzar a los peatones.',tag_lead:'Primero de la fila|Nadie delante. Arranca en verde y vigila el paso.',tag_school:'Entrada al colegio|Grupos de niños cruzan — ten paciencia.',
+ tag_steep:'Cuesta empinada|Tira mucho hacia atrás — más gas y freno de mano.',tag_snow:'Nieve|Resbaladizo: frenos débiles y menos agarre.',tag_ice:'Hielo|Muy resbaladizo. Embrague suave, gas ligero, frena pronto.',tag_climb:'Subida larga|Tráfico más rápido — necesitarás la 2ª.',
+ tag_pass:'Puerto de montaña|Noche, nieve y una pendiente muy fuerte. ¡Suerte!',tag_storm:'Tormenta|Mal tiempo y caos en la carretera. Mantén la calma.',tag_final:'Gran final|Todo a la vez. ¡Demuestra lo que has aprendido!'},
 pl:{play:'Graj',continue:'Kontynuuj',levels:'Poziomy',endless:'Tryb bez końca',garage:'Garaż',lvl:'Poziom',coins:'Monety',locked:'Najpierw ukończ poprzedni poziom',back:'Wstecz',next:'Następny poziom',retry:'Jeszcze raz',menu:'Menu',resume:'Wznów',paused:'Pauza',
  goal:'Przejedź {n} świateł',done:'Poziom ukończony!',failed:'Poziom nieudany',use:'Wybierz',sel:'Wybrano',buy:'Kup',need:'Za mało monet',go:'Jedziemy!',combo:'Combo',mist:'Błędy',safe:'Bezpieczny odstęp',bonus:'Premia za gwiazdki',
  home:'Wróć do testów',score:'Wynik',best:'Rekord',start:'START',hand:'Ręczny',clutch:'Sprzęgło',brake:'Hamulec',gas:'Gaz',
  sub:'Nie zgaś silnika. Nie cofaj. Trzymaj odstęp.',
- h1:'Sprzęgło wciśnięte → 1. bieg → URUCHOM silnik.',h2:'Daj ok. 2000 obr./min, powoli puszczaj sprzęgło do punktu chwytania, potem zwolnij hamulec ręczny.',h3:'Jedź za furgonetką w odstępie 2–5 m. Na czerwonym stój. Zbieraj monety!',
+ h1:'Sprzęgło wciśnięte → 1. bieg → URUCHOM silnik.',h2:'Daj ok. 2000 obr./min, powoli puszczaj sprzęgło do punktu chwytania, potem zwolnij hamulec ręczny.',h3:'Jedź za pojazdem z przodu w odstępie 2–5 m. Na czerwonym stój. Zbieraj monety!',
  keys:'Klawisze: Z sprzęgło · X hamulec · C gaz · ↑↓ bieg · H ręczny · Spacja start · P pauza',
- crashF:'Uderzyłeś w auto z przodu.',crashB:'Cofnąłeś się w auto z tyłu.',hearts:'Za dużo błędów.',over:'Koniec gry',
- stall:'ZGASŁ!',grind:'Najpierw sprzęgło!',red:'CZERWONE!',
+ crashF:'Uderzyłeś w auto z przodu.',crashB:'Cofnąłeś się w auto z tyłu.',crashFr:'Auto z przodu cofnęło się na ciebie — trzymaj większy odstęp!',hearts:'Za dużo błędów.',over:'Koniec gry',
+ stall:'ZGASŁ!',grind:'Najpierw sprzęgło!',red:'CZERWONE!',f_ped:'USTĄP!',f_block:'NIE BLOKUJ!',
  t_start:'Silnik wyłączony. Wciśnij sprzęgło i dotknij START.',t_clutch:'Wciśnij sprzęgło do końca, potem START.',t_gear:'Sprzęgło wciśnięte, wrzuć 1. bieg.',t_wait:'Czerwone światło. Trzymaj ręczny i sprzęgło.',
  t_go:'Zielone! Ok. 2000 obr./min, puszczaj sprzęgło do punktu chwytania, potem ręczny.',t_roll:'Cofasz! Hamulec lub ręczny!',t_close:'Za blisko auta z przodu — hamuj!',t_follow:'Trzymaj bezpieczny odstęp (2–5 m). Na czerwonym stój.',t_grind:'Przed zmianą biegu wciśnij sprzęgło do końca.',
  t_up:'Wysokie obroty — sprzęgło i wyższy bieg!',t_hurry:'Jedź — ruch płynie!',
- tag_day:'Słoneczny dzień|Podstawy na łagodnym wzniesieniu.',tag_night:'Noc|Ciemna droga — pilnuj odstępu do furgonetki.',tag_rain:'Deszcz|Mokra droga: słabsze hamulce.',tag_rush:'Godziny szczytu|Korek i auto siedzące na zderzaku.',
- tag_steep:'Stromy podjazd 18%|Mocno ściąga w tył — więcej gazu i ręczny.',tag_snow:'Śnieg|Ślisko: słabe hamulce, mniejsza przyczepność.',tag_climb:'Długi podjazd|Szybszy ruch — przyda się 2. bieg.',tag_pass:'Przełęcz 20%|Noc, śnieg i stromy stok. Powodzenia!'}
+ t_ped:'Pieszy na przejściu — zatrzymaj się przed nim!',t_pedw:'Pieszy czeka — pozwól mu przejść.',t_ry:'Czerwone + żółte: przygotuj się — znajdź punkt chwytania, ale jeszcze nie rusz.',t_fg:'Migające zielone — zaraz żółte, bądź gotów się zatrzymać.',
+ r_title:'Przepisy: {c}',r_ry:'Przed zielonym zapala się czerwone z żółtym — to jeszcze „stój”. Przygotuj się do ruszenia.',r_fg:'Migające zielone ostrzega przed żółtym — bądź gotów zatrzymać się.',r_ped_wait:'Przepuszczaj też pieszych, którzy czekają, by przejść.',r_ped_on:'Zatrzymaj się przed pieszymi na przejściu.',r_block:'Nigdy nie zatrzymuj się na przejściu dla pieszych.',r_mph:'Prędkość w mph.',r_left:'Ruch lewostronny.',r_note:'Uproszczone na potrzeby gry — zawsze przestrzegaj oficjalnych przepisów.',
+ country:'Kraj',lang:'Język',cars:'Auta',colors:'Kolory',
+ car_pick:'Pickup',car_hatch:'Hatchback',car_sedan:'Sedan',car_sport:'Sportowe',car_suv:'SUV',car_mini:'Mini',s_pow:'Moc',s_grip:'Hamulce',s_size:'Rozmiar',
+ ch1:'Pierwsze biegi',ch2:'Ruch miejski',ch3:'Piesi',ch4:'Stromo i ślisko',ch5:'Mieszane warunki',ch6:'Mistrzowie',
+ tag_day:'Słoneczny dzień|Podstawy na łagodnym wzniesieniu.',tag_dusk:'Zmierzch|Mało światła — włącz światła. Te same umiejętności.',tag_night:'Noc|Ciemna droga — pilnuj odstępu do auta z przodu.',tag_rain:'Deszcz|Mokra droga: słabsze hamulce.',tag_fog:'Mgła|Słaba widoczność — światła i znaki widać późno.',
+ tag_rush:'Godziny szczytu|Korek i niecierpliwy kierowca z tyłu.',tag_stall:'Gasnący kierowca|Kierowca z tyłu gaśnie i się cofa — spodziewaj się niespodzianek.',tag_roll:'Cofające auto|Pojazd z przodu cofa się przy ruszaniu. Trzymaj duży odstęp!',tag_truck:'Gęsty ruch|Wolne autobusy i ciężarówki z przodu, z tyłu kierowca, który się cofa.',
+ tag_zebra:'Przejście dla pieszych|Zatrzymaj się przed przejściem i przepuść pieszych.',tag_lead:'Pierwszy w kolejce|Nikogo przed tobą. Ruszaj na zielonym i patrz na przejście.',tag_school:'Droga do szkoły|Grupy dzieci przechodzą — bądź cierpliwy.',
+ tag_steep:'Stromy podjazd|Mocno ściąga w tył — więcej gazu i ręczny.',tag_snow:'Śnieg|Ślisko: słabe hamulce, mniejsza przyczepność.',tag_ice:'Gołoledź|Bardzo ślisko. Płynne sprzęgło, łagodny gaz, hamuj wcześnie.',tag_climb:'Długi podjazd|Szybszy ruch — przyda się 2. bieg.',
+ tag_pass:'Przełęcz|Noc, śnieg i bardzo stromy stok. Powodzenia!',tag_storm:'Burza|Fatalna pogoda i chaos na drodze. Zachowaj spokój.',tag_final:'Wielki finał|Wszystko naraz. Pokaż, czego się nauczyłeś!'}
 };
-const LC={ua:'uk',de:'de',at:'de',ch:'de',fr:'fr',be:'fr',es:'es',pl:'pl'};
-function pickLang(){const q=new URLSearchParams(location.search).get('lang');if(q&&TX[q])return q;
- let c=null;try{c=JSON.parse(localStorage.getItem('pdr_country'))}catch(e){c=localStorage.getItem('pdr_country')}
- if(c&&LC[c])return LC[c];if(c)return 'en';
- const n=(navigator.language||'en').slice(0,2).toLowerCase();return TX[n]?n:'en'}
-const LG=pickLang(),T=Object.assign({},TX.en,TX[LG]);document.documentElement.lang=LG;
+const LANGS=['en','uk','de','fr','es','pl'],LNAME={en:'English',uk:'Українська',de:'Deutsch',fr:'Français',es:'Español',pl:'Polski'};
+const LC={ua:'uk',de:'de',at:'de',ch:'de',fr:'fr',be:'fr',es:'es',pl:'pl',gb:'en',us:'en',ie:'en'};
 const $=id=>document.getElementById(id);
-const tagT=k=>T['tag_'+k].split('|');
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+/* ================= country rules =================
+ ry  = red+amber shown before green      (Wikipedia, "Variations in traffic light operation")
+ fg  = flashing green before amber       (AT, HR, EE stated explicitly there)
+ ped = 'intent': must also let WAITING pedestrians cross (DE, FR, SE, NL, CH - checked against the site's verified question packs);
+       'on': only pedestrians already on the crossing (penalised in the game; every country requires this)
+ Countries not listed keep the safe defaults. */
+const RULES_DEF={ry:0,fg:0,ped:'on',u:'kmh',ft:0,left:0,hill:'eu',pedS:'eu',sig:'eu'};
+const RULES={ua:{ry:1},de:{ry:1,ped:'intent'},fr:{ped:'intent'},it:{},es:{},pl:{ry:1},gb:{ry:1,u:'mph',left:1,pedS:'beacon'},us:{u:'mph',ft:1,hill:'us',pedS:'us',sig:'us'},nl:{ped:'intent'},cs:{ry:1},ro:{},pt:{},at:{ry:1,fg:1},ch:{ry:1,ped:'intent'},be:{},se:{ry:1,ped:'intent'},no:{ry:1},dk:{ry:1},fi:{ry:1},ie:{left:1,pedS:'beacon'},gr:{},hu:{ry:1},sk:{ry:1},bg:{ry:1},hr:{ry:1,fg:1},lt:{ry:1},lv:{ry:1},ee:{ry:1,fg:1},si:{ry:1},md:{ry:1}};
+const COUNTRIES=Object.keys(RULES);
+const ISO={cs:'CZ',gb:'GB'};
+const iso=c=>ISO[c]||c.toUpperCase();
+const flag=c=>String.fromCodePoint(...iso(c).split('').map(x=>127397+x.charCodeAt(0)));
+function cname(c){try{return new Intl.DisplayNames([LG],{type:'region'}).of(iso(c))}catch(e){return iso(c)}}
 
 /* ================= save ================= */
 const SV=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('rulemo_game_v1'))||{}}catch(e){}
- d.stars=d.stars||{};d.coins=d.coins||0;d.skin=d.skin||0;d.owned=d.owned||[0];
+ d.stars=d.stars||{};d.coins=d.coins||0;d.skin=d.skin||0;d.owned=d.owned||[0];d.model=d.model||0;d.ownedM=d.ownedM||[0];
  d.best=d.best||+localStorage.getItem('rulemo_hill_best')||0;
  if(d.mute===undefined)d.mute=localStorage.getItem('rulemo_hill_mute')==='1';return d})();
 const save=()=>{try{localStorage.setItem('rulemo_game_v1',JSON.stringify(SV))}catch(e){}};
 
+/* ---- country & language ---- */
+function initCountry(){
+ if(SV.country&&RULES[SV.country])return SV.country;
+ let c=null;try{c=JSON.parse(localStorage.getItem('pdr_country'))}catch(e){c=localStorage.getItem('pdr_country')}
+ if(c==='cz')c='cs';if(c&&RULES[c])return c;
+ const r=((navigator.language||'').split('-')[1]||'').toLowerCase();if(r==='cz')return 'cs';if(RULES[r])return r;return 'gb'}
+let CC=initCountry();
+function initLang(){const q=new URLSearchParams(location.search).get('lang');if(q&&TX[q])return q;if(SV.lang&&TX[SV.lang])return SV.lang;if(LC[CC])return LC[CC];
+ const n=(navigator.language||'en').slice(0,2).toLowerCase();return TX[n]?n:'en'}
+let LG=initLang(),T=Object.assign({},TX.en,TX[LG]);document.documentElement.lang=LG;
+let RL=Object.assign({},RULES_DEF,RULES[CC]);
+const tagT=k=>T['tag_'+k].split('|');
+
 /* ================= physics (tested headless) ================= */
 //<<PHYS
 const GEARK=[0,2.2,4.2,6.4];
-const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 function bite(c){let e=clamp((0.74-c)/0.46,0,1);return e*e*(3-2*e)}
 function phys(S,dt,ev){
  const k=GEARK[S.gear],e=S.gear?bite(S.clutch):0,rpmW=k?S.v/k*1000:0;
  let a=-S.grav-0.04*S.v;
  if(S.eng){
   const tgt=900+S.gas*5600,slip=S.rpm-rpmW;
-  S.rpm+=((tgt-S.rpm)*3-e*slip*6)*dt;
+  S.rpm+=((tgt-S.rpm)*3*S.rev-e*slip*6)*dt;
   if(S.rpm>6500)S.rpm=6500;
   a+=e*slip*0.0022*S.dmul;
   if(S.gear&&e>0.3&&S.rpm<480){S.eng=false;ev&&ev('stall')}
@@ -201,44 +281,128 @@ function phys(S,dt,ev){
 }
 //PHYS>>
 
-/* ================= levels & skins ================= */
-const LEN={limo:5.6,pick:4.4,van:4.7};
-const LV=[
- {g:.06,sky:'day',n:3,vm:2.8,t:'day',ic:'☀️'},
- {g:.09,sky:'night',n:4,vm:3.2,t:'night',ic:'🌙'},
- {g:.10,sky:'rain',pr:'rain',n:5,vm:3.4,bm:.65,t:'rain',ic:'🌧'},
- {g:.10,sky:'day',n:6,vm:3.8,hes:1,imp:1,tight:1,t:'rush',ic:'🚦'},
- {g:.18,sky:'dusk',n:5,vm:3.4,t:'steep',ic:'⛰'},
- {g:.12,sky:'snow',pr:'snow',n:6,vm:3.6,bm:.5,dm:.85,t:'snow',ic:'❄️'},
- {g:.14,sky:'dusk',n:7,vm:6.5,sp:70,t:'climb',ic:'🛣'},
- {g:.20,sky:'night',pr:'snow',n:9,vm:4.5,bm:.55,dm:.9,hes:1,imp:1,sp:55,t:'pass',ic:'🏔'}];
+/* ================= cars ================= */
+const CARS={
+ pick:{len:4.4,bh:.7,ch:.5,c:[.48,.57,.82,.9],wr:.36,bed:1},
+ hatch:{len:3.9,bh:.62,ch:.5,c:[.16,.28,.76,.9],wr:.34},
+ sedan:{len:4.6,bh:.62,ch:.45,c:[.2,.33,.72,.86],wr:.35},
+ sport:{len:4.3,bh:.5,ch:.36,c:[.3,.46,.7,.88],wr:.33},
+ suv:{len:4.7,bh:.85,ch:.5,c:[.1,.2,.82,.93],wr:.42},
+ mini:{len:3.3,bh:.62,ch:.58,c:[.12,.24,.78,.9],wr:.32},
+ taxi:{len:4.5,bh:.62,ch:.45,c:[.2,.33,.72,.86],wr:.35},
+ van:{len:4.7,bh:1.35,wr:.36},limo:{len:5.6,bh:.62,wr:.36},bus:{len:9.2,bh:2.2,wr:.5},truck:{len:7.2,bh:2.2,wr:.5}};
+// player models: pw = engine power, gr = brakes/grip, rev = how fast revs respond, p = price
+const MODELS=[{id:'pick',pw:1,gr:1,rev:1,p:0},{id:'mini',pw:.85,gr:.95,rev:1.1,p:40},{id:'hatch',pw:1,gr:1.05,rev:1.1,p:80},{id:'sedan',pw:1.05,gr:1.05,rev:1,p:120},{id:'suv',pw:.95,gr:1.2,rev:.9,p:180},{id:'sport',pw:1.35,gr:1.15,rev:1.7,p:300}];
 const SKINS=[{c:'#2fd0bd',p:0},{c:'#ef4444',p:30},{c:'#facc15',p:30},{c:'#ec4899',p:50},{c:'#a855f7',p:60},{c:'#f8fafc',p:60},{c:'#fb923c',p:90},{c:'#ffd36b',p:150,gold:1}];
-const ENDLESS_W=[{sky:'day'},{sky:'night'},{sky:'rain',pr:'rain',bm:.65},{sky:'dusk'},{sky:'snow',pr:'snow',bm:.5,dm:.85}];
-const SKY={day:['#4f9dff','#d3ecff'],dusk:['#241f5e','#ff9a6b'],night:['#050a1c','#14224a'],rain:['#37425c','#6d7a94'],snow:['#8da1c4','#e1e9f6']};
-const BLD={day:'#8fa9d3',dusk:'#241f4f',night:'#0b1330',rain:'#4c5873',snow:'#a2b2cf'};
-const GROUND={day:'#5a6389',dusk:'#3a3a63',night:'#2b3350',rain:'#2f3852',snow:'#6e7899'};
-const RED0=10,YEL=1.5;
+const TRAFFIC_COL=['#e9edf7','#c9d1e6','#d96b6b','#6b8fd9','#8dd9a0','#d9c76b','#9a9aa8','#b58ad9'];
+// vehicle ahead
+const FKIND={van:{len:4.7,acc:1.7,vm:1},bus:{len:9.2,acc:1,vm:.85},truck:{len:7.2,acc:1.1,vm:.9},taxi:{len:4.5,acc:2,vm:1.05},mini:{len:3.3,acc:1.8,vm:1}};
+// driver behind (personalities)
+const PERS={calm:{g0:1.2,dec:4},tailgater:{g0:.7,dec:6,hon:1},laggard:{g0:3,dec:4},staller:{g0:1.2,dec:4},roller:{g0:1.2,dec:4},brakelate:{g0:1.0,dec:8}};
+const RKIND={calm:['sedan','limo','hatch'],tailgater:['truck','suv'],laggard:['mini','hatch'],staller:['hatch','mini'],roller:['sedan','suv'],brakelate:['sport','suv']};
+
+/* ================= levels ================= */
+const LV=[
+ // chapter 1 — first gears
+ {g:.05,sky:'day',n:3,vm:2.6,t:'day',ic:'☀️'},
+ {g:.07,sky:'dusk',n:4,vm:3,t:'dusk',ic:'🌇'},
+ {g:.09,sky:'night',n:4,vm:3.2,t:'night',ic:'🌙'},
+ {g:.09,sky:'rain',pr:'rain',n:5,vm:3.3,bm:.65,t:'rain',ic:'🌧'},
+ {g:.08,sky:'fog',n:5,vm:3,rear:['calm','laggard'],t:'fog',ic:'🌫'},
+ // chapter 2 — city traffic
+ {g:.10,sky:'day',n:6,vm:3.8,hes:1,tight:1,bike:1,rear:['tailgater'],front:['taxi','van'],t:'rush',ic:'🚦'},
+ {g:.10,sky:'day',n:6,vm:3.4,rear:['staller'],t:'stall',ic:'💨'},
+ {g:.12,sky:'dusk',n:6,vm:3.4,froll:1,rear:['calm'],t:'roll',ic:'↩️'},
+ {g:.10,sky:'night',n:7,vm:3.8,hes:1,tight:1,bike:1,rear:['brakelate','tailgater'],front:['taxi'],t:'rush',ic:'🌃'},
+ {g:.10,sky:'day',n:6,vm:3,front:['bus','truck'],rear:['roller'],bike:1,t:'truck',ic:'🚚'},
+ // chapter 3 — pedestrians
+ {g:.06,sky:'day',n:4,vm:2.8,zebra:1,t:'zebra',ic:'🚸'},
+ {g:.08,sky:'rain',pr:'rain',n:5,vm:3,bm:.65,zebra:1,t:'zebra',ic:'🌧'},
+ {g:.07,sky:'day',n:4,vm:3,lead:1,zebra:1,rear:['calm','tailgater'],t:'lead',ic:'🥇'},
+ {g:.07,sky:'day',n:5,vm:2.8,zebra:2,school:1,t:'school',ic:'🎒'},
+ {g:.09,sky:'night',n:5,vm:3,lead:1,zebra:2,rear:['tailgater'],t:'lead',ic:'🌃'},
+ // chapter 4 — steep & slippery
+ {g:.15,sky:'dusk',n:5,vm:3.2,t:'steep',ic:'⛰'},
+ {g:.18,sky:'rain',pr:'rain',n:5,vm:3.2,bm:.65,t:'steep',ic:'⛰'},
+ {g:.10,sky:'snow',pr:'snow',n:6,vm:3.4,bm:.5,dm:.85,t:'snow',ic:'❄️'},
+ {g:.16,sky:'night',pr:'snow',n:6,vm:3.4,bm:.5,dm:.85,froll:1,t:'snow',ic:'❄️'},
+ {g:.12,sky:'fog',pr:'snow',n:6,vm:3,bm:.4,dm:.8,t:'ice',ic:'🧊'},
+ // chapter 5 — mixed conditions
+ {g:.14,sky:'dusk',n:7,vm:6.5,sp:70,t:'climb',ic:'🛣'},
+ {g:.11,sky:'rain',pr:'rain',n:7,vm:3.6,bm:.65,zebra:1,hes:1,tight:1,bike:1,rear:['tailgater','brakelate'],t:'rush',ic:'🌧'},
+ {g:.12,sky:'night',n:6,vm:3.2,lead:1,zebra:2,rear:['tailgater'],t:'lead',ic:'🥇'},
+ {g:.12,sky:'snow',pr:'snow',n:6,vm:3.2,bm:.5,dm:.85,zebra:1,hes:1,t:'snow',ic:'❄️'},
+ {g:.20,sky:'night',pr:'snow',n:9,vm:4.5,bm:.55,dm:.9,hes:1,sp:55,rear:['roller','tailgater'],t:'pass',ic:'🏔'},
+ // chapter 6 — masters
+ {g:.22,sky:'dusk',n:6,vm:3.4,froll:1,rear:['roller'],t:'steep',ic:'⛰'},
+ {g:.12,sky:'fog',n:7,vm:3.2,lead:1,zebra:2,rear:['tailgater','brakelate'],t:'storm',ic:'🌫'},
+ {g:.14,sky:'night',pr:'rain',n:8,vm:4,bm:.55,zebra:2,hes:1,bike:1,rear:['staller','tailgater'],t:'storm',ic:'⛈'},
+ {g:.20,sky:'night',pr:'snow',n:8,vm:3.4,bm:.45,dm:.85,lead:1,zebra:2,rear:['roller','tailgater'],t:'ice',ic:'🧊'},
+ {g:.22,sky:'night',pr:'snow',n:12,vm:5,bm:.45,dm:.85,zebra:2,hes:1,froll:1,bike:1,sp:55,rear:['tailgater','staller','roller','brakelate'],front:['van','bus','taxi'],t:'final',ic:'🏆'}];
+const ENDLESS_W=[{sky:'day'},{sky:'night'},{sky:'rain',pr:'rain',bm:.65,zebra:1},{sky:'dusk',zebra:1},{sky:'snow',pr:'snow',bm:.5,dm:.85},{sky:'fog'}];
+const SKY={day:['#4f9dff','#d3ecff'],dusk:['#241f5e','#ff9a6b'],night:['#050a1c','#14224a'],rain:['#37425c','#6d7a94'],snow:['#8da1c4','#e1e9f6'],fog:['#8a95a8','#cfd6e0']};
+const BLD={day:'#8fa9d3',dusk:'#241f4f',night:'#0b1330',rain:'#4c5873',snow:'#a2b2cf',fog:'#a6b0c0'};
+const GROUND={day:'#5a6389',dusk:'#3a3a63',night:'#2b3350',rain:'#2f3852',snow:'#6e7899',fog:'#59627a'};
+const RED0=10,YEL=1.5,RYT=1.5,FGT=3,ROADW=6.4;
 const isDark=s=>s==='night'||s==='dusk'||s==='rain';
 
 /* ================= state ================= */
-let st='menu',CF=LV[1],P,van,limo,lights,coinsL,time,hearts,passed,score,combo,safeT,safeTime,playTime,lastX,impT,hornT,lvIdx=-1,runCoins=0;
+let st='menu',CF=LV[2],P,van,limo,bike,bikeT,lights,coinsL,crossings,time,hearts,passed,score,combo,safeT,safeTime,playTime,lastX,impT,hornT,lvIdx=-1,runCoins=0;
 let shake=0,flashT=0,hes=0,hesCd=8,parts=[],ANG=Math.atan(.1),endlessW=0;
 const inp={clutch:null,brake:null,gas:null},kb={clutch:0,brake:0,gas:0};
 
-function applyCfg(c){CF=c;ANG=Math.atan(c.g);P.grav=9.81*Math.sin(ANG);P.bmul=c.bm||1;P.dmul=c.dm||1}
+function applyCfg(c){CF=c;ANG=Math.atan(c.g);const M=MODELS[SV.model]||MODELS[0];
+ P.grav=9.81*Math.sin(ANG);P.bmul=(c.bm||1)*M.gr;P.dmul=(c.dm||1)*M.pw;P.rev=M.rev}
 function reset(c){
- P={x:0,v:0,rpm:0,gear:0,clutch:0,brake:0,gas:0,hand:true,eng:false,grav:1.2,bmul:1,dmul:1,src:{clutch:false,brake:false,gas:false}};
+ const M=MODELS[SV.model]||MODELS[0];
+ P={x:0,v:0,rpm:0,gear:0,clutch:0,brake:0,gas:0,hand:true,eng:false,grav:1.2,bmul:1,dmul:1,rev:1,len:CARS[M.id].len,src:{clutch:false,brake:false,gas:false}};
  applyCfg(c);
- limo={x:-LEN.pick-(c.tight?1.0:1.8),v:0,len:LEN.limo,br:false};
- van={x:3.2+LEN.van,v:0,len:LEN.van,br:true};
- lights=[];coinsL=[];time=0;hearts=3;passed=0;score=0;combo=1;safeT=0;safeTime=0;playTime=0;lastX=0;impT=0;hornT=0;hes=0;hesCd=8;parts=[];runCoins=0;endlessW=0;
+ lights=[];coinsL=[];crossings=[];time=0;hearts=3;passed=0;score=0;combo=1;safeT=0;safeTime=0;playTime=0;impT=0;hornT=0;hes=0;hesCd=8;parts=[];runCoins=0;endlessW=0;bike=null;bikeT=rnd(10,20);
  for(let i=0;i<4;i++)addLight();
+ if(c.lead)P.x=lights[0].xs-1.2;
+ lastX=P.x;
+ const fk=pick(c.front||['van']),FS=FKIND[fk];
+ van={on:!c.lead,kind:fk,len:FS.len,acc:FS.acc,vm:FS.vm,x:P.x+3.2+FS.len,v:0,br:true,rb:0,armed:true,col:fk==='taxi'?'#ffd33d':pick(TRAFFIC_COL)};
+ const pr=pick(c.rear||['calm']),rk=pick(RKIND[pr]),gap0=pr==='tailgater'?1:pr==='laggard'?3:(c.tight?1:1.8);
+ limo={persona:pr,kind:rk,len:CARS[rk].len,x:P.x-P.len-gap0,v:0,br:false,col:pick(TRAFFIC_COL),stall:0,stallT:0,rb:0,lag:1.4,decided:false,wasMoving:false};
 }
-function addLight(){const i=lights.length,sp=CF.sp||48,xs=14+i*sp;
+function addLight(){const i=lights.length,sp=CF.sp||48,xs0=CF.lead?8:14,xs=xs0+i*sp;
  lights.push({xs,off:i?Math.random()*20:0,red:i?Math.max(5,RED0-i*.3):RED0,green:7,pen:false});
- for(let k=0;k<3;k++){const x=xs-sp*.62+k*(sp*.2);if(x>6)coinsL.push({x,got:false,p:Math.random()*6})}}
-function lightState(L,t){const p=L.red+L.green+YEL,u=(t+L.off)%p;return u<L.red?'red':u<L.red+L.green?'green':'yel'}
+ if(CF.zebra&&i>=1)crossings.push({x:xs-sp*.5,w:3.6,peds:[],timer:rnd(2,5),was:false,bt:0,bp:false});
+ for(let k=0;k<3;k++){const x=xs-sp*.62+k*(sp*.2);if(x>6&&!crossings.some(C=>x>C.x-1.5&&x<C.x+C.w+1.5))coinsL.push({x,got:false,p:Math.random()*6})}}
+function lightState(L,t){const p=L.red+L.green+YEL,u=(t+L.off)%p;
+ if(u<L.red)return(RL.ry&&u>=L.red-RYT)?'redyel':'red';
+ if(u<L.red+L.green)return(RL.fg&&u>=L.red+L.green-FGT)?'fgreen':'green';return 'yel'}
 const lvl=()=>1+Math.floor(passed/2);
+
+/* ---- pedestrians ---- */
+const pedOn=C=>C.peds.some(p=>p.st==='cross'&&Math.abs(p.d)<.95);
+const pedWait=C=>C.peds.some(p=>p.st==='wait');
+function vehicles(){const a=[{f:P.x,v:P.v,len:P.len}];if(van.on)a.push({f:van.x,v:van.v,len:van.len});a.push({f:limo.x,v:limo.v,len:limo.len});return a}
+function safeToStep(C){for(const q of vehicles()){
+  if(q.f<C.x+.2){if(C.x-q.f<14&&Math.abs(q.v)>.9)return false}
+  else if(q.f-q.len<C.x+C.w+.5&&q.v>.3)return false}return true}
+function spawnPeds(C){
+ const n=CF.school?Math.floor(rnd(2,5)):(CF.zebra>1&&Math.random()<.5?2:1),dir=Math.random()<.5?1:-1;
+ for(let i=0;i<n;i++){const kind=CF.school?(Math.random()<.8?'child':'adult'):pick(['adult','adult','adult','child','senior']);
+  C.peds.push({st:'wait',d:-dir,dir,kind,sp:kind==='child'?1.05:kind==='senior'?.8:rnd(1.2,1.5),wt:rnd(.8,2)+i*.45,off:(i-(n-1)/2)*.95,col:pick(['#e5484d','#3b82f6','#f59e0b','#10b981','#a855f7','#ec4899','#eab308']),ph:Math.random()*6})}}
+function pedsUpdate(dt){
+ for(const C of crossings){
+  if(C.x<P.x-25||C.x>P.x+75)continue;
+  if(!C.peds.length){C.timer-=dt;if(C.timer<=0)spawnPeds(C)}
+  else{
+   for(const p of C.peds){
+    if(p.st==='wait'){p.wt-=dt;if(p.wt<=0&&safeToStep(C))p.st='cross'}
+    else p.d+=p.dir*(2/ROADW)*p.sp*dt}
+   C.peds=C.peds.filter(p=>!(p.st==='cross'&&p.d*p.dir>1.08));
+   if(!C.peds.length)C.timer=CF.school?rnd(3,6):CF.zebra>1?rnd(4,8):rnd(7,13)}
+ }}
+// distance a vehicle whose front is at x must still stop in (Infinity = nothing to stop for)
+function stopDist(x,v){let best=Infinity;
+ for(const L of lights){if(L.xs<x-.3)continue;const d=L.xs-.6-x,s=lightState(L,time);
+  const stop=s==='red'||s==='redyel'||((s==='yel'||s==='fgreen')&&d>v*v/7+1);if(stop&&d<70)best=Math.min(best,d);break}
+ for(const C of crossings){if(C.x-.9<x-.3)continue;const d=C.x-.9-x;if(d>45)break;if(pedOn(C)||pedWait(C))best=Math.min(best,d);break}
+ return best}
 
 /* ================= audio ================= */
 let AC,osc,osc2,og,flt,silent;
@@ -252,12 +416,11 @@ function audioInit(){
    flt=AC.createBiquadFilter();flt.type='lowpass';flt.frequency.value=900;
    og=AC.createGain();og.gain.value=0;const g2=AC.createGain();g2.gain.value=.45;
    osc.connect(flt);osc2.connect(g2);g2.connect(flt);flt.connect(og);og.connect(AC.destination);osc.start();osc2.start();
-   const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0); // iOS unlock
+   const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);
   }
   if(AC.state!=='running')AC.resume();
-  // iOS: make the page ignore the silent switch (play a silent <audio> in the gesture)
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  if(!silent){silent=new Audio(SILENT);silent.loop=true;silent.volume=.01;silent.setAttribute('playsinline','');}
+  if(!silent){silent=new Audio(SILENT);silent.loop=true;silent.volume=.01;silent.setAttribute('playsinline','')}
   if(silent.paused)silent.play().catch(()=>{});
  }catch(e){}
 }
@@ -275,7 +438,7 @@ const horn=()=>{beep(340,.35,'sawtooth',.06);beep(420,.35,'sawtooth',.05)};
 function say(msg,bad){const t=$('tip');if(t.textContent!==msg)t.textContent=msg;t.className=bad?'bad':''}
 function flash(m,good){const f=$('flash');f.textContent=m;f.className=good?'good':'';f.style.opacity=1;clearTimeout(flashT);flashT=setTimeout(()=>f.style.opacity=0,900)}
 function hurt(m){hearts--;safeT=0;combo=1;shake=.5;flash(m);beep(160,.3,'sawtooth');drawHearts();if(hearts<=0)finish(false,T.hearts)}
-function crash(msg,x){shake=1.2;noise(.6);for(let i=0;i<26;i++)parts.push({x:x*S0(),y:-22,vx:(Math.random()-.5)*260,vy:-Math.random()*240,l:1});finish(false,msg)}
+function crash(msg,x){shake=1.2;noise(.6);for(let i=0;i<26;i++)parts.push({x:x*S0(),y:-22,vx:(Math.random()-.5)*260,vy:-Math.random()*240,l:1,c:0});finish(false,msg)}
 function ev(k){if(k==='stall')hurt(T.stall)}
 function shiftTo(g){
  if(st!=='play'||g===P.gear)return;
@@ -290,25 +453,45 @@ function startEngine(){
 function toggleHand(){if(st==='play'){P.hand=!P.hand;beep(P.hand?220:180,.08,'square',.05)}}
 
 /* ================= traffic AI ================= */
-function nextLight(x){for(const L of lights)if(L.xs>=x-.3)return L;return null}
 function vanAI(dt){
- const vmax=CF.endless?Math.min(7.5,3.2+.35*lvl()):CF.vm;let vd=vmax;
- const L=nextLight(van.x);
- if(L){const d=L.xs-.6-van.x,s=lightState(L,time),stop=s==='red'||(s==='yel'&&d>van.v*van.v/7+1);
-  if(stop&&d<70)vd=Math.min(vd,Math.sqrt(Math.max(0,5*d)));if(stop&&d<.3)vd=0}
+ if(!van.on)return;
+ const vmax=(CF.endless?Math.min(7.5,3.2+.35*lvl()):CF.vm)*van.vm;let vd=vmax;
+ const d=stopDist(van.x,van.v);
+ if(d<Infinity){vd=Math.min(vd,Math.sqrt(Math.max(0,5*d)));if(d<.3)vd=0}
  const gap=(van.x-van.len)-P.x;if(gap>14)vd=Math.min(vd,Math.max(P.v,0)+.6);
  if(CF.hes||(CF.endless&&lvl()>=2)){hesCd-=dt;if(hesCd<0&&hes<=0){hes=1.2+Math.random();hesCd=7+Math.random()*7}}
  if(hes>0){hes-=dt;vd=0}
- if(vd>van.v)van.v=Math.min(vd,van.v+1.7*dt);else van.v=Math.max(vd,van.v-4*dt);
+ // rolling back when starting on a slope (manual cars!)
+ if(van.v>.8)van.armed=true;
+ if((CF.froll||(CF.endless&&CF.g>.15))&&van.armed&&van.v<.1&&vd>.5&&van.rb<=0&&Math.random()<.8){van.rb=.5+Math.random()*.25;van.armed=false}
+ if(van.rb>0){van.rb-=dt;van.v=-.7;van.br=false;van.x+=van.v*dt;return}
+ if(vd>van.v)van.v=Math.min(vd,van.v+van.acc*dt);else van.v=Math.max(vd,van.v-4*dt);
  van.br=vd<van.v-.05||(vd===0&&van.v<.05);van.x+=van.v*dt;
 }
-function limoAI(dt){
- const g0=CF.tight?.8:1.2,gap=(P.x-LEN.pick)-limo.x;let vd=0;
- if(gap>g0+1.4)vd=Math.max(P.v,0)+1.2;else if(gap>g0+.3)vd=Math.max(P.v,0);
- if(vd>limo.v)limo.v=Math.min(vd,limo.v+2*dt);else limo.v=Math.max(vd,limo.v-4*dt);
- limo.br=vd<limo.v;limo.x+=limo.v*dt;
- if(limo.x>P.x-LEN.pick-g0&&P.v>=0)limo.x=P.x-LEN.pick-g0;
+function smoke(x){for(let i=0;i<3;i++)parts.push({x:x*S0(),y:-30,vx:rnd(-20,20),vy:rnd(-60,-20),l:1.4,c:1})}
+function rearAI(dt){
+ const R=limo,pr=PERS[R.persona],gap=(P.x-P.len)-R.x,pv=Math.max(P.v,0);let g0=pr.g0,vd=0,dec=pr.dec;
+ if(R.stall>0){R.stall-=dt;R.v=(R.stall>R.stallT-.7&&CF.g>.06)?-.5:0;R.x+=R.v*dt;R.br=false;if(Math.random()<dt*5)smoke(R.x-R.len-P.x);return}
+ if(R.rb>0){R.rb-=dt;R.v=-.6;R.x+=R.v*dt;R.br=false;return}
+ const want=gap>g0+1.4||P.v>.5;
+ if(R.v>1)R.decided=false;
+ if(R.v<.1&&want&&!R.decided){R.decided=true;
+  if(R.persona==='staller'&&Math.random()<.5){R.stall=R.stallT=2.5+Math.random()*1.5;smoke(R.x-R.len-P.x);return}
+  if(R.persona==='roller'&&CF.g>.07&&Math.random()<.7){R.rb=.5+Math.random()*.3;return}}
+ if(R.persona==='laggard'){g0=3+Math.sin(time*.4)*1.2;if(P.v>.5)R.lag-=dt;else R.lag=1.4}
+ if(R.persona==='laggard'&&R.lag>0)vd=0;
+ else if(R.persona==='brakelate'&&P.v<.4&&gap>g0){
+  if(R.v>.8){vd=gap<R.v*R.v/16+.45?0:R.v}else if(gap>g0+2)vd=2.6;else vd=0}
+ else if(gap>g0+1.4)vd=pv+1.2;else if(gap>g0+.3)vd=pv;else vd=0;
+ if(vd>R.v)R.v=Math.min(vd,R.v+2*dt);else R.v=Math.max(vd,R.v-dec*dt);
+ const was=R.v;R.br=vd<R.v-.05||R.v<.05;R.x+=R.v*dt;
+ if(R.persona==='roller'&&R.wasMoving&&R.v<.05&&gap<g0+.5&&Math.random()<.4)R.rb=.5;
+ R.wasMoving=was>.3;
+ if(R.x>P.x-P.len-g0&&P.v>=0)R.x=P.x-P.len-g0;
 }
+function bikeAI(dt){
+ if(CF.bike||(CF.endless&&lvl()>=3)){bikeT-=dt;if(bikeT<=0&&!bike){bike={x:P.x-32,v:rnd(9,12),h:false,col:pick(['#e5484d','#3b82f6','#f59e0b','#10b981'])};bikeT=rnd(18,34)}}
+ if(bike){bike.x+=bike.v*dt;if(!bike.h&&bike.x>P.x-8){bike.h=true;beep(1000,.12,'square',.05)}if(bike.x>Math.max(P.x,van.on?van.x:P.x)+45)bike=null}}
 
 /* ================= pedals ================= */
 function pedal(k,dt,upKb,dnKb,dnTouch){
@@ -319,36 +502,51 @@ function pedal(k,dt,upKb,dnKb,dnTouch){
  if(tp!==null)P.src[k]=false;else if(kb[k])P.src[k]=true;
 }
 function pedals(dt){pedal('clutch',dt,4,.8,3.2);pedal('brake',dt,8,8,7);pedal('gas',dt,3.5,4,5)}
+const nextLight=x=>{for(const L of lights)if(L.xs>=x-.3)return L;return null};
+const nextCross=x=>{for(const C of crossings)if(C.x+C.w>=x-P.len)return C;return null};
 
 function tick(dt){
  time+=dt;pedals(dt);
  const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n;i++)phys(P,h,ev);
  if(st!=='play')return;
- vanAI(dt);limoAI(dt);
- while(lights.length<6||lights[lights.length-1].xs<van.x+160)addLight();
- const gf=(van.x-van.len)-P.x,gb=(P.x-LEN.pick)-limo.x;
- if(gf<=0){P.x=van.x-van.len;crash(T.crashF,LEN.pick);return}
- if(gb<=0){crash(T.crashB,-LEN.pick);return}
- // lights
- for(const L of lights){if(!L.pen&&P.x>L.xs){L.pen=true;if(lightState(L,time)==='red')hurt(T.red);else{passed++;score+=100*combo;flash('+'+100*combo,true);chime();
-   if(CF.endless&&passed%4===0){endlessW=(endlessW+1)%ENDLESS_W.length;const w=Object.assign({g:CF.g,endless:1},ENDLESS_W[endlessW]);CF=w;P.bmul=w.bm||1;P.dmul=w.dm||1}}}}
+ pedsUpdate(dt);vanAI(dt);rearAI(dt);bikeAI(dt);
+ while(lights.length<6||lights[lights.length-1].xs<(van.on?van.x:P.x)+160)addLight();
+ const gf=van.on?(van.x-van.len)-P.x:Infinity,gb=(P.x-P.len)-limo.x;
+ if(gf<=0){P.x=van.x-van.len;crash(van.v<0?T.crashFr:T.crashF,0);return}
+ if(gb<=0){crash(T.crashB,-P.len);return}
+ // traffic lights
+ for(const L of lights){if(!L.pen&&P.x>L.xs){L.pen=true;const s=lightState(L,time);if(s==='red'||s==='redyel')hurt(T.red);else{passed++;score+=100*combo;flash('+'+100*combo,true);chime();
+   if(CF.endless&&passed%4===0){endlessW=(endlessW+1)%ENDLESS_W.length;const w=Object.assign({g:CF.g,endless:1,vm:3.2},ENDLESS_W[endlessW]);CF=w;P.bmul=(w.bm||1)*(MODELS[SV.model]||MODELS[0]).gr;P.dmul=(w.dm||1)*(MODELS[SV.model]||MODELS[0]).pw}}}}
+ // pedestrian crossings
+ for(const C of crossings){
+  const inZone=P.x>C.x&&P.x-P.len<C.x+C.w,entered=P.x>C.x;
+  if(entered&&!C.was){if(pedOn(C)||(RL.ped==='intent'&&pedWait(C)))hurt(T.f_ped)}
+  C.was=entered;
+  if(inZone&&Math.abs(P.v)<.15){C.bt+=dt;if(C.bt>2.2&&!C.bp){C.bp=true;hurt(T.f_block)}}else if(!inZone){C.bt=0;C.bp=false}}
  // coins
  for(const c of coinsL)if(!c.got&&P.x>=c.x){c.got=true;SV.coins++;runCoins++;chime();save();$('coins').textContent='🪙 '+SV.coins}
  // score / combo
  const dx=P.x-lastX;lastX=P.x;if(dx>0)score+=dx*10*combo;
- playTime+=dt;const safe=P.eng&&P.v>-.3&&gf>=1.2&&gf<=7;
+ playTime+=dt;const safe=P.eng&&P.v>-.3&&(gf===Infinity||(gf>=1.2&&gf<=7));
  if(safe){safeTime+=dt;safeT+=dt;combo=Math.min(5,1+Math.floor(safeT/6))}else if(!P.eng||P.v<-.3||gf<1.2){safeT=Math.max(0,safeT-dt*2);combo=Math.min(combo,Math.min(5,1+Math.floor(safeT/6)))}
- // impatience
- if(CF.imp&&P.v<.3&&van.v>1.2&&gf>6){impT+=dt;if(impT>2.5){hornT-=dt;safeT=0;combo=1;if(hornT<=0){horn();hornT=1.6}}}else{impT=0;hornT=0}
+ // impatient driver behind
+ const lt=nextLight(P.x),ls=lt?lightState(lt,time):'red';
+ const waiting=van.on?(van.v>1.2&&gf>6):(ls==='green');
+ if((CF.imp||PERS[limo.persona].hon)&&P.v<.3&&waiting&&limo.stall<=0){impT+=dt;if(impT>2.5){hornT-=dt;safeT=0;combo=1;if(hornT<=0){horn();hornT=1.6}}}else{impT=0;hornT=0}
  if(!CF.endless&&passed>=CF.n){finish(true);return}
  hud();audioUpd();
- const lt=nextLight(P.x);
+ // coaching
+ const nc=nextCross(P.x),cd=nc?nc.x-P.x:99;
  if(!P.eng)say(P.clutch>.8||!P.gear?T.t_start:T.t_clutch);
  else if(P.v<-.3)say(T.t_roll,true);
  else if(gf<1)say(T.t_close,true);
  else if(impT>2.5)say(T.t_hurry,true);
  else if(P.gear===0&&P.v<.2)say(T.t_gear);
- else if(P.hand&&van.v<.2)say(T.t_wait);
+ else if(nc&&cd<30&&cd>-P.len&&pedOn(nc))say(T.t_ped,true);
+ else if(nc&&cd<30&&cd>0&&RL.ped==='intent'&&pedWait(nc))say(T.t_pedw,true);
+ else if(RL.ry&&ls==='redyel'&&P.v<.3)say(T.t_ry);
+ else if(RL.fg&&ls==='fgreen'&&lt&&lt.xs-P.x<40)say(T.t_fg);
+ else if(P.hand&&(van.on?van.v<.2:ls!=='green'))say(T.t_wait);
  else if(P.hand&&P.v<.2)say(T.t_go);
  else if(P.gear&&P.gear<3&&P.rpm>4300&&P.clutch<.3&&P.v>1)say(T.t_up);
  else say(T.t_follow);
@@ -359,7 +557,7 @@ function hud(){
 }
 
 /* ================= rendering ================= */
-const cv=$('cv'),cx=cv.getContext('2d'),gc=$('gauge').getContext('2d');
+const cv=$('cv');let cx=cv.getContext('2d');const gc=$('gauge').getContext('2d');
 let W=0,H=0,DPR=1;
 const S0=()=>clamp(W/21,13,28);
 const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random()*.55,r:Math.random()*1.2+.3,p:Math.random()*6}));
@@ -369,9 +567,11 @@ const drops=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),s:.6+M
 function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}
 addEventListener('resize',resize);
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
-function drawCar(x1,len,kind,col,brk,S,gold){
- const L=len*S,x0=x1-L,wr=.36*S,by=-.3*S;
- const bh=(kind==='van'?1.35:kind==='limo'?.62:.7)*S;
+const fa=wx=>CF.sky==='fog'?clamp(1-(Math.abs(wx-P.x)-12)/30,.04,1):1;
+
+function wheels(xs,wr){for(const wx of xs){cx.fillStyle='#07090f';cx.beginPath();cx.arc(wx,-wr,wr,0,7);cx.fill();cx.fillStyle='#8f9bbd';cx.beginPath();cx.arc(wx,-wr,wr*.45,0,7);cx.fill()}}
+function drawCar(x1,kind,col,brk,S,gold){
+ const sp=CARS[kind],L=sp.len*S,x0=x1-L,wr=sp.wr*S,by=-.3*S,bh=sp.bh*S;
  let fill=col;if(gold){const g=cx.createLinearGradient(0,by-bh,0,by);g.addColorStop(0,'#fff2b0');g.addColorStop(.5,'#ffd36b');g.addColorStop(1,'#c58a12');fill=g}
  cx.fillStyle=fill;
  if(kind==='van'){rr(x0,by-bh,L,bh,.12*S);cx.fill();cx.fillStyle='rgba(255,255,255,.18)';cx.fillRect(x0+.15*S,by-bh+.2*S,L*.6,.04*S);
@@ -379,27 +579,72 @@ function drawCar(x1,len,kind,col,brk,S,gold){
  else if(kind==='limo'){rr(x0,by-bh,L,bh,.15*S);cx.fill();
   cx.fillStyle=fill;cx.beginPath();cx.moveTo(x0+.9*S,by-bh);cx.lineTo(x0+1.4*S,by-bh-.42*S);cx.lineTo(x1-1.2*S,by-bh-.42*S);cx.lineTo(x1-.7*S,by-bh);cx.fill();
   cx.fillStyle='#1b2a52';cx.beginPath();cx.moveTo(x0+1.4*S,by-bh-.05*S);cx.lineTo(x0+1.65*S,by-bh-.36*S);cx.lineTo(x1-1.3*S,by-bh-.36*S);cx.lineTo(x1-.95*S,by-bh-.05*S);cx.fill()}
- else{rr(x0,by-bh,L,bh,.14*S);cx.fill();
-  cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(x0+.1*S,by-bh-.12*S,1.5*S,.14*S);
-  cx.fillStyle=fill;cx.beginPath();cx.moveTo(x1-2.3*S,by-bh);cx.lineTo(x1-1.9*S,by-bh-.5*S);cx.lineTo(x1-.8*S,by-bh-.5*S);cx.lineTo(x1-.45*S,by-bh);cx.fill();
-  cx.fillStyle='#1b2a52';cx.beginPath();cx.moveTo(x1-2.1*S,by-bh-.04*S);cx.lineTo(x1-1.8*S,by-bh-.42*S);cx.lineTo(x1-.9*S,by-bh-.42*S);cx.lineTo(x1-.62*S,by-bh-.04*S);cx.fill()}
- cx.fillStyle=brk?'#ff2a3a':'#8a1d27';cx.fillRect(x0,by-bh+.12*S,.12*S,.2*S);
- if(brk){cx.fillStyle='rgba(255,40,60,.25)';cx.beginPath();cx.arc(x0,by-bh+.22*S,.5*S,0,7);cx.fill()}
- cx.fillStyle='#ffe9a0';cx.fillRect(x1-.12*S,by-bh+.12*S,.12*S,.2*S);
- for(const wx of[x0+.2*L,x1-.2*L]){cx.fillStyle='#07090f';cx.beginPath();cx.arc(wx,-wr,wr,0,7);cx.fill();cx.fillStyle='#8f9bbd';cx.beginPath();cx.arc(wx,-wr,wr*.45,0,7);cx.fill()}
+ else if(kind==='bus'){rr(x0,by-bh,L,bh,.2*S);cx.fill();cx.fillStyle='#1b2a52';for(let i=0;i<6;i++)cx.fillRect(x0+.5*S+i*1.2*S,by-bh+.35*S,.95*S,.8*S);cx.fillRect(x1-1.2*S,by-bh+.35*S,.9*S,1.3*S);cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(x0,by-.45*S,L,.18*S)}
+ else if(kind==='truck'){const cl=2.2*S;rr(x0,by-bh,L-cl-.1*S,bh,.1*S);cx.fill();cx.fillStyle='rgba(0,0,0,.12)';cx.fillRect(x0+.2*S,by-bh+.2*S,L-cl-.5*S,.08*S);
+  cx.fillStyle=fill;rr(x1-cl,by-1.55*S,cl,1.55*S,.18*S);cx.fill();cx.fillStyle='#1b2a52';cx.beginPath();cx.moveTo(x1-1.5*S,by-1.4*S);cx.lineTo(x1-.15*S,by-1.4*S);cx.lineTo(x1-.05*S,by-.85*S);cx.lineTo(x1-1.5*S,by-.85*S);cx.fill()}
+ else{const c=sp.c;rr(x0,by-bh,L,bh,.14*S);cx.fill();
+  if(sp.bed){cx.fillStyle='rgba(0,0,0,.28)';cx.fillRect(x0+.1*S,by-bh-.12*S,L*(c[0]-.02),.14*S)}
+  const top=by-bh,ch=sp.ch*S;cx.fillStyle=fill;cx.beginPath();cx.moveTo(x0+L*c[0],top);cx.lineTo(x0+L*c[1],top-ch);cx.lineTo(x0+L*c[2],top-ch);cx.lineTo(x0+L*c[3],top);cx.fill();
+  cx.fillStyle='#1b2a52';cx.beginPath();cx.moveTo(x0+L*(c[0]+.03),top-.04*S);cx.lineTo(x0+L*(c[1]+.02),top-ch+.07*S);cx.lineTo(x0+L*(c[2]-.02),top-ch+.07*S);cx.lineTo(x0+L*(c[3]-.03),top-.04*S);cx.fill();
+  if(kind==='taxi'){cx.fillStyle='#fff';cx.fillRect(x0+L*.45,top-ch-.18*S,.8*S,.18*S)}
+  if(kind==='sport'){cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(x0+L*.05,top-.12*S,L*.2,.1*S)}}
+ const ly=by-bh+Math.min(.3*S,bh*.35);
+ cx.fillStyle=brk?'#ff2a3a':'#8a1d27';cx.fillRect(x0,ly,.12*S,.2*S);
+ if(brk){cx.fillStyle='rgba(255,40,60,.25)';cx.beginPath();cx.arc(x0,ly+.1*S,.5*S,0,7);cx.fill()}
+ cx.fillStyle='#ffe9a0';cx.fillRect(x1-.12*S,ly,.12*S,.2*S);
+ wheels(kind==='truck'?[x0+.15*L,x0+.62*L,x1-.2*L]:kind==='bus'?[x0+.18*L,x1-.2*L]:[x0+.2*L,x1-.2*L],wr);
 }
+function drawBike(x,S,col){const wr=.32*S;cx.strokeStyle='#07090f';cx.lineWidth=2;
+ for(const wx of[x-.55*S,x+.55*S]){cx.beginPath();cx.arc(wx,-wr,wr,0,7);cx.stroke()}
+ cx.fillStyle=col;cx.fillRect(x-.5*S,-.95*S,1.1*S,.4*S);cx.fillStyle='#222';cx.fillRect(x-.2*S,-1.65*S,.55*S,.7*S);cx.fillStyle='#e8c9a8';cx.beginPath();cx.arc(x+.1*S,-1.85*S,.22*S,0,7);cx.fill();cx.fillStyle='#ff2a3a';cx.fillRect(x-.62*S,-.95*S,.1*S,.12*S);cx.fillStyle='#ffe9a0';cx.fillRect(x+.55*S,-1.05*S,.1*S,.12*S)}
 function gapLabel(xa,xb,y,m,S){
  if(xb-xa<2)return;const bad=m<1.5;cx.strokeStyle=bad?'#ff5a6a':'#e8eeff';cx.fillStyle=cx.strokeStyle;cx.lineWidth=1.5;
  cx.beginPath();cx.moveTo(xa,y);cx.lineTo(xb,y);cx.moveTo(xa,y-4);cx.lineTo(xa,y+4);cx.moveTo(xb,y-4);cx.lineTo(xb,y+4);cx.stroke();
- cx.save();cx.translate((xa+xb)/2,y-6);cx.rotate(ANG);cx.font='700 '+Math.round(S*.62)+'px system-ui';cx.textAlign='center';cx.shadowColor='#000';cx.shadowBlur=4;cx.fillText(Math.max(0,m).toFixed(1)+' m',0,0);cx.restore()}
+ const txt=RL.ft?Math.max(0,m*3.281).toFixed(0)+' ft':Math.max(0,m).toFixed(1)+' m';
+ cx.save();cx.translate((xa+xb)/2,y-6);cx.rotate(ANG);cx.font='700 '+Math.round(S*.62)+'px system-ui';cx.textAlign='center';cx.shadowColor='#000';cx.shadowBlur=4;cx.fillText(txt,0,0);cx.restore()}
 function lightDraw(L,S){
- const x=(L.xs-P.x)*S,s=lightState(L,time);
- cx.fillStyle='rgba(255,255,255,.7)';cx.fillRect(x-1.5,-2,3,2);
+ const x=(L.xs-P.x)*S,s=lightState(L,time),t=performance.now()/1000;
+ cx.fillStyle='rgba(255,255,255,.75)';cx.fillRect(x-1.5,-3,3,.9*S);
  cx.fillStyle='#8a94b3';cx.fillRect(x+.6*S,-4.2*S,.12*S,4.2*S);
  cx.fillStyle='#151c33';rr(x+.35*S,-5.4*S,.62*S,1.5*S,.12*S);cx.fill();
- [['red','#ff3347',-5.2],['yel','#ffc233',-4.7],['green','#35e07b',-4.2]].forEach(([k,c,y])=>{cx.fillStyle=s===k?c:'#2a3150';cx.beginPath();cx.arc(x+.66*S,y*S+.2*S,.2*S,0,7);cx.fill();if(s===k){cx.fillStyle=c+'44';cx.beginPath();cx.arc(x+.66*S,y*S+.2*S,.55*S,0,7);cx.fill()}})
+ const on={red:s==='red'||s==='redyel',yel:s==='yel'||s==='redyel',green:s==='green'||(s==='fgreen'&&Math.floor(t*3)%2===0)};
+ [['red','#ff3347',-5.2],['yel','#ffc233',-4.7],['green','#35e07b',-4.2]].forEach(([k,c,y])=>{cx.fillStyle=on[k]?c:'#2a3150';cx.beginPath();cx.arc(x+.66*S,y*S+.2*S,.2*S,0,7);cx.fill();if(on[k]){cx.fillStyle=c+'44';cx.beginPath();cx.arc(x+.66*S,y*S+.2*S,.55*S,0,7);cx.fill()}})
 }
-function signDraw(x,S){cx.fillStyle='#8a94b3';cx.fillRect(x,-2.6*S,.1*S,2.6*S);cx.fillStyle='#e03a3a';cx.beginPath();cx.moveTo(x+.05*S,-3.9*S);cx.lineTo(x-.6*S,-2.6*S);cx.lineTo(x+.7*S,-2.6*S);cx.closePath();cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x+.05*S,-3.6*S);cx.lineTo(x-.4*S,-2.72*S);cx.lineTo(x+.5*S,-2.72*S);cx.closePath();cx.fill();cx.fillStyle='#111';cx.font='700 '+Math.round(.32*S)+'px system-ui';cx.textAlign='center';cx.fillText(Math.round(CF.g*100)+'%',x+.05*S,-2.85*S)}
+/* ---- road signs, drawn per country style ---- */
+function pole(x,h,S){cx.fillStyle='#8a94b3';cx.fillRect(x,-h*S,.1*S,h*S)}
+function pedGlyph(x,y,s,col){cx.fillStyle=col;cx.strokeStyle=col;cx.lineWidth=Math.max(1,s*.12);cx.beginPath();cx.arc(x,y-s*.42,s*.12,0,7);cx.fill();cx.beginPath();cx.moveTo(x,y-s*.28);cx.lineTo(x-s*.05,y+s*.05);cx.moveTo(x,y-s*.25);cx.lineTo(x+s*.18,y);cx.moveTo(x-s*.05,y+s*.05);cx.lineTo(x-s*.18,y+s*.35);cx.moveTo(x-s*.05,y+s*.05);cx.lineTo(x+s*.12,y+s*.35);cx.stroke()}
+function triangle(x,yTop,S){ // red-bordered triangle (Vienna convention warning sign)
+ cx.fillStyle='#d62828';cx.beginPath();cx.moveTo(x+.05*S,yTop);cx.lineTo(x-.72*S,yTop+1.3*S);cx.lineTo(x+.82*S,yTop+1.3*S);cx.closePath();cx.fill();
+ cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x+.05*S,yTop+.3*S);cx.lineTo(x-.45*S,yTop+1.17*S);cx.lineTo(x+.55*S,yTop+1.17*S);cx.closePath();cx.fill()}
+function diamond(x,cy,S,col){cx.fillStyle='#111';cx.beginPath();cx.moveTo(x+.05*S,cy-.85*S);cx.lineTo(x+.9*S,cy);cx.lineTo(x+.05*S,cy+.85*S);cx.lineTo(x-.8*S,cy);cx.closePath();cx.fill();
+ cx.fillStyle=col;cx.beginPath();cx.moveTo(x+.05*S,cy-.76*S);cx.lineTo(x+.8*S,cy);cx.lineTo(x+.05*S,cy+.76*S);cx.lineTo(x-.7*S,cy);cx.closePath();cx.fill()}
+function hillSign(x,S){pole(x,2.6,S);const pct=Math.round(CF.g*100)+'%';
+ if(RL.hill==='us'){diamond(x,-3.3*S,S,'#f5c518');cx.fillStyle='#111';cx.beginPath();cx.moveTo(x-.5*S,-2.95*S);cx.lineTo(x+.5*S,-3.5*S);cx.lineTo(x+.5*S,-2.95*S);cx.fill();cx.fillRect(x-.15*S,-3.65*S,.4*S,.22*S);cx.font='700 '+Math.round(.3*S)+'px system-ui';cx.textAlign='center';cx.fillText(pct,x+.05*S,-2.85*S)}
+ else{triangle(x,-3.9*S,S);cx.fillStyle='#111';cx.beginPath();cx.moveTo(x-.38*S,-2.8*S);cx.lineTo(x+.45*S,-3.35*S);cx.lineTo(x+.45*S,-2.8*S);cx.closePath();cx.fill();cx.font='700 '+Math.round(.3*S)+'px system-ui';cx.textAlign='center';cx.fillText(pct,x+.05*S,-2.88*S)}}
+function signalSign(x,S){pole(x,2.6,S);const cy=-3.25*S;
+ if(RL.sig==='us')diamond(x,cy,S,'#f5c518');else triangle(x,-3.9*S,S);
+ const bx=x-.17*S,by=RL.sig==='us'?cy-.5*S:-3.55*S;cx.fillStyle='#111';rr(bx,by,.44*S,.95*S,.1*S);cx.fill();
+ [['#ff3347',0],['#ffc233',1],['#35e07b',2]].forEach(([c,i])=>{cx.fillStyle=c;cx.beginPath();cx.arc(bx+.22*S,by+.2*S+i*.27*S,.09*S,0,7);cx.fill()})}
+function crossSign(x,S){pole(x,2.5,S);
+ if(RL.pedS==='us'){diamond(x,-3.1*S,S,'#c6ef00');pedGlyph(x+.05*S,-3.0*S,S*1.1,'#111')}
+ else if(RL.pedS==='eu'){cx.fillStyle='#1565c0';rr(x-.62*S,-3.85*S,1.34*S,1.34*S,.12*S);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x+.05*S,-3.7*S);cx.lineTo(x-.5*S,-2.7*S);cx.lineTo(x+.6*S,-2.7*S);cx.closePath();cx.fill();pedGlyph(x+.05*S,-3.05*S,S*.95,'#111')}}
+function beacon(x,on,S){cx.fillStyle='#e9e9e9';cx.fillRect(x,-2.4*S,.16*S,2.4*S);cx.fillStyle='#111';for(let i=0;i<4;i++)cx.fillRect(x,-2.4*S+i*.6*S+.3*S,.16*S,.3*S);
+ cx.fillStyle=on?'#ffb300':'#7a5a12';cx.beginPath();cx.arc(x+.08*S,-2.6*S,.26*S,0,7);cx.fill();if(on){cx.fillStyle='rgba(255,179,0,.3)';cx.beginPath();cx.arc(x+.08*S,-2.6*S,.7*S,0,7);cx.fill()}}
+function crossDraw(C,S,t){
+ const x0=(C.x-P.x)*S,w=C.w*S,busy=pedOn(C)||pedWait(C);
+ if(RL.pedS==='us'){cx.fillStyle='rgba(255,255,255,.9)';cx.fillRect(x0,.1*S,.22*S,.9*S);cx.fillRect(x0+w-.22*S,.1*S,.22*S,.9*S);for(let i=1;i<7;i++)cx.fillRect(x0+i*w/7-.1*S,.1*S,.2*S,.9*S);cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(x0-1.3*S,.1*S,.25*S,.9*S)}
+ else{const n=7;cx.fillStyle='rgba(255,255,255,.88)';for(let i=0;i<n;i++){const x=x0+i*(w/n),bw=w/n*.5;cx.beginPath();cx.moveTo(x,.1*S);cx.lineTo(x+bw,.1*S);cx.lineTo(x+bw-.3*S,1*S);cx.lineTo(x-.3*S,1*S);cx.fill()}}
+ if(RL.pedS==='beacon'){const on=busy&&Math.floor(t*2)%2===0;beacon(x0-.5*S,on,S);beacon(x0+w+.4*S,on,S)}else crossSign(x0-.8*S,S)}
+function drawPed(p,C,S,t){
+ const x=(C.x+C.w/2+p.off-P.x)*S,sc=(p.kind==='child'?.66:p.kind==='senior'?.93:1)*(.94+.1*p.d),y=p.d*.45*S;
+ const H=1.75*S*sc,walk=p.st==='cross'?Math.sin(t*7+p.ph)*.3*S*sc:0;
+ cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(x,y+.05*S,.35*S*sc,.1*S*sc,0,0,7);cx.fill();
+ cx.strokeStyle='#23283d';cx.lineWidth=Math.max(2,.14*S*sc);cx.lineCap='round';
+ cx.beginPath();cx.moveTo(x,y-H*.45);cx.lineTo(x-walk,y);cx.moveTo(x,y-H*.45);cx.lineTo(x+walk,y);cx.stroke();
+ cx.fillStyle=p.col;rr(x-.2*S*sc,y-H*.8,.4*S*sc,H*.37,.08*S);cx.fill();
+ cx.strokeStyle=p.col;cx.lineWidth=Math.max(2,.11*S*sc);cx.beginPath();cx.moveTo(x,y-H*.75);cx.lineTo(x+walk*.8,y-H*.5);cx.moveTo(x,y-H*.75);cx.lineTo(x-walk*.8,y-H*.5);cx.stroke();
+ cx.fillStyle='#e8c9a8';cx.beginPath();cx.arc(x,y-H*.9,.17*S*sc,0,7);cx.fill();
+ if(p.kind==='senior'){cx.strokeStyle='#8a6a3a';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+.32*S,y-H*.45);cx.lineTo(x+.32*S,y);cx.stroke()}}
 function render(dt){
  if(!W)return;const S=S0(),sk=CF.sky,dark=isDark(sk);
  cx.setTransform(DPR,0,0,DPR,0,0);
@@ -409,37 +654,41 @@ function render(dt){
  if(sk==='night'){cx.fillStyle='#f3f1d6';cx.beginPath();cx.arc(W*.82,H*.16,16,0,7);cx.fill();cx.fillStyle=pal[0];cx.beginPath();cx.arc(W*.82+7,H*.16-4,14,0,7);cx.fill()}
  if(sk==='day'){cx.fillStyle='#fff3a0';cx.beginPath();cx.arc(W*.8,H*.15,20,0,7);cx.fill();cx.fillStyle='rgba(255,243,160,.25)';cx.beginPath();cx.arc(W*.8,H*.15,34,0,7);cx.fill()}
  if(sk==='dusk'){cx.fillStyle='#ffb56b';cx.beginPath();cx.arc(W*.2,H*.5,26,0,7);cx.fill()}
- if(sk==='day'||sk==='rain'||sk==='snow'){cx.fillStyle=sk==='day'?'rgba(255,255,255,.85)':'rgba(220,226,240,.55)';for(const c of clouds){const x=((c.x*W+t*6*c.s)%(W*1.4))-W*.2,y=c.y*H;cx.beginPath();cx.ellipse(x,y,46*c.s,13*c.s,0,0,7);cx.ellipse(x+22*c.s,y-8*c.s,30*c.s,12*c.s,0,0,7);cx.fill()}}
+ if(sk==='day'||sk==='rain'||sk==='snow'||sk==='fog'){cx.fillStyle=sk==='day'?'rgba(255,255,255,.85)':'rgba(220,226,240,.55)';for(const c of clouds){const x=((c.x*W+t*6*c.s)%(W*1.4))-W*.2,y=c.y*H;cx.beginPath();cx.ellipse(x,y,46*c.s,13*c.s,0,0,7);cx.ellipse(x+22*c.s,y-8*c.s,30*c.s,12*c.s,0,0,7);cx.fill()}}
  cx.save();
  if(shake>0){cx.translate((Math.random()-.5)*shake*10,(Math.random()-.5)*shake*10);shake=Math.max(0,shake-dt*2.2)}
  cx.translate(W*.4,H*.66);cx.rotate(-ANG);
- // city (parallax, drawn in the tilted frame so it follows the slope)
- {const per=bld.total*S,sh=(((-P.x*S*.35)%per)+per)%per;cx.fillStyle=BLD[sk];
+ // city (parallax)
+ {const per=bld.total*S,sh=(((-P.x*S*.35)%per)+per)%per;
   for(let o=sh-per*Math.ceil((W*1.3)/per+1);o<W*2;o+=per)for(const b of bld.a){const x=o+b.x*S,bw=b.w*S,bh=b.h*S;if(x>W*2||x+bw<-W*1.3)continue;cx.fillStyle=BLD[sk];cx.fillRect(x,-bh-.2*S,bw,bh);
-   if(dark){cx.fillStyle='rgba(255,211,107,.55)';b.win.forEach((on,i)=>{if(on){const cxn=(i%3),cyn=Math.floor(i/3);cx.fillRect(x+.4*S+cxn*(bw-.8*S)/3,-bh+.3*S+cyn*1.1*S,.5*S,.55*S)}})}}}
+   if(dark){cx.fillStyle='rgba(255,211,107,.55)';b.win.forEach((on,i)=>{if(on){const cxn=(i%3),cyn=Math.floor(i/3);cx.fillRect(x+.4*S+cxn*(bw-.8*S)/3,-bh+.3*S+cyn*1.1*S,.5*S,.55*S)}})}}
+  if(sk==='fog'){cx.fillStyle='rgba(200,208,222,.62)';cx.fillRect(-W*2,-14*S,W*5,14*S)}}
  // road
  cx.fillStyle=GROUND[sk];cx.fillRect(-W*2,0,W*5,H);cx.fillStyle=sk==='snow'?'#eef3fb':sk==='rain'?'#5a6684':'#434d73';cx.fillRect(-W*2,0,W*5,3);
  cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(-W*2,.5*S,W*5,.12*S);
- cx.fillStyle='rgba(255,255,255,.2)';const dl=1.6*S,off=((-P.x*S)%(dl*2)+dl*2)%(dl*2);for(let x=-W*1.5+off;x<W*2;x+=dl*2)cx.fillRect(x,.95*S,dl,.08*S);
- const sx0=Math.floor((P.x-30)/90)*90;for(let k=0;k<4;k++)signDraw((sx0+k*90+20-P.x)*S,S);
- for(const L of lights){const x=(L.xs-P.x)*S;if(x>-W&&x<W*2)lightDraw(L,S)}
+ cx.fillStyle='rgba(255,255,255,.2)';const dl=1.6*S,off=((-P.x*S)%(dl*2)+dl*2)%(dl*2);for(let x=-W*1.5+off;x<W*2;x+=dl*2)cx.fillRect(x,1.25*S,dl,.08*S);
+ // signs
+ const sx0=Math.floor((P.x-30)/90)*90;for(let k=0;k<4;k++){const wx=sx0+k*90+20;cx.globalAlpha=fa(wx);hillSign((wx-P.x)*S,S)}cx.globalAlpha=1;
+ for(const C of crossings){const x=(C.x-P.x)*S;if(x>-W*1.2&&x<W*2){cx.globalAlpha=fa(C.x);crossDraw(C,S,t)}}
+ for(const L of lights){const x=(L.xs-P.x)*S;if(x>-W&&x<W*2){cx.globalAlpha=fa(L.xs);lightDraw(L,S);if(L.xs-40>P.x-30)signalSign((L.xs-40-P.x)*S,S)}}
+ cx.globalAlpha=1;
  // coins
- for(const c of coinsL){if(c.got)continue;const x=(c.x-P.x)*S;if(x<-W||x>W*2)continue;const sc=Math.abs(Math.cos(t*3+c.p));
+ for(const c of coinsL){if(c.got)continue;const x=(c.x-P.x)*S;if(x<-W||x>W*2)continue;cx.globalAlpha=fa(c.x);const sc=Math.abs(Math.cos(t*3+c.p));
   cx.fillStyle='#ffd36b';cx.beginPath();cx.ellipse(x,-2.1*S+Math.sin(t*2+c.p)*3,.38*S*Math.max(.25,sc),.38*S,0,0,7);cx.fill();cx.strokeStyle='#c58a12';cx.lineWidth=2;cx.stroke();
   cx.fillStyle='rgba(255,211,107,.18)';cx.beginPath();cx.arc(x,-2.1*S,.7*S,0,7);cx.fill()}
- // headlights
+ cx.globalAlpha=1;
+ for(const C of crossings)for(const p of C.peds)if(p.d<0)drawPed(p,C,S,t);
  if(dark){const gl=cx.createLinearGradient(0,0,7*S,0);gl.addColorStop(0,'rgba(255,240,180,.38)');gl.addColorStop(1,'rgba(255,240,180,0)');cx.fillStyle=gl;cx.beginPath();cx.moveTo(0,-.7*S);cx.lineTo(7*S,-1.6*S);cx.lineTo(7*S,.1*S);cx.lineTo(0,-.2*S);cx.fill()}
- // cars
- drawCar((limo.x-P.x)*S,limo.len,'limo','#e9edf7',limo.br,S);
- drawCar((van.x-P.x)*S,van.len,'van','#c9d1e6',van.br,S);
- const sk0=SKINS[SV.skin]||SKINS[0];drawCar(0,LEN.pick,'pick',sk0.c,P.brake>.1||P.hand,S,sk0.gold);
- // gap labels
- const gf=(van.x-van.len)-P.x,gb=(P.x-LEN.pick)-limo.x,yb=-2.4*S;
- if(st==='play'||st==='pause'||st==='intro'){gapLabel((limo.x-P.x)*S,-LEN.pick*S,yb,gb,S);gapLabel(0,(van.x-van.len-P.x)*S,yb,gf,S)}
- for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt;cx.fillStyle='rgba(255,'+Math.round(120+100*p.l)+',60,'+Math.max(0,p.l)+')';cx.fillRect(p.x,p.y,4,4)}
+ drawCar((limo.x-P.x)*S,limo.kind,limo.col,limo.br,S);
+ if(van.on){cx.globalAlpha=fa(van.x);drawCar((van.x-P.x)*S,van.kind,van.col,van.br,S);cx.globalAlpha=1}
+ const M=MODELS[SV.model]||MODELS[0],sk0=SKINS[SV.skin]||SKINS[0];drawCar(0,M.id,sk0.c,P.brake>.1||P.hand,S,sk0.gold);
+ for(const C of crossings)for(const p of C.peds)if(p.d>=0)drawPed(p,C,S,t);
+ if(bike){cx.save();cx.translate(0,.55*S);drawBike((bike.x-P.x)*S,S*1.05,bike.col);cx.restore()}
+ const gf=van.on?(van.x-van.len)-P.x:Infinity,gb=(P.x-P.len)-limo.x,yb=-2.7*S;
+ if(st==='play'||st==='pause'||st==='intro'){gapLabel((limo.x-P.x)*S,-P.len*S,yb,gb,S);if(van.on)gapLabel(0,(van.x-van.len-P.x)*S,yb,gf,S)}
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.c?-10:500)*dt;p.l-=dt;cx.fillStyle=p.c?'rgba(190,190,200,'+Math.max(0,p.l*.5)+')':'rgba(255,'+Math.round(120+100*p.l)+',60,'+Math.max(0,p.l)+')';cx.fillRect(p.x,p.y,p.c?9:4,p.c?9:4)}
  parts=parts.filter(p=>p.l>0);
  cx.restore();
- // precipitation (screen space)
  if(CF.pr==='rain'){cx.strokeStyle='rgba(190,210,255,.55)';cx.lineWidth=1.2;cx.beginPath();for(const d of drops){d.y+=dt*d.s*1.3;d.x-=dt*.12;if(d.y>1){d.y=-.05;d.x=Math.random()}if(d.x<0)d.x=1;const x=d.x*W,y=d.y*H;cx.moveTo(x,y);cx.lineTo(x-3,y+12)}cx.stroke()}
  if(CF.pr==='snow'){cx.fillStyle='rgba(255,255,255,.85)';for(const d of drops){d.y+=dt*d.s*.18;d.x+=Math.sin(t+d.s*9)*dt*.02;if(d.y>1){d.y=-.05;d.x=Math.random()}cx.beginPath();cx.arc(d.x*W,d.y*H,1.2+d.s,0,7);cx.fill()}}
 }
@@ -449,7 +698,7 @@ function gauge(){
  c.strokeStyle='#1c2750';c.beginPath();c.arc(cxn,cyn,r,a0,a1);c.stroke();
  const f=clamp(P.rpm/7000,0,1);c.strokeStyle=f>.78?'#ff4b4b':'#ff9b3d';c.beginPath();c.arc(cxn,cyn,r,a0,a0+(a1-a0)*Math.max(.001,f));c.stroke();
  c.fillStyle='#eef2fb';c.font='900 56px system-ui';c.textAlign='center';c.fillText(P.gear?P.gear:'N',cxn,cyn+14);
- c.font='700 20px system-ui';c.fillStyle='#93a1bd';c.fillText(Math.round(Math.abs(P.v)*3.6)+' km/h',cxn,cyn+46);
+ const mph=RL.u==='mph';c.font='700 20px system-ui';c.fillStyle='#93a1bd';c.fillText(Math.round(Math.abs(P.v)*(mph?2.237:3.6))+(mph?' mph':' km/h'),cxn,cyn+46);
  c.font='700 15px system-ui';c.fillText(Math.round(P.rpm/100)*100+' rpm',cxn,cyn-40)}
 
 /* ================= UI ================= */
@@ -467,28 +716,49 @@ const totalStars=()=>Object.values(SV.stars).reduce((a,b)=>a+b,0);
 const unlocked=i=>i===0||(SV.stars[i-1]||0)>=1;
 const nextLevel=()=>{for(let i=0;i<LV.length;i++)if(!(SV.stars[i]>=1))return i;return LV.length-1};
 const topbar=()=>'<div class="mrow"><span>🪙 '+SV.coins+'</span><span>★ '+totalStars()+'/'+LV.length*3+'</span></div>';
+const chipHtml=()=>'<button class="chip" data-a="country">'+flag(CC)+' '+cname(CC)+' ▾</button>';
+
+function ruleLines(){const a=[];
+ if(RL.ry)a.push(T.r_ry);if(RL.fg)a.push(T.r_fg);
+ a.push(RL.ped==='intent'?T.r_ped_wait:T.r_ped_on);a.push(T.r_block);
+ if(RL.u==='mph')a.push(T.r_mph);if(RL.left)a.push(T.r_left);return a}
+const rulesBox=()=>'<div class="rules"><b>'+flag(CC)+' '+T.r_title.replace('{c}',cname(CC))+'</b><ul>'+ruleLines().map(x=>'<li>'+x+'</li>').join('')+'</ul><small>'+T.r_note+'</small></div>';
 
 function menuScreen(){st='menu';hudMode();
  show('<p class="logo2">Rulemo Game</p><p>'+T.sub+'</p>'+topbar()+
  '<button class="cta" data-a="cont">▶ '+(totalStars()?T.continue:T.play)+'</button>'+
  '<div class="row2"><button class="cta alt" data-a="levels">🗺 '+T.levels+'</button><button class="cta alt" data-a="garage">🚗 '+T.garage+'</button></div>'+
- '<button class="cta alt" data-a="endless" style="margin-top:8px">♾ '+T.endless+(SV.best?' · '+T.best+' '+SV.best:'')+'</button>'+
+ '<button class="cta alt" data-a="endless" style="margin-top:8px">♾ '+T.endless+(SV.best?' · '+T.best+' '+SV.best:'')+'</button>'+chipHtml()+
  '<a class="cta2" href="/">← '+T.home+'</a><div class="keys">'+(matchMedia('(pointer:fine)').matches?T.keys:'')+'</div>')}
 function levelsScreen(){st='menu';
- show('<h2>'+T.levels+'</h2>'+topbar()+'<div class="grid2">'+LV.map((l,i)=>{const ok=unlocked(i),tg=tagT(l.t);
-  return '<button class="lv'+(ok?'':' lock')+'" data-a="'+(ok?'lvl':'lock')+'" data-i="'+i+'"><b>'+T.lvl+' '+(i+1)+'</b><span class="ic">'+(ok?l.ic:'🔒')+'</span><small>'+tg[0]+'</small>'+starStr(SV.stars[i]||0)+'</button>'}).join('')+'</div>'+
- '<button class="cta alt" data-a="menu">← '+T.back+'</button>')}
+ let h='<h2>'+T.levels+'</h2>'+topbar();
+ for(let c=0;c<LV.length/5;c++){h+='<h3>'+T['ch'+(c+1)]+'</h3><div class="grid2">';
+  for(let i=c*5;i<c*5+5;i++){const l=LV[i],ok=unlocked(i),tg=tagT(l.t);
+   h+='<button class="lv'+(ok?'':' lock')+'" data-a="'+(ok?'lvl':'lock')+'" data-i="'+i+'"><b>'+T.lvl+' '+(i+1)+'</b><span class="ic">'+(ok?l.ic:'🔒')+'</span><small>'+tg[0]+'</small>'+starStr(SV.stars[i]||0)+'</button>'}
+  h+='</div>'}
+ show(h+'<button class="cta alt" data-a="menu">← '+T.back+'</button>')}
+function preview(cv2,id){const g=cv2.getContext("2d"),S=26;const keep=cx;cx=g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv2.width,cv2.height);g.translate(cv2.width/2+CARS[id].len*S/2,cv2.height-6);
+ const sk=SKINS[SV.skin]||SKINS[0];drawCar(0,id,sk.c,false,S,sk.gold);cx=keep}
 function garageScreen(){st='menu';
- show('<h2>'+T.garage+'</h2>'+topbar()+SKINS.map((s,i)=>{const own=SV.owned.includes(i),sel=SV.skin===i;
-  return '<button class="sk'+(sel?' sel':'')+'" data-a="skin" data-i="'+i+'"><i style="background:'+(s.gold?'linear-gradient(#fff2b0,#ffd36b,#c58a12)':s.c)+'"></i><span>'+(sel?'✓ '+T.sel:own?T.use:T.buy+' · 🪙 '+s.p)+'</span></button>'}).join('')+
- '<button class="cta alt" data-a="menu">← '+T.back+'</button>')}
+ const bar=(l,v,mx)=>'<div class="bar"><span style="width:52px">'+l+'</span><u><i style="width:'+Math.round(clamp(v/mx,0,1)*100)+'%"></i></u></div>';
+ let h='<h2>'+T.garage+'</h2>'+topbar()+'<h3>'+T.cars+'</h3>';
+ MODELS.forEach((m,i)=>{const own=SV.ownedM.includes(i),sel=SV.model===i;
+  h+='<button class="sk'+(sel?' sel':'')+'" data-a="model" data-i="'+i+'"><canvas class="cvp" data-m="'+m.id+'" width="208" height="96"></canvas><span><b>'+T['car_'+m.id]+'</b>'+bar(T.s_pow,m.pw*m.rev,1.7)+bar(T.s_grip,m.gr,1.25)+bar(T.s_size,CARS[m.id].len,4.8)+'<div style="margin-top:4px">'+(sel?'✓ '+T.sel:own?T.use:T.buy+' · 🪙 '+m.p)+'</div></span></button>'});
+ h+='<h3>'+T.colors+'</h3><div class="sw">'+SKINS.map((s,i)=>{const own=SV.owned.includes(i),sel=SV.skin===i;
+  return '<button class="'+(sel?'sel':'')+'" data-a="skin" data-i="'+i+'"><i style="background:'+(s.gold?'linear-gradient(#fff2b0,#ffd36b,#c58a12)':s.c)+'"></i>'+(sel?'✓':own?'':'🪙 '+s.p)+'</button>'}).join('')+'</div>'+
+  '<button class="cta alt" data-a="menu">← '+T.back+'</button>';
+ show(h);ov.querySelectorAll('canvas.cvp').forEach(c=>preview(c,c.dataset.m))}
+function countryScreen(){st='menu';
+ show('<h2>'+T.country+'</h2><div class="grid2 grid3">'+COUNTRIES.map(c=>'<button class="lv'+(c===CC?' sel':'')+'" data-a="cc" data-i="'+c+'"><span class="ic">'+flag(c)+'</span><small style="min-height:0">'+cname(c)+'</small></button>').join('')+'</div>'+
+ '<h3>'+T.lang+'</h3><div class="row2 wrap">'+LANGS.map(l=>'<button class="cta alt" data-a="lang" data-i="'+l+'"'+(l===LG?' style="border-color:#34e0ae"':'')+'>'+LNAME[l]+'</button>').join('')+'</div>'+
+ rulesBox()+'<button class="cta alt" data-a="menu">← '+T.back+'</button>')}
 function introScreen(i){st='intro';lvIdx=i;const l=i<0?{t:null}:LV[i];
- if(i<0)CF=Object.assign({endless:1,g:.12,sky:'day',vm:3.2},{});else CF=l;
- reset(CF);hudMode();drawHearts();
+ if(i<0)CF={endless:1,g:.12,sky:'day',vm:3.2};else CF=l;
+ reset(CF);hudMode();drawHearts();hud();
  const tg=l.t?tagT(l.t):null;
  show('<h2>'+(i<0?'♾ '+T.endless:l.ic+' '+T.lvl+' '+(i+1)+' · '+tg[0])+'</h2>'+
   (i<0?'<p>'+T.sub+'</p>':'<p><b>'+T.goal.replace('{n}',l.n)+'</b></p><p>'+tg[1]+'</p>')+
-  (i<=0?'<ul><li>'+T.h1+'</li><li>'+T.h2+'</li><li>'+T.h3+'</li></ul>':'')+
+  (i<=0?'<ul><li>'+T.h1+'</li><li>'+T.h2+'</li><li>'+T.h3+'</li></ul>':'')+rulesBox()+
   '<button class="cta" data-a="go">'+T.go+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button>')}
 function hudMode(){const inGame=st==='play'||st==='pause'||st==='intro'||st==='won'||st==='lost';
  $('lvname').textContent=inGame?(lvIdx<0?'♾ '+T.endless:T.lvl+' '+(lvIdx+1)):'Rulemo Game';
@@ -507,11 +777,17 @@ function finish(win,msg){
    '<p>🪙 +'+runCoins+'</p><button class="cta" data-a="retry">↻ '+T.retry+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button>')}
 }
 function pause(){if(st==='play'){st='pause';show('<h2>⏸ '+T.paused+'</h2><button class="cta" data-a="resume">▶ '+T.resume+'</button><div class="row2"><button class="cta alt" data-a="retry">↻ '+T.retry+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button></div>')}}
-function act(a,i){i=+i;audioInit();
+function applyStatic(){['lc','lb','lg'].forEach((id,i)=>$(id).textContent=[T.clutch,T.brake,T.gas][i]);$('handb').textContent='🅿 '+T.hand;$('startb').textContent=T.start}
+function setLang(l){LG=l;T=Object.assign({},TX.en,TX[l]);document.documentElement.lang=l;applyStatic()}
+function setCountry(c){CC=c;SV.country=c;RL=Object.assign({},RULES_DEF,RULES[c]);if(!SV.langManual&&LC[c])setLang(LC[c]);save()}
+function act(a,raw){const i=+raw;audioInit();
  if(a==='cont')introScreen(nextLevel());
  else if(a==='levels')levelsScreen();
- else if(a==='menu'){lvIdx=-1;CF=LV[1];reset(CF);menuScreen()}
+ else if(a==='menu'){lvIdx=-1;CF=LV[2];reset(CF);menuScreen()}
  else if(a==='garage')garageScreen();
+ else if(a==='country')countryScreen();
+ else if(a==='cc'){setCountry(raw);countryScreen()}
+ else if(a==='lang'){SV.langManual=1;setLang(raw);save();countryScreen()}
  else if(a==='endless')introScreen(-1);
  else if(a==='lvl')introScreen(i);
  else if(a==='lock'){flash(T.locked)}
@@ -520,6 +796,7 @@ function act(a,i){i=+i;audioInit();
  else if(a==='next')introScreen(lvIdx+1);
  else if(a==='resume'){hide();st='play'}
  else if(a==='skin'){if(SV.owned.includes(i))SV.skin=i;else if(SV.coins>=SKINS[i].p){SV.coins-=SKINS[i].p;SV.owned.push(i);SV.skin=i;chime()}else{flash(T.need);return}save();garageScreen()}
+ else if(a==='model'){if(SV.ownedM.includes(i))SV.model=i;else if(SV.coins>=MODELS[i].p){SV.coins-=MODELS[i].p;SV.ownedM.push(i);SV.model=i;chime()}else{flash(T.need);return}save();garageScreen()}
 }
 ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset.i)});
 $('menub').onclick=()=>{if(st==='play')pause();else if(st!=='menu'){act('menu')}};
@@ -549,8 +826,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;const k=KM[e.code];if(k){kb[k]
  else if(e.code==='KeyR'&&(st==='play'||st==='lost'||st==='won'))act('retry')});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)kb[k]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-['lc','lb','lg'].forEach((id,i)=>$(id).textContent=[T.clutch,T.brake,T.gas][i]);
-$('handb').textContent='🅿 '+T.hand;$('startb').textContent=T.start;
+applyStatic();
 
 /* ================= loop ================= */
 reset(CF);drawHearts();menuScreen();
@@ -561,6 +837,6 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(st==='play')tick(dt);else if(st!=='pause')pedals(dt);
  render(dt);gauge();ui();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__g={get P(){return P},get van(){return van},get limo(){return limo},get st(){return st},get CF(){return CF},get hearts(){return hearts},get passed(){return passed},get score(){return score},inp,kb,SV,act,shiftTo,startEngine,toggleHand,phys};
+window.__g={get P(){return P},get van(){return van},get limo(){return limo},get st(){return st},get CF(){return CF},get hearts(){return hearts},get passed(){return passed},get score(){return score},get crossings(){return crossings},get lights(){return lights},get time(){return time},get RL(){return RL},LV,inp,kb,SV,act,shiftTo,startEngine,toggleHand,stopDist,phys,setCountry,MODELS};
 })();
 </script></body></html>
