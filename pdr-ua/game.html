@@ -939,6 +939,7 @@ function menuScreen(){st='menu';hudMode();checkAch();
  (SV.gift!==today()?'<button class="cta" style="background:linear-gradient(135deg,#d97706,#db2777)" data-a="gift">🎁 '+T.gift+' · +25 🪙</button>':'')+
  '<div class="row2"><button class="cta alt" data-a="levels">🗺 '+T.levels+'</button><button class="cta alt" data-a="garage">🚗 '+T.garage+'</button></div>'+
  '<div class="row2"><button class="cta alt" style="margin-top:8px" data-a="endless">♾ '+T.endless+(SV.best?' · '+SV.best:'')+'</button><button class="cta alt" style="margin-top:8px" data-a="ach">🏆 '+T.ach+' '+Object.keys(SV.ach).length+'/'+ACH.length+'</button></div>'+chipHtml()+
+ '<a class="cta2" href="/parking.html">🅿️ Rulemo Parking</a>'+
  '<a class="cta2" href="/">← '+T.home+'</a>'+(ios?'<div class="keys">'+T.ios+'</div>':'')+'<div class="keys">'+(matchMedia('(pointer:fine)').matches?T.keys:'')+'</div>',
  '<button class="cta" data-a="cont">▶ '+(totalStars()?T.continue+' · '+T.lvl+' '+(nextLevel()+1):T.play)+'</button>')}
 function achScreen(){st='menu';checkAch();
