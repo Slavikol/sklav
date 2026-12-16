@@ -35,6 +35,8 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ped{position:relative;flex:1;border-radius:16px;overflow:hidden;background:#101835;border:2px solid #2a3a6e;touch-action:none}
 .ped i{position:absolute;left:0;right:0;bottom:0;height:0}
 .ped span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;opacity:.8;pointer-events:none}
+.ped.cl::after{content:'';position:absolute;left:0;right:0;bottom:47%;height:17%;background:rgba(255,211,107,.16);border-top:2px dashed #ffd36b;border-bottom:2px dashed #ffd36b;pointer-events:none}
+.ped.cl.bite{box-shadow:0 0 14px #ffd36b;border-color:#ffd36b}
 .ped.cl{border-color:#2dd4a0}.ped.cl i{background:linear-gradient(#34e0ae,#16866a)}
 .ped.br{border-color:#8a96b8}.ped.br i{background:linear-gradient(#aab4d0,#5b6688)}
 .ped.gs{border-color:#ff7a45}.ped.gs i{background:linear-gradient(#ff7a45,#c2371a)}
@@ -258,6 +260,13 @@ for(const l in EX)Object.assign(TX[l],EX[l]);
 const WN={en:['City','Seaside','Forest','Mountains','Desert','Golden autumn','Winter'],uk:['Місто','Узбережжя','Ліс','Гори','Пустеля','Золота осінь','Зима'],de:['Stadt','Küste','Wald','Berge','Wüste','Goldener Herbst','Winter'],fr:['Ville','Bord de mer','Forêt','Montagnes','Désert','Automne doré','Hiver'],es:['Ciudad','Costa','Bosque','Montañas','Desierto','Otoño dorado','Invierno'],pl:['Miasto','Wybrzeże','Las','Góry','Pustynia','Złota jesień','Zima']};
 for(const l in EX){TX[l].a_all=EX[l].a_all=EX[l].a_all.replace('30','100')}
 const chName=c=>{if(c<6)return T['ch'+(c+1)];const j=c-6;return WN[LG][j%7]+(j>=7?' II':'')};
+const EY={en:{t_s1:'Step 1: hold some gas (about 2000 rpm).',t_s2:'Step 2: lift the clutch slowly into the yellow zone (bite point).',t_s3:'Step 3: release the handbrake, then ease the clutch out.',t_first:'Pull away in 1st gear: clutch down and select 1.',t_stopc:'Press the clutch before you stop, or the engine will stall.'},
+uk:{t_s1:'Крок 1: тримай трохи газу (близько 2000 об/хв).',t_s2:'Крок 2: повільно підніми зчеплення до жовтої зони (схоплювання).',t_s3:'Крок 3: відпусти ручник і плавно до кінця відпусти зчеплення.',t_first:'Рушають на 1-й передачі: зчеплення в підлогу й увімкни 1.',t_stopc:'Перед зупинкою натисни зчеплення, інакше заглухнеш.'},
+de:{t_s1:'Schritt 1: etwas Gas halten (ca. 2000 U/min).',t_s2:'Schritt 2: Kupplung langsam bis in die gelbe Zone (Schleifpunkt).',t_s3:'Schritt 3: Handbremse lösen, dann Kupplung sanft kommen lassen.',t_first:'Anfahren im 1. Gang: kuppeln und 1 einlegen.',t_stopc:'Vor dem Anhalten kuppeln, sonst stirbt der Motor ab.'},
+fr:{t_s1:'Étape 1 : gardez un peu de gaz (environ 2000 tr/min).',t_s2:'Étape 2 : remontez doucement l’embrayage jusqu’à la zone jaune (point de patinage).',t_s3:'Étape 3 : desserrez le frein à main, puis relâchez doucement.',t_first:'On démarre en 1ʳᵉ : débrayez et passez la 1.',t_stopc:'Débrayez avant de vous arrêter, sinon vous calez.'},
+es:{t_s1:'Paso 1: mantén un poco de gas (unas 2000 rpm).',t_s2:'Paso 2: sube despacio el embrague hasta la zona amarilla (punto de mordida).',t_s3:'Paso 3: suelta el freno de mano y luego el embrague con suavidad.',t_first:'Se arranca en 1ª: pisa el embrague y mete la 1.',t_stopc:'Pisa el embrague antes de parar o se calará.'},
+pl:{t_s1:'Krok 1: trzymaj trochę gazu (ok. 2000 obr./min).',t_s2:'Krok 2: powoli podnoś sprzęgło do żółtej strefy (punkt chwytania).',t_s3:'Krok 3: zwolnij ręczny, potem płynnie puść sprzęgło.',t_first:'Rusza się na 1. biegu: sprzęgło i wrzuć 1.',t_stopc:'Przed zatrzymaniem wciśnij sprzęgło, inaczej silnik zgaśnie.'}};
+for(const l in EY)Object.assign(TX[l],EY[l]);
 const LANGS=['en','uk','de','fr','es','pl'],LNAME={en:'English',uk:'Українська',de:'Deutsch',fr:'Français',es:'Español',pl:'Polski'};
 const LC={ua:'uk',de:'de',at:'de',ch:'de',fr:'fr',be:'fr',es:'es',pl:'pl',gb:'en',us:'en',ie:'en'};
 const $=id=>document.getElementById(id);
@@ -301,18 +310,20 @@ const tagT=k=>T['tag_'+k].split('|');
 
 /* ================= physics (tested headless) ================= */
 //<<PHYS
-const GEARK=[0,2.2,4.2,6.4];
+const GEARK=[0,2.2,4.2,6.4],GEARF=[0,1,.68,.48],GEARL=[0,1,1.5,2.3];
 function bite(c){let e=clamp((0.74-c)/0.46,0,1);return e*e*(3-2*e)}
 function phys(S,dt,ev){
  const k=GEARK[S.gear],e=S.gear?bite(S.clutch):0,rpmW=k?S.v/k*1000:0;
  let a=-S.grav-0.04*S.v;
  if(S.eng){
   const tgt=900+S.gas*5600,slip=S.rpm-rpmW;
-  S.rpm+=((tgt-S.rpm)*3*S.rev-e*slip*6)*dt;
+  if(S.gear&&e>(S.pe||0)&&Math.abs(S.v)<1)S.rpm-=(e-(S.pe||0))*900;S.pe=e;
+  S.rpm+=((tgt-S.rpm)*3*S.rev-e*slip*6*GEARL[S.gear])*dt;
   if(S.rpm>6500)S.rpm=6500;
-  a+=e*slip*0.0022*S.dmul;
+  a+=e*slip*0.0022*GEARF[S.gear]*S.dmul;
   if(S.gear&&e>0.3&&S.rpm<480){S.eng=false;ev&&ev('stall')}
  }else{
+  S.pe=e;
   S.rpm=Math.max(0,S.rpm-2500*dt);
   if(e>0.5&&k)a+=e*(0-rpmW)*0.03;
  }
@@ -539,7 +550,8 @@ function shiftTo(g){
  P.gear=g;beep(300,.05,'square',.04);
 }
 function startEngine(){
- if(st!=='play'||P.eng)return;
+ if(st!=='play')return;
+ if(P.eng){if(Math.abs(P.v)<.3){P.eng=false;beep(90,.2,'sawtooth',.05)}return}
  if(P.gear!==0&&P.clutch<0.8){say(T.t_clutch,true);return}
  P.eng=true;P.rpm=Math.max(P.rpm,800);beep(120,.25,'sawtooth',.06);
 }
@@ -635,12 +647,15 @@ function tick(dt){
  else if(gf<1)say(T.t_close,true);
  else if(impT>2.5)say(T.t_hurry,true);
  else if(P.gear===0&&P.v<.2)say(T.t_gear);
+ else if(P.gear&&P.v>.3&&P.v<2.2&&P.brake>.3&&P.clutch<.5)say(T.t_stopc,true);
  else if(nc&&cd<30&&cd>-P.len&&pedOn(nc))say(T.t_ped,true);
  else if(nc&&cd<30&&cd>0&&RL.ped==='intent'&&pedWait(nc))say(T.t_pedw,true);
  else if(RL.ry&&ls==='redyel'&&P.v<.3)say(T.t_ry);
  else if(RL.fg&&ls==='fgreen'&&lt&&lt.xs-P.x<40)say(T.t_fg);
- else if(P.hand&&(van.on?van.v<.2:ls!=='green'))say(T.t_wait);
- else if(P.hand&&P.v<.2)say(T.t_go);
+ else if(P.hand&&(stopDist(P.x,0)<4||(van.on&&van.v<.2&&gf<7)))say(T.t_wait);
+ else if(P.gear>1&&P.v<.8)say(T.t_first,true);
+ else if(P.hand&&P.v<.2)say(P.gas<.2?T.t_s1:bite(P.clutch)<.15?T.t_s2:T.t_s3);
+ else if(P.gear&&P.v>.3&&P.v<2.2&&P.brake>.3&&P.clutch<.5)say(T.t_stopc,true);
  else if(P.gear&&P.gear<3&&P.rpm>4300&&P.clutch<.3&&P.v>1)say(T.t_up);
  else say(T.t_follow);
 }
@@ -893,8 +908,9 @@ function gauge(){
 /* ================= UI ================= */
 function drawHearts(){$('hearts').innerHTML=[0,1,2].map(i=>'<span class="'+(i<hearts?'':'off')+'">♥</span>').join('')}
 function ui(){
+ const bt=st==='play'&&P.eng&&P.gear>0&&bite(P.clutch)>.12&&bite(P.clutch)<.75&&Math.abs(P.v)<1.5,pc=$('pc');if(bt&&!pc.classList.contains('bite')&&navigator.vibrate)try{navigator.vibrate(25)}catch(e){}pc.classList.toggle('bite',bt);
  $('pc').firstChild.style.height=P.clutch*100+'%';$('pb').firstChild.style.height=P.brake*100+'%';$('pg').firstChild.style.height=P.gas*100+'%';
- $('handb').classList.toggle('on',P.hand);$('startb').classList.toggle('go',!P.eng);$('startb').style.opacity=P.eng?.45:1;
+ $('handb').classList.toggle('on',P.hand);$('startb').classList.toggle('go',!P.eng);$('startb').style.opacity=P.eng&&Math.abs(P.v)>=.3?.4:1;const sl=P.eng?'STOP':T.start;if($('startb').textContent!==sl)$('startb').textContent=sl;
  const gr=$('gr'),u=gr.querySelector('u'),slot=[3,2,1,0].indexOf(P.gear),h=gr.clientHeight;u.textContent=P.gear?P.gear:'N';u.style.top=((slot+.5)/4*h-23)+'px';
 }
 const ov=$('ov');
