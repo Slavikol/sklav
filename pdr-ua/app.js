@@ -197,4 +197,6 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
 // перевіряємо, чи сервер відкриває адреси країн (правило Rewrite на хостингу)
 if(!canPath&&/^https?:$/.test(location.protocol)&&location.pathname==='/')fetch('/'+(SLUG[cc]||cc),{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok){canPath=true;syncUrl()}}).catch(()=>{});
 window.PAY.init({lang:uiLang(),redraw:home});
+// з ігор: /?buy=1 відкриває вікно оплати
+if(new URLSearchParams(location.search).get('buy')){history.replaceState(null,'',location.pathname);if(!window.PAY.premium())window.PAY.open()}
 })();

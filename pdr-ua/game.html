@@ -988,7 +988,7 @@ function menuScreen(){st='menu';hudMode();checkAch();
  show(navHtml(0)+'<p class="logo2">Rulemo Game</p><p>'+T.sub+'</p>'+topbar()+transHtml()+
  (SV.gift!==today()?'<button class="cta" style="background:linear-gradient(135deg,#d97706,#db2777)" data-a="gift">🎁 '+T.gift+' · +25 🪙</button>':'')+
  '<div class="row2"><button class="cta alt" data-a="levels">🗺 '+T.levels+'</button><button class="cta alt" data-a="garage">🚗 '+T.garage+'</button></div>'+
- '<div class="row2"><button class="cta alt" style="margin-top:8px" data-a="endless">♾ '+T.endless+(SV.best?' · '+SV.best:'')+'</button><button class="cta alt" style="margin-top:8px" data-a="ach">🏆 '+T.ach+' '+Object.keys(SV.ach).length+'/'+ACH.length+'</button></div>'+chipHtml()+
+ '<div class="row2"><button class="cta alt" style="margin-top:8px" data-a="endless">'+(paid()?'♾ ':'💎 ')+''+T.endless+(SV.best?' · '+SV.best:'')+'</button><button class="cta alt" style="margin-top:8px" data-a="ach">🏆 '+T.ach+' '+Object.keys(SV.ach).length+'/'+ACH.length+'</button></div>'+chipHtml()+
  (ios?'<div class="keys">'+T.ios+'</div>':'')+'<div class="keys">'+(matchMedia('(pointer:fine)').matches?T.keys:'')+'</div>',
  '<button class="cta" data-a="cont">▶ '+(totalStars()?T.continue+' · '+T.lvl+' '+(nextLevel()+1):T.play)+'</button>')}
 function achScreen(){st='menu';checkAch();
@@ -997,7 +997,7 @@ function levelsScreen(){st='menu';
  let h='<h2>'+T.levels+'</h2>'+topbar();
  for(let c=0;c<LV.length/5;c++){h+='<h3>'+(c+1)+'. '+chName(c)+'</h3><div class="grid2">';
   for(let i=c*5;i<c*5+5;i++){const l=LV[i],ok=unlocked(i),tg=tagT(l.t);
-   h+='<button class="lv'+(ok?'':' lock')+'" data-a="'+(ok?'lvl':'lock')+'" data-i="'+i+'"'+(i===nextLevel()?' id="cur"':'')+'><b>'+T.lvl+' '+(i+1)+'</b><span class="ic">'+(ok?l.ic:'🔒')+'</span><small>'+tg[0]+'</small>'+starStr(SV.stars[i]||0)+'</button>'}
+   h+='<button class="lv'+(ok?'':' lock')+'" data-a="'+(needPay(i)?'buy':ok?'lvl':'lock')+'" data-i="'+i+'"'+(i===nextLevel()?' id="cur"':'')+'><b>'+T.lvl+' '+(i+1)+'</b><span class="ic">'+(needPay(i)?'💎':ok?l.ic:'🔒')+'</span><small>'+tg[0]+'</small>'+starStr(SV.stars[i]||0)+'</button>'}
   h+='</div>'}
  show(h,BACK(),1);const cur=$('cur');if(cur&&nextLevel()>3){const b=ov.querySelector('.body');b.scrollTop=cur.getBoundingClientRect().top-b.getBoundingClientRect().top-70}}
 function preview(cv2,id){const g=cv2.getContext("2d"),S=26;const keep=cx;cx=g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv2.width,cv2.height);g.translate(cv2.width/2+CARS[id].len*S/2,cv2.height-6);
@@ -1014,7 +1014,12 @@ function countryScreen(){st='menu';
  show('<h2>'+T.country+'</h2><div class="grid2 grid3">'+COUNTRIES.map(c=>'<button class="lv'+(c===CC?' sel':'')+'" data-a="cc" data-i="'+c+'"><span class="ic">'+flag(c)+'</span><small style="min-height:0">'+cname(c)+'</small></button>').join('')+'</div>'+
  '<h3>'+T.lang+'</h3>'+langSel()+
  rulesBox(1),BACK(),1)}
-function introScreen(i){st='intro';$('flash').style.opacity=0;lvIdx=i;const l=i<0?{t:null}:LV[i];
+// платний доступ: перші FREE рівнів безкоштовні, далі — той самий доступ, що й для тестів (pay.js)
+const FREE=3;
+const paid=()=>{try{const a=JSON.parse(localStorage.getItem('pdr_access'));return !!a&&a.exp>Date.now()}catch(e){return false}};
+const needPay=i=>(i<0||i>=FREE)&&!paid();
+const buy=()=>{location.href='/?buy=1'};
+function introScreen(i){if(needPay(i))return buy();st='intro';$('flash').style.opacity=0;lvIdx=i;const l=i<0?{t:null}:LV[i];
  if(i<0)CF={endless:1,g:.12,sky:'day',vm:3.2};else CF=l;
  reset(CF);hudMode();drawHearts();hud();
  const tg=l.t?tagT(l.t):null;
@@ -1057,6 +1062,7 @@ function act(a,raw){const i=+raw;audioInit();if(a!=='lock')clearTimeout(endT);
  else if(a==='endless')introScreen(-1);
  else if(a==='lvl')introScreen(i);
  else if(a==='lock'){flash(T.locked)}
+ else if(a==='buy')buy();
  else if(a==='go')begin();
  else if(a==='retry')introScreen(lvIdx);
  else if(a==='next')introScreen(lvIdx+1);

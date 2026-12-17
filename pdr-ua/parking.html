@@ -102,8 +102,8 @@ function hit(a,b){ // separating axis test for two rotated boxes
 const carBox=(x,y,th,pad)=>({x:x+Math.cos(th)*CAR.off,y:y+Math.sin(th)*CAR.off,w:CAR.len+(pad||0),h:CAR.wid+(pad||0),a:th});
 const adiff=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
 function headingOk(t,th,tol){if(t.head!==null)return Math.abs(adiff(th,t.head))<tol;return Math.abs(adiff(th,t.a))<tol||Math.abs(adiff(th,t.a+Math.PI))<tol}
-function inSpot(t,x,y,th,tol){if(!headingOk(t,th,(tol||11)*D2R))return false;const c=Math.cos(t.a),s=Math.sin(t.a);
- for(const p of corners(carBox(x,y,th))){const dx=p[0]-t.x,dy=p[1]-t.y;if(Math.abs(dx*c+dy*s)>t.len/2+.05||Math.abs(-dx*s+dy*c)>t.wid/2+.05)return false}return true}
+function inSpot(t,x,y,th,tol,m){m=m||.05;if(!headingOk(t,th,(tol||11)*D2R))return false;const c=Math.cos(t.a),s=Math.sin(t.a);
+ for(const p of corners(carBox(x,y,th))){const dx=p[0]-t.x,dy=p[1]-t.y;if(Math.abs(dx*c+dy*s)>t.len/2+m||Math.abs(-dx*s+dy*c)>t.wid/2+m)return false}return true}
 
 /* ---------- 100 levels, built the same way for everyone ---------- */
 // location: [id, weather, parking types of its levels]
@@ -121,7 +121,7 @@ function makeLevel(i){
  const O=L.obs,full=.45+.55*Math.min(1,d*1.3),mirror=R()<.5;
  const parked=(x,y,a)=>O.push(box(x+(R()-.5)*.12,y+(R()-.5)*.2,4.2,1.8,a+(R()<.5?Math.PI:0),'car',pick(COLS)));
  if(kind==='bay'||kind==='rev'||kind==='under'){
-  const sw=3.2-.55*d,dep=5.2,aisle=8-2*d,n=Math.floor((L.W-1)/sw),x0=(L.W-n*sw)/2;
+  const sw=3.7-.55*d,dep=5.4,aisle=9.2-1.8*d,n=Math.floor((L.W-1)/sw),x0=(L.W-n*sw)/2;
   const t=Math.floor(n*.45)+Math.floor(R()*Math.max(1,n*.3)),rev=kind==='rev'||(kind==='under'&&i%2===1);
   L.lines=[];
   for(let j=0;j<=n;j++)L.lines.push([x0+j*sw,.6,x0+j*sw,.6+dep]);
@@ -132,18 +132,18 @@ function makeLevel(i){
   L.target={x:x0+(t+.5)*sw,y:.6+dep/2,len:dep,wid:sw-.1,a:-Math.PI/2,head:rev?Math.PI/2:(kind==='bay'&&i<3?null:-Math.PI/2)};
   L.start={x:2,y:.6+dep+aisle*(.55+.1*R()),th:0};
  }else if(kind==='par'){
-  L.W=28;const gap=7.6-1.7*d,aisle=8-1.6*d,cy=1.3+1.15,gx=12.5+R()*3;
+  L.W=28;const gap=8.8-1.7*d,aisle=9-1.4*d,cy=1.3+1.15,gx=12.5+R()*3;
   O.push(box(L.W/2,.6,L.W,1.2,0,'curb'));
   for(let x=gx-gap/2-2.2;x>1.5;x-=4.9+R()*.6)parked(x,cy,0);
   for(let x=gx+gap/2+2.2;x<L.W-1.5;x+=4.9+R()*.6)parked(x,cy,0);
-  const by=1.3+2.3+aisle;
+  const by=1.3+3.1+aisle;
   if(d>.25)for(let x=3;x<L.W-2;x+=5.6+R()*2.5)if(R()<.3+.5*d)parked(x,by+1.1,0);
   O.push(box(L.W/2,by+2.9,L.W,1.2,0,'curb'));L.H=by+3.5;
   L.lines=[[0,by-.1,L.W,by-.1]];
-  L.target={x:gx,y:cy,len:gap,wid:2.35,a:0,head:0};
-  L.start={x:2,y:1.3+2.3+aisle*(.3+.1*R()),th:0};
+  L.target={x:gx,y:1.22+1.6,len:gap,wid:3.2,a:0,head:0};
+  L.start={x:2,y:1.3+3.1+aisle*(.3+.1*R()),th:0};
  }else if(kind==='angle'){
-  L.W=26;const ang=-(i%2?62:50)*D2R,sw=3.1-.45*d,sp=sw/Math.sin(-ang),cy=3.5,aisle=8.5-2*d;
+  L.W=26;const ang=-(i%2?62:50)*D2R,sw=3.6-.45*d,sp=sw/Math.sin(-ang),cy=3.5,aisle=9.6-1.8*d;
   const n=Math.floor((L.W-6)/sp),t=Math.floor(n*.35)+Math.floor(R()*Math.max(1,n*.35)),x0=3;
   L.lines=[];
   for(let j=0;j<=n;j++){const x=x0+j*sp;L.lines.push([x-Math.cos(ang)*2.8,cy-Math.sin(ang)*2.8,x+Math.cos(ang)*2.8,cy+Math.sin(ang)*2.8])}
@@ -153,7 +153,7 @@ function makeLevel(i){
   L.target={x:x0+(t+.5)*sp,y:cy,len:5.2,wid:sw-.1,a:ang,head:ang};
   L.start={x:2,y:6.6+aisle*(.45+.1*R()),th:0};
  }else if(kind==='garage'){
-  L.W=24;const gw=3.5-.7*d,dep=5.6,gx=12+R()*3,rev=i%2===1,aisle=9.5-2*d;
+  L.W=24;const gw=4.2-.7*d,dep=5.6,gx=12+R()*3,rev=i%2===1,aisle=10.5-1.8*d;
   O.push(box(gx-gw/2-.2,dep/2+.6,.4,dep,0,'wall'),box(gx+gw/2+.2,dep/2+.6,.4,dep,0,'wall'),box(gx,.5,gw+.8,.4,0,'wall'));
   O.push(box((gx-gw/2-.4)/2,dep+.4,gx-gw/2-.4,.4,0,'wall'),box((gx+gw/2+.4+L.W)/2,dep+.4,L.W-gx-gw/2-.4,.4,0,'wall'));
   const by=.6+dep+aisle;for(let x=3;x<L.W-2;x+=4.9+R()*2)if(R()<.3+.6*d)parked(x,by+1,0);
@@ -162,7 +162,7 @@ function makeLevel(i){
   L.target={x:gx,y:.7+dep/2,len:dep-.1,wid:gw,a:-Math.PI/2,head:rev?Math.PI/2:-Math.PI/2};
   L.start={x:2,y:.6+dep+aisle*(.55+.1*R()),th:0};
  }else{ // maze: get round one or two walls, then park
-  L.W=24;const sw=3.3-.5*d,dep=5.2,n=Math.floor((L.W-1)/sw),x0=(L.W-n*sw)/2,two=d>.62,gap=10-2*d;
+  L.W=24;const sw=3.8-.5*d,dep=5.4,n=Math.floor((L.W-1)/sw),x0=(L.W-n*sw)/2,two=d>.62,gap=11.5-2*d;
   const t=1+Math.floor(R()*(n-2)),y1=15.5;
   L.lines=[];for(let j=0;j<=n;j++)L.lines.push([x0+j*sw,.6,x0+j*sw,.6+dep]);
   for(let j=0;j<n;j++)if(j!==t&&R()<full*.9)parked(x0+(j+.5)*sw,.6+dep/2,Math.PI/2);
@@ -332,7 +332,7 @@ function tick(dt){
  // sensors
  sens=sensors();beepT-=dt;if(C.eng&&C.gear!=='P'&&sens<1.1&&beepT<=0){beep(sens<.3?1500:1150,.05,'square',.035);beepT=sens<.3?.11:.12+sens*.4}
  // goal
- const inside=inSpot(L.target,C.x,C.y,C.th);
+ const inside=inSpot(L.target,C.x,C.y,C.th,C.easy?20:13,C.easy?.3:.12);
  if(inside&&(C.easy?!C.go&&Math.abs(C.v)<.05:C.man?C.gear==='N'&&C.hand&&Math.abs(C.v)<.05:C.gear==='P')){inT+=dt;if(inT>.35)return finish(true)}else inT=0;
  if(time<(C.warn||0));
  else if(C.man&&!C.eng)say(T.t_m_start,true);
@@ -463,7 +463,7 @@ function render(){
  paintScene();cx.setTransform(1,0,0,1,0,0);cx.drawImage(bgc,0,0);cx.setTransform(DPR,0,0,DPR,0,0);
  cx.save();cx.translate(OX,OY);cx.scale(S,S);
  // target space
- const t=L.target,now=performance.now()/1000,inside=inSpot(t,C.x,C.y,C.th);
+ const t=L.target,now=performance.now()/1000,inside=inSpot(t,C.x,C.y,C.th,C.easy?20:13,C.easy?.3:.12);
  cx.save();cx.translate(t.x,t.y);cx.rotate(t.a);cx.fillStyle='rgba(52,224,174,'+(inside?.55:.2+.08*Math.sin(now*3))+')';cx.fillRect(-t.len/2,-t.wid/2,t.len,t.wid);
  cx.strokeStyle='#34e0ae';cx.lineWidth=.18;cx.setLineDash([.5,.35]);cx.strokeRect(-t.len/2,-t.wid/2,t.len,t.wid);cx.setLineDash([]);
  if(t.head!==null){cx.rotate(t.head-t.a);cx.fillStyle='rgba(220,255,240,.75)';cx.beginPath();cx.moveTo(1.5,0);cx.lineTo(.3,-.65);cx.lineTo(.3,-.25);cx.lineTo(-1.4,-.25);cx.lineTo(-1.4,.25);cx.lineTo(.3,.25);cx.lineTo(.3,.65);cx.closePath();cx.fill()}
@@ -530,10 +530,15 @@ function menuScreen(){st='menu';controls();show(navHtml(1)+'<p class="logo2">'+T
 const PN={"en": "Supermarket|Old town|City park|Beach|Underground|Airport|Night city|Forest camp|Railway station|Harbour|Stadium|Desert|Ski resort|Construction site|Rooftop|Autumn suburb|Race track", "uk": "Супермаркет|Старе місто|Міський парк|Пляж|Підземний паркінг|Аеропорт|Нічне місто|Лісовий кемпінг|Вокзал|Порт|Стадіон|Пустеля|Гірський курорт|Будмайданчик|Паркінг на даху|Осіннє передмістя|Автодром", "de": "Supermarkt|Altstadt|Stadtpark|Strand|Tiefgarage|Flughafen|Stadt bei Nacht|Waldcamping|Bahnhof|Hafen|Stadion|Wüste|Skiort|Baustelle|Parkdach|Herbstlicher Vorort|Rennstrecke", "fr": "Supermarché|Vieille ville|Parc municipal|Plage|Parking souterrain|Aéroport|Ville de nuit|Camping en forêt|Gare|Port|Stade|Désert|Station de ski|Chantier|Toit-parking|Banlieue en automne|Circuit", "es": "Supermercado|Casco antiguo|Parque|Playa|Parking subterráneo|Aeropuerto|Ciudad de noche|Camping del bosque|Estación de tren|Puerto|Estadio|Desierto|Estación de esquí|Obra|Azotea|Barrio en otoño|Circuito", "pl": "Supermarket|Stare miasto|Park miejski|Plaża|Parking podziemny|Lotnisko|Miasto nocą|Kemping w lesie|Dworzec|Port|Stadion|Pustynia|Kurort narciarski|Plac budowy|Parking na dachu|Jesienne przedmieście|Tor wyścigowy", "it": "Supermercato|Centro storico|Parco cittadino|Spiaggia|Parcheggio sotterraneo|Aeroporto|Città di notte|Campeggio nel bosco|Stazione|Porto|Stadio|Deserto|Località sciistica|Cantiere|Parcheggio sul tetto|Periferia d’autunno|Autodromo", "nl": "Supermarkt|Oude stad|Stadspark|Strand|Ondergrondse garage|Luchthaven|Stad bij nacht|Boscamping|Station|Haven|Stadion|Woestijn|Skioord|Bouwplaats|Parkeerdak|Herfstige buitenwijk|Racecircuit", "cs": "Supermarket|Staré město|Městský park|Pláž|Podzemní garáž|Letiště|Noční město|Kemp v lese|Nádraží|Přístav|Stadion|Poušť|Lyžařské středisko|Staveniště|Parkoviště na střeše|Podzimní předměstí|Závodní okruh", "sk": "Supermarket|Staré mesto|Mestský park|Pláž|Podzemná garáž|Letisko|Nočné mesto|Kemp v lese|Železničná stanica|Prístav|Štadión|Púšť|Lyžiarske stredisko|Stavenisko|Parkovisko na streche|Jesenné predmestie|Pretekársky okruh", "ro": "Supermarket|Orașul vechi|Parc|Plajă|Parcare subterană|Aeroport|Orașul noaptea|Camping în pădure|Gară|Port|Stadion|Deșert|Stațiune de schi|Șantier|Parcare pe acoperiș|Suburbie toamna|Circuit", "pt": "Supermercado|Cidade velha|Parque|Praia|Parque subterrâneo|Aeroporto|Cidade à noite|Campismo na floresta|Estação|Porto|Estádio|Deserto|Estância de esqui|Obra|Terraço|Subúrbio no outono|Autódromo", "sv": "Stormarknad|Gamla stan|Stadspark|Strand|Parkeringsgarage|Flygplats|Staden i natten|Skogscamping|Tågstation|Hamn|Stadion|Öken|Skidort|Byggarbetsplats|Takparkering|Höstlig förort|Racerbana", "nb": "Kjøpesenter|Gamlebyen|Bypark|Strand|Parkeringskjeller|Flyplass|Byen om natten|Skogscamping|Togstasjon|Havn|Stadion|Ørken|Skisted|Byggeplass|Takparkering|Høstlig forstad|Racerbane", "da": "Supermarked|Den gamle by|Bypark|Strand|Parkeringskælder|Lufthavn|Byen om natten|Skovcamping|Banegård|Havn|Stadion|Ørken|Skisportssted|Byggeplads|Tagparkering|Efterårsforstad|Racerbane", "fi": "Supermarket|Vanhakaupunki|Kaupunginpuisto|Ranta|Maanalainen pysäköinti|Lentokenttä|Yökaupunki|Metsäleirintä|Rautatieasema|Satama|Stadion|Aavikko|Hiihtokeskus|Rakennustyömaa|Kattoparkki|Syksyinen lähiö|Kilparata", "et": "Supermarket|Vanalinn|Linnapark|Rand|Maa-alune parkla|Lennujaam|Öine linn|Metsalaager|Raudteejaam|Sadam|Staadion|Kõrb|Suusakuurort|Ehitusplats|Katuseparkla|Sügisene eeslinn|Ringrada", "lv": "Lielveikals|Vecpilsēta|Pilsētas parks|Pludmale|Pazemes stāvvieta|Lidosta|Pilsēta naktī|Meža kempings|Dzelzceļa stacija|Osta|Stadions|Tuksnesis|Slēpošanas kūrorts|Būvlaukums|Jumta stāvvieta|Rudens priekšpilsēta|Sacīkšu trase", "lt": "Prekybos centras|Senamiestis|Miesto parkas|Paplūdimys|Požeminė aikštelė|Oro uostas|Naktinis miestas|Stovyklavietė miške|Geležinkelio stotis|Uostas|Stadionas|Dykuma|Slidinėjimo kurortas|Statybvietė|Stogo aikštelė|Rudens priemiestis|Lenktynių trasa", "hu": "Szupermarket|Óváros|Városi park|Tengerpart|Mélygarázs|Repülőtér|Éjszakai város|Erdei kemping|Pályaudvar|Kikötő|Stadion|Sivatag|Síüdülő|Építkezés|Tetőparkoló|Őszi külváros|Versenypálya", "bg": "Супермаркет|Стар град|Градски парк|Плаж|Подземен паркинг|Летище|Нощен град|Горски къмпинг|Гара|Пристанище|Стадион|Пустиня|Ски курорт|Строеж|Паркинг на покрива|Есенно предградие|Писта", "hr": "Supermarket|Stari grad|Gradski park|Plaža|Podzemna garaža|Zračna luka|Grad noću|Šumski kamp|Kolodvor|Luka|Stadion|Pustinja|Skijalište|Gradilište|Parking na krovu|Jesensko predgrađe|Trkaća staza", "el": "Σούπερ μάρκετ|Παλιά πόλη|Πάρκο της πόλης|Παραλία|Υπόγειο πάρκινγκ|Αεροδρόμιο|Η πόλη τη νύχτα|Κάμπινγκ στο δάσος|Σταθμός τρένου|Λιμάνι|Στάδιο|Έρημος|Χιονοδρομικό κέντρο|Εργοτάξιο|Πάρκινγκ σε ταράτσα|Φθινοπωρινό προάστιο|Πίστα αγώνων", "sl": "Supermarket|Staro mesto|Mestni park|Plaža|Podzemna garaža|Letališče|Mesto ponoči|Gozdni kamp|Železniška postaja|Pristanišče|Stadion|Puščava|Smučišče|Gradbišče|Strešno parkirišče|Jesensko predmestje|Dirkališče"};
 const locName=n=>LOOK[LOCS[n][0]].i+' '+(PN[LG]||PN.en).split('|')[n];
 function levelsScreen(){st='menu';let h='<h2>'+T.levels+'</h2>'+info();const nx=nextLevel();
- for(let c=0,i=0;c<LOCS.length;c++){h+='<h3>'+locName(c)+'</h3><div class="grid2">';for(;i<100&&AT[i].n===c;i++){const ok=unlocked(i);h+='<button class="lv'+(ok?'':' lock')+'"'+(i===nx?' id="cur"':'')+' data-a="'+(ok?'lvl':'lock')+'" data-i="'+i+'"><b>'+(ok?i+1:'🔒')+'</b><small>'+starStr(SV.stars[i]||0)+'</small></button>'}h+='</div>'}
+ for(let c=0,i=0;c<LOCS.length;c++){h+='<h3>'+locName(c)+'</h3><div class="grid2">';for(;i<100&&AT[i].n===c;i++){const ok=unlocked(i);h+='<button class="lv'+(ok?'':' lock')+'"'+(i===nx?' id="cur"':'')+' data-a="'+(needPay(i)?'buy':ok?'lvl':'lock')+'" data-i="'+i+'"><b>'+(needPay(i)?'💎':ok?i+1:'🔒')+'</b><small>'+starStr(SV.stars[i]||0)+'</small></button>'}h+='</div>'}
  show(h,BACK(),1);const cur=$('cur');if(cur&&nx>9){const b=ov.querySelector('.body');b.scrollTop=cur.getBoundingClientRect().top-b.getBoundingClientRect().top-70}}
 function colorsScreen(){st='menu';show('<h2>'+T.colors+'</h2>'+info()+'<div class="sw">'+COLOR.map((s,i)=>'<button class="'+(SV.skin===i?'sel':'')+'" data-a="skin" data-i="'+i+'"><i style="background:'+s.c+'"></i>'+(SV.skin===i?'✓':SV.owned.includes(i)?'':'🪙 '+s.p)+'</button>').join('')+'</div>',BACK())}
-function intro(i){reset(i);st='intro';controls();drawHearts();$('tip').textContent=C.easy?ez(2):C.man?T.t_m_start:T.t_p;const t=L.target;
+// платний доступ: перші FREE рівнів безкоштовні, далі — той самий доступ, що й для тестів (pay.js)
+const FREE=3;
+const paid=()=>{try{const a=JSON.parse(localStorage.getItem('pdr_access'));return !!a&&a.exp>Date.now()}catch(e){return false}};
+const needPay=i=>(i<0||i>=FREE)&&!paid();
+const buy=()=>{location.href='/?buy=1'};
+function intro(i){if(needPay(i))return buy();reset(i);st='intro';controls();drawHearts();$('tip').textContent=C.easy?ez(2):C.man?T.t_m_start:T.t_p;const t=L.target;
  show('<h2>🅿 '+T.lvl+' '+(i+1)+' · '+locName(L.ch)+'</h2>'+transHtml()+'<p><b>'+(C.easy?ez(1):C.man?T.m_goal:T.goal)+'</b></p><p>'+(t.head===null?T.any:L.kind==='par'?'':Math.cos(adiff(t.head,t.a))>0?T.nose:T.rear)+'</p>'+
   (i<3?(C.easy?'<p>'+ez(2)+'</p>':'<p>'+T.h1+'</p><p>'+(C.man?T.m_h:T.h2)+'</p><p>'+T.h3+'</p>'):C.man&&i<10?'<p>'+T.m_h+'</p>':''),
   '<button class="cta alt" data-a="menu">☰ '+T.menu+'</button><button class="cta" style="flex:2" data-a="go">'+T.go+'</button>')}
@@ -548,7 +553,7 @@ function act(a,raw){const i=+raw;audioInit();if(a!=='lock')clearTimeout(endT);
  if(a==='cont')intro(nextLevel());else if(a==='levels')levelsScreen();else if(a==='menu'){menuScreen()}else if(a==='colors')colorsScreen();
  else if(a==='lang'){LG=raw;T=TX[LG];SV.lang=raw;SV.langManual=1;save();menuScreen()}
  else if(a==='trans'){SV.ctl=raw;SV.manual=raw==='m'?1:0;save();if(st==='intro')intro(lv);else{reset(lv);menuScreen()}}
- else if(a==='lvl')intro(i);else if(a==='lock')flash(T.locked);
+ else if(a==='lvl')intro(i);else if(a==='lock')flash(T.locked);else if(a==='buy')buy();
  else if(a==='go'){hide();st='play';hudSet()}else if(a==='retry')intro(lv);else if(a==='next')intro(lv+1);else if(a==='resume'){hide();st='play';hudSet()}
  else if(a==='skin'){if(SV.owned.includes(i))SV.skin=i;else if(SV.coins>=COLOR[i].p){SV.coins-=COLOR[i].p;SV.owned.push(i);SV.skin=i;chime()}else return flash(T.need);save();colorsScreen()}}
 ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(['go','cont','lvl'].includes(b.dataset.a)&&matchMedia('(pointer:coarse)').matches)goFull();act(b.dataset.a,b.dataset.i)});
