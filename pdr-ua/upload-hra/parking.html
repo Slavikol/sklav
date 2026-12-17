@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Rulemo Parking — parking game with a steering wheel</title>
+<meta name="description" content="Rulemo Parking: free car parking game with a real steering wheel. 100 levels: bay, reverse, parallel, angle and garage parking.">
+<meta name="theme-color" content="#0a1124">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#070c1b;color:#eef2fb;font:15px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;touch-action:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:#0a1124}
+#hud{display:flex;align-items:center;gap:8px;padding:7px 10px;padding-top:max(7px,env(safe-area-inset-top));background:#0c1530;border-bottom:1px solid #1d2b52;font-weight:700;font-size:14px;white-space:nowrap}
+#hud button{background:none;border:0;color:#cbd5f5;font-size:18px;padding:0 4px;font-family:inherit}
+#hud .sp{flex:1}#lvname{overflow:hidden;text-overflow:ellipsis;max-width:40%}
+#hearts{color:#ff5a6a}#hearts .off{color:#33405f}
+#main{position:relative;flex:1;min-height:0;display:grid;grid-template:"scene scene" 1fr "wheel right" auto/1fr 1fr}
+#scene{grid-area:scene;position:relative;min-height:0;min-width:0}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tip{position:absolute;left:50%;transform:translateX(-50%);width:min(94%,560px);top:6px;padding:6px 10px;border-radius:12px;background:rgba(10,17,36,.84);border:1px solid #243566;font-size:13px;text-align:center;pointer-events:none}
+#tip.bad{border-color:#ff5a6a;color:#ffc9cf}
+#wheelbox{grid-area:wheel;display:flex;align-items:center;justify-content:center;padding:6px;background:#0b1226}
+#wheel{width:min(46vw,30vh,230px);aspect-ratio:1;touch-action:none;cursor:grab}
+#right{grid-area:right;display:flex;flex-direction:column;gap:6px;padding:6px 10px calc(8px + env(safe-area-inset-bottom)) 4px;background:#0b1226;height:clamp(180px,33vh,270px);align-self:end;width:100%}
+#gears{display:flex;gap:5px}#gears button{flex:1;border:2px solid #2a3a6e;background:#101835;color:#8d9cc8;border-radius:10px;padding:8px 0;font-weight:900;font-size:17px;font-family:inherit}
+#gears button.on{background:#2563eb;border-color:#9db4ff;color:#fff}
+#gears.shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#pedals{flex:1;display:flex;gap:8px;min-height:0}
+.ped{position:relative;flex:1;border-radius:14px;overflow:hidden;background:#101835;border:2px solid #2a3a6e;touch-action:none}
+.ped i{position:absolute;left:0;right:0;bottom:0;height:0}.ped span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;font-weight:800;text-transform:uppercase;pointer-events:none}
+.ped.cl{border-color:#2dd4a0}.ped.cl i{background:linear-gradient(#34e0ae,#16866a)}.ped.cl::after{content:'';position:absolute;left:0;right:0;bottom:47%;height:17%;background:rgba(255,211,107,.16);border-top:2px dashed #ffd36b;border-bottom:2px dashed #ffd36b;pointer-events:none}
+.ped.br{border-color:#8a96b8}.ped.br i{background:linear-gradient(#aab4d0,#5b6688)}.ped.gs{border-color:#ff7a45}.ped.gs i{background:linear-gradient(#ff7a45,#c2371a)}
+@media (min-aspect-ratio:1/1){
+ #main{grid-template:"wheel scene right" 1fr/minmax(190px,25%) 1fr minmax(190px,25%)}
+ #wheel{width:min(23vw,60vh,280px)}#right{height:100%;align-self:stretch;justify-content:flex-end}#pedals{max-height:260px}
+}
+#flash{z-index:9;position:absolute;left:0;right:0;top:30%;text-align:center;font-size:32px;font-weight:900;color:#ff5a6a;text-shadow:0 2px 12px #000;opacity:0;pointer-events:none;transition:opacity .25s}
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,9,22,.84);padding:8px;z-index:5;touch-action:pan-y}
+#ov .card{background:#121c3d;border:1px solid #2c3e78;border-radius:22px;width:100%;max-width:460px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;text-align:center;position:relative}
+#ov .card.big{max-width:780px}
+#ov .body{min-height:0;overflow:auto;padding:14px 14px 10px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#ov .foot{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px 12px;border-top:1px solid #243566}
+#ov h2{margin:0 0 6px;font-size:21px}#ov h3{margin:14px 0 4px;font-size:13px;text-transform:uppercase;color:#9db4ff;text-align:left}#ov p{margin:6px 0;color:#b9c6ee}
+.logo2{font-size:32px;font-weight:900;background:linear-gradient(90deg,#34e0ae,#6ea0ff,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0}
+.cta{flex:1;display:block;width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:800;font-size:16px;font-family:inherit;margin-top:8px}
+.cta.alt{background:#1a2756;border:1px solid #34478a;font-size:14px;color:#dfe8ff}
+.foot .cta{margin:0;width:auto}
+.cta2{display:block;margin-top:12px;color:#9db4ff;text-decoration:none;font-size:14px}
+.row2{display:flex;gap:8px}.wrap{flex-wrap:wrap}.wrap .cta{width:auto;min-width:30%;font-size:13px;padding:9px 6px}
+.stars{font-size:38px;color:#33405f;letter-spacing:4px}.stars .on{color:#ffd36b}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:6px}
+.lv{border:1px solid #2c3e78;background:#16224b;border-radius:14px;padding:7px 4px;color:#eef2fb;font-family:inherit}
+.lv b{display:block;font-size:16px}.lv small{display:block;font-size:12px;color:#33405f;letter-spacing:1px}.lv small .on{color:#ffd36b}.lv.lock{opacity:.4}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sw button{border:2px solid #2c3e78;background:#16224b;border-radius:14px;padding:8px 4px;color:#eef2fb;font-family:inherit;font-size:11px;font-weight:700}
+.sw button.sel{border-color:#34e0ae}.sw i{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 4px;border:2px solid rgba(255,255,255,.35)}
+.topnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.home,.lsel{display:inline-flex;align-items:center;gap:6px;height:42px;border:1px solid #34478a;background:#16224b;color:#eef2fb;border-radius:14px;padding:0 14px;font-weight:800;font-size:14px;text-decoration:none}
+.lsel{padding:0 8px 0 12px;min-width:0}.lsel select{-webkit-appearance:none;appearance:none;border:0;background:transparent;color:#eef2fb;font:700 16px inherit;font-family:inherit;padding:0 4px;height:40px;outline:0;cursor:pointer;text-overflow:ellipsis}.lsel option{background:#121c3d;color:#eef2fb}
+.tabs{display:flex;gap:4px;padding:4px;background:#0b1330;border:1px solid #2c3e78;border-radius:16px;margin-bottom:12px}
+.tabs a,.tabs span{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;border-radius:12px;font-weight:800;font-size:14px;color:#9db4ff;text-decoration:none;white-space:nowrap}
+.tabs span{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.45)}
+#hud{gap:6px}#hud button{min-width:36px;height:36px;border:1px solid #2c3e78;background:#16224b;border-radius:11px;padding:0 6px;flex:none}
+#hud #menub{background:linear-gradient(135deg,#2563eb,#7c3aed);border:0;color:#fff;font-size:14px;font-weight:800;padding:0 12px}
+#hud #lvname{flex:0 1 auto;min-width:0}
+.foot .cta.back{flex:1 1 100%;padding:14px;font-size:16px;border:2px solid #4a63b8}
+#ov .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:12px;border:1px solid #34478a;background:#1a2756;color:#dfe8ff;font-size:18px;font-weight:900;z-index:2;font-family:inherit}
+</style></head><body>
+<div id="app">
+ <div id="hud"><button id="menub" aria-label="menu">☰</button><span id="lvname"></span><span class="sp"></span><span id="coins"></span><span id="hearts"></span><button id="pauseb" aria-label="pause">⏸</button><button id="fsb" aria-label="full screen"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button><button id="mute" aria-label="sound">🔊</button></div>
+ <div id="main">
+  <div id="scene"><canvas id="cv"></canvas><div id="tip"></div></div>
+  <div id="wheelbox"><canvas id="wheel" width="460" height="460"></canvas></div>
+  <div id="right">
+   <div id="gears"><button data-g="P">P</button><button data-g="R">R</button><button data-g="N">N</button><button data-g="D">D</button></div>
+   <div id="pedals"><div class="ped cl" id="pc"><i></i><span id="lc"></span></div><div class="ped br" id="pb"><i></i><span id="lb"></span></div><div class="ped gs" id="pg"><i></i><span id="lg"></span></div></div>
+  </div>
+  <div id="flash"></div><div id="ov"></div>
+ </div>
+</div>
+<script src="game-lang.js"></script>
+<script>
+(()=>{'use strict';
+//<<LV
+const CAR={L:2.7,len:4.4,wid:1.85,off:1.4,steer:35*Math.PI/180};
+const D2R=Math.PI/180;
+const box=(x,y,w,h,a,k,col)=>({x,y,w,h,a:a||0,k:k||'wall',col});
+function corners(b){const c=Math.cos(b.a),s=Math.sin(b.a),hw=b.w/2,hh=b.h/2;return[[b.x+c*hw-s*hh,b.y+s*hw+c*hh],[b.x+c*hw+s*hh,b.y+s*hw-c*hh],[b.x-c*hw+s*hh,b.y-s*hw-c*hh],[b.x-c*hw-s*hh,b.y-s*hw+c*hh]]}
+function hit(a,b){ // separating axis test for two rotated boxes
+ const ra=Math.hypot(a.w,a.h)/2,rb=Math.hypot(b.w,b.h)/2;if(a.w<15&&b.w<15&&b.h<15&&Math.hypot(a.x-b.x,a.y-b.y)>ra+rb)return false;
+ const A=corners(a),B=corners(b);
+ for(const q of[a.a,a.a+Math.PI/2,b.a,b.a+Math.PI/2]){const x=Math.cos(q),y=Math.sin(q);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+  for(const p of A){const d=p[0]*x+p[1]*y;if(d<a0)a0=d;if(d>a1)a1=d}for(const p of B){const d=p[0]*x+p[1]*y;if(d<b0)b0=d;if(d>b1)b1=d}
+  if(a1<b0||b1<a0)return false}
+ return true}
+const carBox=(x,y,th,pad)=>({x:x+Math.cos(th)*CAR.off,y:y+Math.sin(th)*CAR.off,w:CAR.len+(pad||0),h:CAR.wid+(pad||0),a:th});
+const adiff=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
+function headingOk(t,th,tol){if(t.head!==null)return Math.abs(adiff(th,t.head))<tol;return Math.abs(adiff(th,t.a))<tol||Math.abs(adiff(th,t.a+Math.PI))<tol}
+function inSpot(t,x,y,th,tol){if(!headingOk(t,th,(tol||11)*D2R))return false;const c=Math.cos(t.a),s=Math.sin(t.a);
+ for(const p of corners(carBox(x,y,th))){const dx=p[0]-t.x,dy=p[1]-t.y;if(Math.abs(dx*c+dy*s)>t.len/2+.05||Math.abs(-dx*s+dy*c)>t.wid/2+.05)return false}return true}
+
+/* ---------- 100 levels, built the same way for everyone ---------- */
+// location: [id, weather, parking types of its levels]
+const LOCS=[['market','day','bay bay bay rev bay rev'],['old','day','par bay par rev par bay'],['park','day','angle bay angle rev par angle'],['beach','day','par angle rev par bay angle'],
+ ['under','under','under under garage under under garage'],['airport','day','angle par rev garage angle par'],['city','night','par rev angle garage par bay'],['camp','dusk','rev garage angle maze bay par'],
+ ['station','rain','par rev under angle garage par'],['harbour','day','garage par maze rev angle par'],['stadium','dusk','angle maze rev bay par maze'],['desert','day','garage rev par maze angle garage'],
+ ['mountain','snow','rev par under angle maze garage'],['works','day','maze garage maze par rev maze'],['roof','dusk','under par garage rev under angle'],['autumn','rain','par maze garage rev par'],['race','night','par garage maze rev under']];
+const AT=[];LOCS.forEach((l,n)=>l[2].split(' ').forEach((kind,pos)=>AT.push({n,pos,id:l[0],sky:l[1],kind})));
+const COLS=['#e9edf7','#c9d1e6','#d96b6b','#6b8fd9','#8dd9a0','#d9c76b','#9a9aa8','#b58ad9'];
+function makeLevel(i){
+ let seed=1009+i*7919;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;const pick=a=>a[Math.floor(R()*a.length)];
+ const at=AT[i],ch=at.n,k=at.pos,d=i/99,kind=at.kind;
+ const L={i,ch,loc:at.id,pos:k,kind,d,obs:[],peds:[],lines:[],sky:at.sky,grip:1,W:24,H:20};
+ L.grip=L.sky==='snow'?.55:L.sky==='rain'?.75:1;
+ const O=L.obs,full=.45+.55*Math.min(1,d*1.3),mirror=R()<.5;
+ const parked=(x,y,a)=>O.push(box(x+(R()-.5)*.12,y+(R()-.5)*.2,4.2,1.8,a+(R()<.5?Math.PI:0),'car',pick(COLS)));
+ if(kind==='bay'||kind==='rev'||kind==='under'){
+  const sw=3.2-.55*d,dep=5.2,aisle=8-2*d,n=Math.floor((L.W-1)/sw),x0=(L.W-n*sw)/2;
+  const t=Math.floor(n*.45)+Math.floor(R()*Math.max(1,n*.3)),rev=kind==='rev'||(kind==='under'&&i%2===1);
+  L.lines=[];
+  for(let j=0;j<=n;j++)L.lines.push([x0+j*sw,.6,x0+j*sw,.6+dep]);
+  for(let j=0;j<n;j++){const x=x0+(j+.5)*sw;if(j!==t&&(Math.abs(j-t)===1?R()<full:R()<.85))parked(x,.6+dep/2,Math.PI/2);
+   if(R()<.55+.4*d)parked(x,.6+dep+aisle+dep/2,Math.PI/2);L.lines.push([x0+j*sw,.6+dep+aisle,x0+j*sw,.6+dep+aisle+dep])}
+  L.H=.6+dep*2+aisle+.6;
+  if(kind==='under'){const cnt=2+Math.floor(d*3);for(let j=0;j<=n&&j<=cnt+1;j++){const gx=x0+Math.floor((j*n)/(cnt+1))*sw;O.push(box(gx,.6+dep-.2,.4,.7,0,'pillar'));O.push(box(gx,.6+dep+aisle+.2,.4,.7,0,'pillar'))}}
+  L.target={x:x0+(t+.5)*sw,y:.6+dep/2,len:dep,wid:sw-.1,a:-Math.PI/2,head:rev?Math.PI/2:(kind==='bay'&&i<3?null:-Math.PI/2)};
+  L.start={x:2,y:.6+dep+aisle*(.55+.1*R()),th:0};
+ }else if(kind==='par'){
+  L.W=28;const gap=7.6-1.7*d,aisle=8-1.6*d,cy=1.3+1.15,gx=12.5+R()*3;
+  O.push(box(L.W/2,.6,L.W,1.2,0,'curb'));
+  for(let x=gx-gap/2-2.2;x>1.5;x-=4.9+R()*.6)parked(x,cy,0);
+  for(let x=gx+gap/2+2.2;x<L.W-1.5;x+=4.9+R()*.6)parked(x,cy,0);
+  const by=1.3+2.3+aisle;
+  if(d>.25)for(let x=3;x<L.W-2;x+=5.6+R()*2.5)if(R()<.3+.5*d)parked(x,by+1.1,0);
+  O.push(box(L.W/2,by+2.9,L.W,1.2,0,'curb'));L.H=by+3.5;
+  L.lines=[[0,by-.1,L.W,by-.1]];
+  L.target={x:gx,y:cy,len:gap,wid:2.35,a:0,head:0};
+  L.start={x:2,y:1.3+2.3+aisle*(.3+.1*R()),th:0};
+ }else if(kind==='angle'){
+  L.W=26;const ang=-(i%2?62:50)*D2R,sw=3.1-.45*d,sp=sw/Math.sin(-ang),cy=3.5,aisle=8.5-2*d;
+  const n=Math.floor((L.W-6)/sp),t=Math.floor(n*.35)+Math.floor(R()*Math.max(1,n*.35)),x0=3;
+  L.lines=[];
+  for(let j=0;j<=n;j++){const x=x0+j*sp;L.lines.push([x-Math.cos(ang)*2.8,cy-Math.sin(ang)*2.8,x+Math.cos(ang)*2.8,cy+Math.sin(ang)*2.8])}
+  for(let j=0;j<n;j++)if(j!==t&&(Math.abs(j-t)===1?R()<full:R()<.8))parked(x0+(j+.5)*sp,cy,ang);
+  const by=6.6+aisle;for(let x=3;x<L.W-2;x+=sw+.1)if(R()<.45+.45*d)parked(x,by+2.4,Math.PI/2);
+  L.H=by+5.2;
+  L.target={x:x0+(t+.5)*sp,y:cy,len:5.2,wid:sw-.1,a:ang,head:ang};
+  L.start={x:2,y:6.6+aisle*(.45+.1*R()),th:0};
+ }else if(kind==='garage'){
+  L.W=24;const gw=3.5-.7*d,dep=5.6,gx=12+R()*3,rev=i%2===1,aisle=9.5-2*d;
+  O.push(box(gx-gw/2-.2,dep/2+.6,.4,dep,0,'wall'),box(gx+gw/2+.2,dep/2+.6,.4,dep,0,'wall'),box(gx,.5,gw+.8,.4,0,'wall'));
+  O.push(box((gx-gw/2-.4)/2,dep+.4,gx-gw/2-.4,.4,0,'wall'),box((gx+gw/2+.4+L.W)/2,dep+.4,L.W-gx-gw/2-.4,.4,0,'wall'));
+  const by=.6+dep+aisle;for(let x=3;x<L.W-2;x+=4.9+R()*2)if(R()<.3+.6*d)parked(x,by+1,0);
+  for(let j=0;j<Math.floor(d*4);j++)O.push(box(gx+(j%2?1:-1)*(gw/2+1.2+Math.floor(j/2)*2.4),dep+1,.45,.45,0,'cone'));
+  L.H=by+2.6;
+  L.target={x:gx,y:.7+dep/2,len:dep-.1,wid:gw,a:-Math.PI/2,head:rev?Math.PI/2:-Math.PI/2};
+  L.start={x:2,y:.6+dep+aisle*(.55+.1*R()),th:0};
+ }else{ // maze: get round one or two walls, then park
+  L.W=24;const sw=3.3-.5*d,dep=5.2,n=Math.floor((L.W-1)/sw),x0=(L.W-n*sw)/2,two=d>.62,gap=10-2*d;
+  const t=1+Math.floor(R()*(n-2)),y1=15.5;
+  L.lines=[];for(let j=0;j<=n;j++)L.lines.push([x0+j*sw,.6,x0+j*sw,.6+dep]);
+  for(let j=0;j<n;j++)if(j!==t&&R()<full*.9)parked(x0+(j+.5)*sw,.6+dep/2,Math.PI/2);
+  O.push(box((L.W-gap)/2,y1,L.W-gap,.5,0,'wall'));
+  if(two){O.push(box(gap+(L.W-gap)/2,y1+9,L.W-gap,.5,0,'wall'));L.H=y1+16;L.start={x:4,y:y1+14.5,th:-Math.PI/2}}
+  else{L.H=y1+8.5;L.start={x:5,y:y1+6.5,th:-Math.PI/2}}
+  L.target={x:x0+(t+.5)*sw,y:.6+dep/2,len:dep,wid:sw-.1,a:-Math.PI/2,head:null};
+ }
+ // mirrored variants, so that half of the levels park "the other way round"
+ if(mirror&&kind!=='par'){const W=L.W,mx=a=>Math.PI-a;for(const o of O){o.x=W-o.x;o.a=mx(o.a)}for(const q of L.lines){q[0]=W-q[0];q[2]=W-q[2]}
+  const t=L.target;t.x=W-t.x;t.a=mx(t.a);if(t.head!==null)t.head=mx(t.head);L.start.x=W-L.start.x;L.start.th=mx(L.start.th)}
+ // lot fence
+ O.push(box(L.W/2,-.3,L.W+1.2,.6,0,'edge'),box(L.W/2,L.H+.3,L.W+1.2,.6,0,'edge'),box(-.3,L.H/2,.6,L.H,0,'edge'),box(L.W+.3,L.H/2,.6,L.H,0,'edge'));
+ // people crossing the aisle on some levels
+ if(i>=4&&k>=2&&k%2===0&&kind!=='maze'&&kind!=='garage'){const cnt=d>.6?2:1;for(let j=0;j<cnt;j++){const x=L.W*(j?.72:.3)+(R()-.5)*2;L.peds.push({x,y0:6.8,y1:kind==='par'?L.H-4:Math.min(L.H-6,12.5),v:.8+R()*.6,ph:R()*20,col:pick(COLS)})}}
+ return L}
+//LV>>
+/* par = number of direction changes a computer needed for each level (see the test tool) */
+const PAR='1112122222230202212112303121210121042201232102334122222222020512302221011220013113122521203121232113';
+
+/* ================= texts ================= */
+const TX={
+en:{title:'Rulemo Parking',sub:'Real steering wheel. 100 levels. Park without a scratch.',play:'Play',cont:'Continue',levels:'Levels',colors:'Car colour',lvl:'Level',back:'Back',next:'Next level',retry:'Retry',menu:'Menu',resume:'Resume',paused:'Paused',go:"Let's go!",done:'Parked!',failed:'Level failed',hits:'Bumps',shifts:'Direction changes',time:'Time',buy:'Buy',need:'Not enough coins',locked:'Finish the previous level first',home:'Back to the driving tests',drive:'Hill-start game',gas:'Gas',brake:'Brake',
+ goal:'Park inside the green space and select P.',nose:'Drive in nose first.',rear:'Reverse in (back first).',any:'Either way round.',
+ h1:'Turn the wheel with your finger. Tap its centre to straighten it.',h2:'Hold the brake to change P → D or R. The car creeps without gas, like a real automatic.',h3:'Watch the guide lines and listen to the parking sensors.',keys:'Keys: ←→ wheel · ↑ gas · ↓ brake · P R N D gears · C centre',
+ t_p:'Hold the brake and select D (forward) or R (reverse).',t_brake:'Hold the brake to leave P.',t_stop:'Stop completely before changing direction.',t_drive:'Steer towards the green space. Ease off — the car creeps by itself.',t_in:'You are in! Stop and select P.',t_angle:'Straighten up inside the space.',t_way:'Wrong way round — turn the car.',t_near:'Very close! Go gently.',t_ped:'Someone is walking — wait.',bump:'BUMP!',
+ c0:'Bay parking',c1:'Reverse bay',c2:'Parallel parking',c3:'Angle parking',c4:'Garage',c5:'Underground',c6:'Obstacle course',c7:'Night driving',c8:'Snow and rain',c9:'Masters'},
+uk:{title:'Rulemo Parking',sub:'Справжнє кермо. 100 рівнів. Припаркуйся без подряпини.',play:'Грати',cont:'Продовжити',levels:'Рівні',colors:'Колір авто',lvl:'Рівень',back:'Назад',next:'Наступний рівень',retry:'Ще раз',menu:'Меню',resume:'Продовжити',paused:'Пауза',go:'Поїхали!',done:'Припарковано!',failed:'Рівень провалено',hits:'Зіткнення',shifts:'Зміни напрямку',time:'Час',buy:'Купити',need:'Не вистачає монет',locked:'Спершу пройди попередній рівень',home:'Назад до тестів ПДР',drive:'Гра «старт на підйомі»',gas:'Газ',brake:'Гальмо',
+ goal:'Стань у зелене місце й увімкни P.',nose:'Заїжджай передом.',rear:'Заїжджай заднім ходом.',any:'Будь-якою стороною.',
+ h1:'Крути кермо пальцем. Дотик у центр — вирівняти.',h2:'Тримай гальмо, щоб перемкнути P → D чи R. Без газу авто повзе, як справжній автомат.',h3:'Дивись на лінії-підказки й слухай паркувальні датчики.',keys:'Клавіші: ←→ кермо · ↑ газ · ↓ гальмо · P R N D передачі · C вирівняти',
+ t_p:'Тримай гальмо й увімкни D (вперед) або R (назад).',t_brake:'Щоб вийти з P, тримай гальмо.',t_stop:'Повністю зупинись перед зміною напрямку.',t_drive:'Кермуй до зеленого місця. Газ не потрібен — авто повзе саме.',t_in:'Ти в місці! Зупинись і увімкни P.',t_angle:'Вирівняйся в місці.',t_way:'Не тією стороною — розвернись.',t_near:'Дуже близько! Обережно.',t_ped:'Йде людина — зачекай.',bump:'УДАР!',
+ c0:'Паркування передом',c1:'Задом у місце',c2:'Паралельне',c3:'Під кутом',c4:'Гараж',c5:'Підземний паркінг',c6:'Смуга перешкод',c7:'Нічна їзда',c8:'Сніг і дощ',c9:'Майстри'},
+de:{title:'Rulemo Parking',sub:'Echtes Lenkrad. 100 Level. Parke ohne Kratzer.',play:'Spielen',cont:'Weiter',levels:'Level',colors:'Autofarbe',lvl:'Level',back:'Zurück',next:'Nächstes Level',retry:'Nochmal',menu:'Menü',resume:'Weiter',paused:'Pause',go:'Los geht’s!',done:'Eingeparkt!',failed:'Level verloren',hits:'Rempler',shifts:'Richtungswechsel',time:'Zeit',buy:'Kaufen',need:'Zu wenig Münzen',locked:'Schließe zuerst das vorige Level ab',home:'Zurück zu den Theorietests',drive:'Berganfahr-Spiel',gas:'Gas',brake:'Bremse',
+ goal:'Parke in der grünen Lücke und lege P ein.',nose:'Vorwärts einparken.',rear:'Rückwärts einparken.',any:'Egal wie herum.',
+ h1:'Drehe das Lenkrad mit dem Finger. Tippe in die Mitte zum Geradestellen.',h2:'Bremse halten, um von P auf D oder R zu schalten. Ohne Gas kriecht das Auto wie eine echte Automatik.',h3:'Achte auf die Hilfslinien und die Parksensoren.',keys:'Tasten: ←→ Lenkrad · ↑ Gas · ↓ Bremse · P R N D · C gerade',
+ t_p:'Bremse halten und D (vorwärts) oder R (rückwärts) wählen.',t_brake:'Zum Verlassen von P bremsen.',t_stop:'Vor dem Richtungswechsel ganz anhalten.',t_drive:'Lenke zur grünen Lücke. Das Auto kriecht von selbst.',t_in:'Du bist drin! Anhalten und P einlegen.',t_angle:'Stelle dich gerade in die Lücke.',t_way:'Falsch herum — wende das Auto.',t_near:'Sehr knapp! Vorsichtig.',t_ped:'Jemand geht vorbei — warte.',bump:'RUMS!',
+ c0:'Vorwärts einparken',c1:'Rückwärts einparken',c2:'Parallel parken',c3:'Schräg parken',c4:'Garage',c5:'Tiefgarage',c6:'Hindernisparcours',c7:'Nachtfahrt',c8:'Schnee und Regen',c9:'Meister'},
+fr:{title:'Rulemo Parking',sub:'Vrai volant. 100 niveaux. Garez-vous sans une rayure.',play:'Jouer',cont:'Continuer',levels:'Niveaux',colors:'Couleur',lvl:'Niveau',back:'Retour',next:'Niveau suivant',retry:'Rejouer',menu:'Menu',resume:'Reprendre',paused:'Pause',go:'C’est parti !',done:'Garé !',failed:'Niveau raté',hits:'Chocs',shifts:'Changements de sens',time:'Temps',buy:'Acheter',need:'Pas assez de pièces',locked:'Terminez d’abord le niveau précédent',home:'Retour aux tests du code',drive:'Jeu du démarrage en côte',gas:'Gaz',brake:'Frein',
+ goal:'Garez-vous dans la place verte et passez en P.',nose:'En marche avant.',rear:'En marche arrière.',any:'Dans le sens que vous voulez.',
+ h1:'Tournez le volant avec le doigt. Touchez le centre pour le redresser.',h2:'Freinez pour passer de P à D ou R. Sans gaz la voiture avance au ralenti, comme une vraie automatique.',h3:'Suivez les lignes guides et écoutez les capteurs.',keys:'Touches : ←→ volant · ↑ gaz · ↓ frein · P R N D · C centrer',
+ t_p:'Freinez et choisissez D (avant) ou R (arrière).',t_brake:'Freinez pour quitter P.',t_stop:'Arrêtez-vous avant de changer de sens.',t_drive:'Dirigez-vous vers la place verte. La voiture avance toute seule.',t_in:'Vous y êtes ! Arrêtez-vous et passez en P.',t_angle:'Redressez la voiture dans la place.',t_way:'Mauvais sens — retournez la voiture.',t_near:'Très près ! Doucement.',t_ped:'Un piéton passe — attendez.',bump:'CHOC !',
+ c0:'En bataille',c1:'En marche arrière',c2:'En créneau',c3:'En épi',c4:'Garage',c5:'Parking souterrain',c6:'Parcours d’obstacles',c7:'Conduite de nuit',c8:'Neige et pluie',c9:'Maîtres'},
+es:{title:'Rulemo Parking',sub:'Volante real. 100 niveles. Aparca sin un rasguño.',play:'Jugar',cont:'Continuar',levels:'Niveles',colors:'Color',lvl:'Nivel',back:'Atrás',next:'Siguiente nivel',retry:'Reintentar',menu:'Menú',resume:'Reanudar',paused:'Pausa',go:'¡Vamos!',done:'¡Aparcado!',failed:'Nivel fallido',hits:'Golpes',shifts:'Cambios de sentido',time:'Tiempo',buy:'Comprar',need:'Monedas insuficientes',locked:'Termina antes el nivel anterior',home:'Volver a los tests',drive:'Juego de arranque en cuesta',gas:'Gas',brake:'Freno',
+ goal:'Aparca en la plaza verde y pon P.',nose:'Entra de frente.',rear:'Entra marcha atrás.',any:'En cualquier sentido.',
+ h1:'Gira el volante con el dedo. Toca el centro para enderezarlo.',h2:'Pisa el freno para pasar de P a D o R. Sin gas el coche avanza solo, como un automático real.',h3:'Mira las líneas guía y escucha los sensores.',keys:'Teclas: ←→ volante · ↑ gas · ↓ freno · P R N D · C centrar',
+ t_p:'Pisa el freno y elige D (adelante) o R (atrás).',t_brake:'Pisa el freno para salir de P.',t_stop:'Detente antes de cambiar de sentido.',t_drive:'Gira hacia la plaza verde. El coche avanza solo.',t_in:'¡Estás dentro! Para y pon P.',t_angle:'Endereza el coche en la plaza.',t_way:'Al revés — dale la vuelta.',t_near:'¡Muy cerca! Despacio.',t_ped:'Pasa una persona — espera.',bump:'¡GOLPE!',
+ c0:'En batería',c1:'Marcha atrás',c2:'En línea',c3:'En diagonal',c4:'Garaje',c5:'Subterráneo',c6:'Obstáculos',c7:'De noche',c8:'Nieve y lluvia',c9:'Maestros'},
+pl:{title:'Rulemo Parking',sub:'Prawdziwa kierownica. 100 poziomów. Zaparkuj bez rysy.',play:'Graj',cont:'Kontynuuj',levels:'Poziomy',colors:'Kolor auta',lvl:'Poziom',back:'Wstecz',next:'Następny poziom',retry:'Jeszcze raz',menu:'Menu',resume:'Wznów',paused:'Pauza',go:'Jedziemy!',done:'Zaparkowane!',failed:'Poziom nieudany',hits:'Stłuczki',shifts:'Zmiany kierunku',time:'Czas',buy:'Kup',need:'Za mało monet',locked:'Najpierw ukończ poprzedni poziom',home:'Wróć do testów',drive:'Gra „ruszanie pod górę”',gas:'Gaz',brake:'Hamulec',
+ goal:'Zaparkuj na zielonym miejscu i włącz P.',nose:'Wjedź przodem.',rear:'Wjedź tyłem.',any:'Dowolną stroną.',
+ h1:'Kręć kierownicą palcem. Dotknij środka, by wyprostować.',h2:'Trzymaj hamulec, by przełączyć P → D lub R. Bez gazu auto pełznie jak prawdziwy automat.',h3:'Patrz na linie pomocnicze i słuchaj czujników.',keys:'Klawisze: ←→ kierownica · ↑ gaz · ↓ hamulec · P R N D · C prosto',
+ t_p:'Trzymaj hamulec i wybierz D (przód) lub R (tył).',t_brake:'Aby wyjść z P, trzymaj hamulec.',t_stop:'Zatrzymaj się przed zmianą kierunku.',t_drive:'Skręcaj w stronę zielonego miejsca. Auto pełznie samo.',t_in:'Jesteś! Zatrzymaj się i włącz P.',t_angle:'Wyprostuj auto na miejscu.',t_way:'Odwrotnie — obróć auto.',t_near:'Bardzo blisko! Ostrożnie.',t_ped:'Idzie człowiek — poczekaj.',bump:'BUM!',
+ c0:'Prostopadłe przodem',c1:'Tyłem',c2:'Równoległe',c3:'Skośne',c4:'Garaż',c5:'Parking podziemny',c6:'Tor przeszkód',c7:'Nocna jazda',c8:'Śnieg i deszcz',c9:'Mistrzowie'}};
+const LNAME={en:'English',uk:'Українська',de:'Deutsch',fr:'Français',es:'Español',pl:'Polski'};
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const COLOR=[{c:'#2fd0bd',p:0},{c:'#ef4444',p:40},{c:'#facc15',p:60},{c:'#3b82f6',p:80},{c:'#a855f7',p:120},{c:'#f8fafc',p:160},{c:'#111827',p:220},{c:'#ffd36b',p:400}];
+const SV=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('rulemo_park_v1'))||{}}catch(e){}d.stars=d.stars||{};d.coins=d.coins||0;d.skin=d.skin||0;d.owned=d.owned||[0];return d})();
+const save=()=>{try{localStorage.setItem('rulemo_park_v1',JSON.stringify(SV))}catch(e){}};
+const EP={en:{manual:'Manual',automatic:'Automatic',clutch:'Clutch',hand:'Handbrake',start:'START',stall:'STALLED!',t_m_start:'Engine off: clutch down, N, then START.',t_m_gear:'Clutch down, select 1 (forward) or R (reverse).',t_m_go:'Release the handbrake, then lift the clutch slowly.',t_m_end:'You are in! Stop, select N and pull the handbrake.',m_goal:'Park in the green space, select N and pull the handbrake.',m_h:'Manual: clutch down to change gear or to stop. Creep on the clutch; lifting it too fast or braking without it stalls the engine.'},
+uk:{manual:'Механіка',automatic:'Автомат',clutch:'Зчеплення',hand:'Ручник',start:'СТАРТ',stall:'ЗАГЛУХ!',t_m_start:'Двигун вимкнений: зчеплення, N, потім СТАРТ.',t_m_gear:'Зчеплення в підлогу, увімкни 1 (вперед) або R (назад).',t_m_go:'Зніми ручник і повільно відпускай зчеплення.',t_m_end:'Ти в місці! Зупинись, увімкни N і постав на ручник.',m_goal:'Стань у зелене місце, увімкни N і постав на ручник.',m_h:'Механіка: вичавлюй зчеплення, щоб перемкнути передачу чи зупинитись. Маневруй зчепленням; якщо кинути його або гальмувати без нього, двигун заглухне.'},
+de:{manual:'Schaltung',automatic:'Automatik',clutch:'Kupplung',hand:'Handbremse',start:'START',stall:'ABGEWÜRGT!',t_m_start:'Motor aus: kuppeln, N, dann START.',t_m_gear:'Kuppeln und 1 (vorwärts) oder R (rückwärts) einlegen.',t_m_go:'Handbremse lösen, dann die Kupplung langsam kommen lassen.',t_m_end:'Du bist drin! Anhalten, N einlegen, Handbremse ziehen.',m_goal:'Parke in der grünen Lücke, lege N ein und zieh die Handbremse.',m_h:'Schaltung: zum Schalten und Anhalten kuppeln. Mit schleifender Kupplung rangieren; zu schnell loslassen oder ohne Kupplung bremsen würgt den Motor ab.'},
+fr:{manual:'Manuelle',automatic:'Automatique',clutch:'Embrayage',hand:'Frein à main',start:'DÉMARRER',stall:'CALÉ !',t_m_start:'Moteur coupé : débrayez, N, puis DÉMARRER.',t_m_gear:'Débrayez et passez la 1 (avant) ou R (arrière).',t_m_go:'Desserrez le frein à main puis relâchez doucement l’embrayage.',t_m_end:'Vous y êtes ! Arrêtez-vous, point mort et frein à main.',m_goal:'Garez-vous dans la place verte, point mort et frein à main.',m_h:'Manuelle : débrayez pour changer de vitesse ou vous arrêter. Manœuvrez au point de patinage ; lâcher trop vite ou freiner sans débrayer fait caler.'},
+es:{manual:'Manual',automatic:'Automático',clutch:'Embrague',hand:'Freno de mano',start:'ARRANCAR',stall:'¡CALADO!',t_m_start:'Motor apagado: embrague, N y ARRANCAR.',t_m_gear:'Pisa el embrague y mete 1 (adelante) o R (atrás).',t_m_go:'Quita el freno de mano y suelta despacio el embrague.',t_m_end:'¡Estás dentro! Para, punto muerto y freno de mano.',m_goal:'Aparca en la plaza verde, pon N y el freno de mano.',m_h:'Manual: pisa el embrague para cambiar o parar. Maniobra a medio embrague; soltarlo de golpe o frenar sin él cala el motor.'},
+pl:{manual:'Manualna',automatic:'Automat',clutch:'Sprzęgło',hand:'Ręczny',start:'START',stall:'ZGASŁ!',t_m_start:'Silnik wyłączony: sprzęgło, N, potem START.',t_m_gear:'Sprzęgło i wrzuć 1 (przód) lub R (tył).',t_m_go:'Zwolnij ręczny i powoli puszczaj sprzęgło.',t_m_end:'Jesteś! Zatrzymaj się, wrzuć N i zaciągnij ręczny.',m_goal:'Zaparkuj na zielonym miejscu, wrzuć N i zaciągnij ręczny.',m_h:'Manual: wciskaj sprzęgło przy zmianie biegu i zatrzymaniu. Manewruj na półsprzęgle; puszczenie go za szybko lub hamowanie bez niego gasi silnik.'}};
+for(const l in EP)Object.assign(TX[l],EP[l]);
+if(window.GL)for(const l in GL){TX[l]=Object.assign({},TX.en,GL[l].p);LNAME[l]=GL[l].n}
+// language: the same rule as in the theory tests (country -> language)
+const LC={ua:'uk',de:'de',at:'de',ch:'de',fr:'fr',be:'nl',es:'es',pl:'pl',gb:'en',us:'en',ie:'en',it:'it',nl:'nl',cs:'cs',ro:'ro',md:'ro',pt:'pt',se:'sv',no:'nb',dk:'da',fi:'fi',gr:'el',hu:'hu',sk:'sk',bg:'bg',hr:'hr',lt:'lt',lv:'lv',ee:'et',si:'sl'};
+const TZ={Kyiv:'ua',Kiev:'ua',Uzhgorod:'ua',Zaporozhye:'ua',Simferopol:'ua',Berlin:'de',Busingen:'de',Paris:'fr',Rome:'it',Madrid:'es',Canary:'es',Ceuta:'es',Warsaw:'pl',London:'gb',Belfast:'gb',New_York:'us',Chicago:'us',Denver:'us',Los_Angeles:'us',Phoenix:'us',Detroit:'us',Anchorage:'us',Honolulu:'us',Boise:'us',Amsterdam:'nl',Prague:'cs',Bucharest:'ro',Lisbon:'pt',Madeira:'pt',Azores:'pt',Vienna:'at',Zurich:'ch',Brussels:'be',Dublin:'ie',Chisinau:'md',Stockholm:'se',Oslo:'no',Copenhagen:'dk',Helsinki:'fi',Bratislava:'sk',Budapest:'hu',Athens:'gr',Sofia:'bg',Zagreb:'hr',Vilnius:'lt',Riga:'lv',Tallinn:'ee',Ljubljana:'si'};
+function siteCountry(){let c=null;try{c=JSON.parse(localStorage.getItem('pdr_country'))}catch(e){c=localStorage.getItem('pdr_country')}if(c==='cz')c='cs';if(LC[c])return c;
+ let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}const t=TZ[z.split('/').pop()];if(t)return t;
+ const ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(l=>String(l).toLowerCase()),fix={cz:'cs',uk:'gb',el:'gr'};
+ for(const l of ls){const reg=l.split('-')[1]||'',r=fix[reg]||reg;if(LC[r])return r}
+ const by={uk:'ua',ru:'ua',de:'de',fr:'fr',it:'it',es:'es',pt:'pt',pl:'pl',nl:'nl',cs:'cs',sk:'sk',hu:'hu',ro:'ro',bg:'bg',hr:'hr',sl:'si',el:'gr',sv:'se',nb:'no',no:'no',da:'dk',fi:'fi',et:'ee',lv:'lv',lt:'lt',en:'gb'}[(ls[0]||'').split('-')[0]];return by||'ua'}
+function initLang(){const q=new URLSearchParams(location.search).get('lang');if(q&&TX[q])return q;if(SV.langManual&&TX[SV.lang])return SV.lang;const l=LC[siteCountry()];return TX[l]?l:'en'}
+let LG=initLang(),T=TX[LG],lastG='';
+
+/* ================= state ================= */
+let st='menu',lv=0,L=makeLevel(0),C,hearts=3,bumps=0,shifts=0,lastDir=0,time=0,flashT=0,endT=0,marks=[],sens=9,beepT=0,inT=0;
+const inp={brake:null,gas:null,clutch:null},kb={l:0,r:0,up:0,dn:0,cl:0};
+let wheel=0,wheelHeld=false,centering=false; // steering wheel angle in degrees, -540..540
+function reset(i){lv=i;L=makeLevel(i);const m=!!SV.manual;C={x:L.start.x,y:L.start.y,th:L.start.th,v:0,gear:m?'N':'P',gas:0,brake:0,cool:0,clutch:0,man:m,eng:!m,hand:m,pe:0};hearts=3;bumps=0;shifts=0;lastDir=0;time=0;wheel=0;centering=false;marks=[];inT=0;sens=9}
+const steer=()=>wheel/540*CAR.steer;
+
+/* ================= audio ================= */
+let AC,osc,og,flt,silent;
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
+function audioInit(){if(SV.mute)return;try{
+ if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();osc=AC.createOscillator();osc.type='sawtooth';flt=AC.createBiquadFilter();flt.type='lowpass';flt.frequency.value=500;og=AC.createGain();og.gain.value=0;osc.connect(flt);flt.connect(og);og.connect(AC.destination);osc.start();
+  const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}
+ if(AC.state!=='running')AC.resume();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!silent){silent=new Audio(SILENT);silent.loop=true;silent.volume=.01;silent.setAttribute('playsinline','')}if(silent.paused)silent.play().catch(()=>{})}catch(e){}}
+['touchstart','touchend','pointerdown','click','keydown'].forEach(n=>document.addEventListener(n,audioInit,{capture:true,passive:true}));
+function audioUpd(){if(!AC)return;const on=st==='play'&&!SV.mute&&C.eng;og.gain.setTargetAtTime(on?.12+C.gas*.12:0,AC.currentTime,.05);osc.frequency.setTargetAtTime(48+Math.abs(C.v)*14+C.gas*35,AC.currentTime,.08)}
+function beep(f,d,ty,g){if(!AC||SV.mute)return;const o=AC.createOscillator(),x=AC.createGain();o.type=ty||'square';o.frequency.value=f;x.gain.value=(g||.08)*2;o.connect(x);x.connect(AC.destination);o.start();x.gain.setTargetAtTime(0,AC.currentTime+d*.6,d*.2);o.stop(AC.currentTime+d)}
+function thud(){if(!AC||SV.mute)return;const n=AC.sampleRate*.35|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()}
+const chime=()=>{beep(660,.14,'sine',.08);setTimeout(()=>beep(990,.24,'sine',.08),130)};
+
+/* ================= driving ================= */
+function say(m,bad){const t=$('tip');if(t.textContent!==m)t.textContent=m;t.className=bad?'bad':''}
+function flash(m){const f=$('flash');f.textContent=m;f.style.opacity=1;clearTimeout(flashT);flashT=setTimeout(()=>f.style.opacity=0,900)}
+function shiftTo(g){
+ if(st!=='play'||g===C.gear)return;const nope=m=>{const e=$('gears');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');say(m,true);C.warn=time+2;beep(90,.18,'sawtooth')};
+ if(C.man){if(C.clutch<.8)return nope(T.t_m_gear)}
+ else if(C.gear==='P'&&C.brake<.25)return nope(T.t_brake);
+ if(Math.abs(C.v)>.3&&g!=='N')return nope(T.t_stop);
+ C.gear=g;beep(320,.05,'square',.04);
+ const dir=g==='D'||g==='1'?1:g==='R'?-1:0;if(dir){if(lastDir&&dir!==lastDir)shifts++;lastDir=dir}
+}
+// point-to-box distance, used by the parking sensors
+function pdist(px,py,b){const c=Math.cos(b.a),s=Math.sin(b.a),dx=px-b.x,dy=py-b.y;return Math.hypot(Math.max(0,Math.abs(dx*c+dy*s)-b.w/2),Math.max(0,Math.abs(-dx*s+dy*c)-b.h/2))}
+function pedPos(p,t){const n=(p.y1-p.y0),u=((t*p.v+p.ph)%(n*2+6));const y=u<n?p.y0+u:u<n+3?p.y1:u<n*2+3?p.y1-(u-n-3):p.y0;return y}
+function sensors(){const cb=carBox(C.x,C.y,C.th),cs=corners(cb),pts=[];for(let i=0;i<4;i++){const a=cs[i],b=cs[(i+1)%4];for(let k=0;k<3;k++)pts.push([a[0]+(b[0]-a[0])*k/3,a[1]+(b[1]-a[1])*k/3])}
+ let m=9;for(const o of L.obs){if(o.w<15&&o.h<15&&Math.hypot(o.x-cb.x,o.y-cb.y)>9)continue;for(const p of pts)m=Math.min(m,pdist(p[0],p[1],o));for(const p of corners(o))m=Math.min(m,pdist(p[0],p[1],cb))}
+ for(const p of L.peds)if(p.y!==undefined)m=Math.min(m,Math.max(0,pdist(p.x,p.y,cb)-.3));return m}
+function stall(){C.eng=false;C.v=0;flash(T.stall);beep(160,.3,'sawtooth')}
+function startEngine(){if(st!=='play'||!C.man)return;if(C.eng){if(Math.abs(C.v)<.2)C.eng=false;return}
+ if(C.gear!=='N'&&C.clutch<.8){say(T.t_m_start,true);C.warn=time+2;return}C.eng=true;beep(120,.25,'sawtooth',.06)}
+function toggleHand(){if(st==='play'&&C.man){C.hand=!C.hand;beep(C.hand?220:180,.08,'square',.05)}}
+// manual: the car follows the clutch; dumping it or braking without it stalls the engine
+function driveMan(dt){
+ const ci=inp.clutch;if(ci!==null)C.clutch+=clamp(ci-C.clutch,-9*dt,12*dt);else if(kb.cl)C.clutch=Math.min(1,C.clutch+4*dt);else C.clutch=Math.max(0,C.clutch-(C.kbc?.8:2.2)*dt);if(ci!==null)C.kbc=false;else if(kb.cl)C.kbc=true;
+ const e=clamp((.74-C.clutch)/.46,0,1),dir=C.gear==='1'?1:C.gear==='R'?-1:0,g=L.grip,de=(e-C.pe)/Math.max(dt,.001);C.pe=e;
+ if(C.eng&&dir&&e>.05){
+  if(Math.abs(C.v)<.25&&de>1.5&&e>.85&&C.gas<.15)return stall();
+  if(e>.6&&Math.abs(C.v)<.3&&(C.brake>.3||C.hand))return stall();
+  const want=dir*(1+C.gas*(dir>0?3.2:1.8))*Math.min(1,e*1.25);C.v+=clamp(want-C.v,-2.5*e*dt*g,(1+C.gas*1.5)*e*2*dt*g);
+ }else C.v-=C.v*Math.min(1,.6*dt);
+ const bf=Math.max(C.brake*6*g,C.hand?4:0);if(bf>0){const d=bf*dt;C.v=Math.abs(C.v)<=d?0:C.v-Math.sign(C.v)*d}
+}
+function drive(dt){
+ // pedals
+ for(const k of['gas','brake']){const t=inp[k],key=k==='gas'?kb.up:kb.dn;if(t!==null)C[k]+=clamp(t-C[k],-10*dt,10*dt);else if(key)C[k]=Math.min(1,C[k]+3*dt);else C[k]=Math.max(0,C[k]-5*dt)}
+ if(C.man)return driveMan(dt);
+ // automatic gearbox with idle creep
+ const dir=C.gear==='D'?1:C.gear==='R'?-1:0,g=L.grip;
+ if(dir){const want=dir*((dir>0?1.25:1)+C.gas*(dir>0?3.2:1.6)),acc=(.9+C.gas*1.6)*(g<1?.8:1);if(C.brake<.3){C.v+=clamp(want-C.v,-1.2*dt*g,acc*dt)}}
+ else C.v-=C.v*Math.min(1,.5*dt);
+ if(C.brake>.02){const d=C.brake*6*g*dt;C.v=Math.abs(C.v)<=d?0:C.v-Math.sign(C.v)*d}
+ if(C.gear==='P')C.v=0;
+}
+function tick(dt){
+ time+=dt;
+ // steering wheel
+ const kd=kb.r-kb.l;if(kd){wheel=clamp(wheel+kd*420*dt,-540,540);centering=false}
+ else if(centering){const d=900*dt;wheel=Math.abs(wheel)<=d?0:wheel-Math.sign(wheel)*d;if(!wheel)centering=false}
+ else if(!wheelHeld&&C.v>.4)wheel-=wheel*Math.min(1,C.v*.22*dt); // gentle self-centring, like a real car
+ drive(dt);
+ for(const p of L.peds){const ny=pedPos(p,p.t=(p.t||0)+dt),cb=carBox(C.x,C.y,C.th);if(p.y!==undefined&&pdist(p.x,ny,cb)<.7){p.t-=dt;p.wait=true}else{p.y=ny;p.wait=false}}
+ // move and collide
+ const n=Math.max(1,Math.ceil(Math.abs(C.v)*dt/.05));let hitK=null;
+ for(let i=0;i<n;i++){const h=dt/n,nx=C.x+Math.cos(C.th)*C.v*h,ny=C.y+Math.sin(C.th)*C.v*h,nth=C.th+C.v/CAR.L*Math.tan(steer())*h,cb=carBox(nx,ny,nth);
+  let o=L.obs.find(o=>hit(cb,o));if(!o){const p=L.peds.find(p=>p.y!==undefined&&pdist(p.x,p.y,cb)<.28);if(p)o={k:'ped'}}
+  if(o){hitK=o.k;break}C.x=nx;C.y=ny;C.th=nth}
+ C.cool=Math.max(0,C.cool-dt);
+ if(hitK){const v=Math.abs(C.v);C.v=0;if(C.cool<=0&&v>.05){C.cool=1.2;bumps++;hearts--;thud();flash(T.bump);if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}drawHearts();
+   const f=carBox(C.x,C.y,C.th);marks.push({x:f.x,y:f.y,t:time});if(hearts<=0||hitK==='ped')return finish(false)}}
+ // sensors
+ sens=sensors();beepT-=dt;if(C.eng&&C.gear!=='P'&&sens<1.1&&beepT<=0){beep(sens<.3?1500:1150,.05,'square',.035);beepT=sens<.3?.11:.12+sens*.4}
+ // goal
+ const inside=inSpot(L.target,C.x,C.y,C.th);
+ if(inside&&(C.man?C.gear==='N'&&C.hand&&Math.abs(C.v)<.05:C.gear==='P')){inT+=dt;if(inT>.35)return finish(true)}else inT=0;
+ if(time<(C.warn||0));
+ else if(C.man&&!C.eng)say(T.t_m_start,true);
+ else if(inside)say(C.man?T.t_m_end:T.t_in);
+ else if(C.man&&C.gear==='N')say(T.t_m_gear);
+ else if(C.man&&C.hand)say(T.t_m_go);
+ else if(C.gear==='P')say(T.t_p);
+ else if(L.peds.some(p=>p.wait))say(T.t_ped,true);
+ else if(sens<.35)say(T.t_near,true);
+ else if(Math.hypot(carBox(C.x,C.y,C.th).x-L.target.x,carBox(C.x,C.y,C.th).y-L.target.y)<1.6)say(headingOk(L.target,C.th,35*D2R)?T.t_angle:T.t_way,true);
+ else say(T.t_drive);
+}
+
+/* ================= drawing ================= */
+const cv=$('cv'),cx=cv.getContext('2d'),wc=$('wheel').getContext('2d');
+let W=0,H=0,DPR=1,S=10,OX=0,OY=0,turn=false;
+function resize(){const r=$('scene').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}
+addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe($('scene'));
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function carShape(x,y,a,col,opt){opt=opt||{};const l=opt.l||CAR.len,w=opt.w||CAR.wid;cx.save();cx.translate(x,y);cx.rotate(a);
+ cx.fillStyle='rgba(0,0,0,.28)';rr(-l/2+.12,-w/2+.18,l,w,.5);cx.fill();
+ const st2=opt.steer||0;cx.fillStyle='#0b0d14';for(const[wx,fr]of[[l/2-.95,1],[-l/2+.8,0]])for(const s of[-1,1]){cx.save();cx.translate(wx,s*(w/2-.08));cx.rotate(fr?st2:0);rr(-.36,-.14,.72,.28,.08);cx.fill();cx.restore()}
+ cx.fillStyle=col;rr(-l/2,-w/2+.04,l,w-.08,.5);cx.fill();
+ const g=cx.createLinearGradient(0,-w/2,0,w/2);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.3)');cx.fillStyle=g;rr(-l/2,-w/2+.04,l,w-.08,.5);cx.fill();
+ cx.fillStyle='#1b2a52';rr(-l*.3,-w/2+.2,l*.56,w-.4,.3);cx.fill();cx.fillStyle=col;rr(-l*.17,-w/2+.27,l*.27,w-.54,.18);cx.fill();
+ cx.fillStyle='rgba(180,210,255,.35)';cx.fillRect(l*.14,-w/2+.34,.14,w-.68);
+ for(const s of[-1,1]){cx.fillStyle=col;rr(l*.16,s*(w/2)-.09+s*.1,.22,.18,.06);cx.fill();
+  cx.fillStyle='#ffe9a0';rr(l/2-.16,s*(w/2-.42)-.17,.14,.34,.05);cx.fill();
+  cx.fillStyle=opt.brake?'#ff2a3a':opt.rev&&s>0?'#ffffff':'#8a1d27';rr(-l/2+.02,s*(w/2-.42)-.17,.14,.34,.05);cx.fill();
+  if(opt.brake){cx.fillStyle='rgba(255,40,60,.3)';cx.beginPath();cx.arc(-l/2,s*(w/2-.42),.35,0,7);cx.fill()}}
+ cx.restore()}
+
+/* ---------- scenery: every location has its own ground and surroundings ---------- */
+const LOOK={ // out: around the lot, g: lot, line, edge: border, wall, tex: ground detail, deco: things around
+ market:{i:'🛒',out:'#4f8a55',g:'#4a5166',line:'#fff',edge:'#d9dde8',wall:'#c4745a',tex:'grain',deco:['shop','shop','tree','cart']},
+ old:{i:'🏘️',out:'#8b7d6b',g:'#7b7268',line:'#f3ead8',edge:'#b79b7a',wall:'#a5573d',tex:'cobble',deco:['house','house','house','lamp']},
+ park:{i:'🌳',out:'#3f8f4a',g:'#565d70',line:'#fff',edge:'#8a6a45',wall:'#8a6a45',tex:'grain',deco:['tree','tree','tree','bush','bench']},
+ beach:{i:'🏖️',out:'#e8cf8e',g:'#6a6f80',line:'#fff',edge:'#f6f1e0',wall:'#c98d5a',tex:'sand',deco:['umbrella','umbrella','palm','towel'],sea:1},
+ under:{i:'🚇',out:'#171a22',g:'#585e6c',line:'#ffd84d',edge:'#2f3442',wall:'#8d93a3',tex:'slab',deco:['beam','beam','pipe','lamp']},
+ airport:{i:'✈️',out:'#7c8894',g:'#3f4656',line:'#ffd84d',edge:'#f5c518',wall:'#cfd6e4',tex:'slab',deco:['plane','hangar','bags','lamp']},
+ city:{i:'🌃',out:'#10142a',g:'#353b52',line:'#e8ecff',edge:'#4b5480',wall:'#5b4a8a',tex:'grain',deco:['tower','tower','tower','lamp']},
+ camp:{i:'🏕️',out:'#27533a',g:'#82705a',line:'#f1e6c8',edge:'#5e432a',wall:'#6f4e30',tex:'gravel',deco:['pine','pine','pine','tent','fire']},
+ station:{i:'🚉',out:'#5d6170',g:'#3d4459',line:'#dfe6ff',edge:'#e8e8ee',wall:'#9a5b4a',tex:'puddle',deco:['train','rail','lamp','bench']},
+ harbour:{i:'⚓',out:'#1d5f8a',g:'#77705f',line:'#fff',edge:'#f0a820',wall:'#8a4b36',tex:'plank',deco:['boat','crate','crate','wave','wave']},
+ stadium:{i:'🏟️',out:'#2f7d3e',g:'#4d5368',line:'#fff',edge:'#e23d4f',wall:'#2b5fc4',tex:'grain',deco:['stand','stand','pitch','flood']},
+ desert:{i:'🌵',out:'#d9a860',g:'#a8896a',line:'#fff6dd',edge:'#8d5a32',wall:'#b5653a',tex:'sand',deco:['cactus','cactus','rock','pump']},
+ mountain:{i:'🏔️',out:'#eef3fc',g:'#cfd9ec',line:'#5a6a96',edge:'#8a5a3c',wall:'#8a5a3c',tex:'tracks',deco:['pine','pine','chalet','rock','snowman']},
+ works:{i:'🚧',out:'#a9814f',g:'#8c7a62',line:'#ffe27a',edge:'#ff8a1f',wall:'#e8e2d0',tex:'gravel',deco:['crane','pile','pipe','crate']},
+ roof:{i:'🏙️',out:'#2a2f4a',g:'#8b8fa0',line:'#fff',edge:'#d8dbe6',wall:'#6b7188',tex:'slab',deco:['tower','tower','vent']},
+ autumn:{i:'🍂',out:'#8a7a3a',g:'#4b4f62',line:'#f4f4f4',edge:'#7a4a2a',wall:'#a5573d',tex:'leaves',deco:['maple','maple','house','maple']},
+ race:{i:'🏁',out:'#1f4a2c',g:'#2e3240',line:'#fff',edge:'#e23d4f',wall:'#d9d9e4',tex:'skid',deco:['tyres','tyres','flood','stand']}};
+const hsh=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
+function prop(g,k,r){ // one top-view object around (0,0), about 2 m across
+ const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},O=(x,y,rad,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,rad,0,7);g.fill()},
+  P=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},
+  pick=a=>a[Math.floor(r*a.length)],sh=(w,h)=>R(-w/2+.2,-h/2+.25,w,h,'rgba(0,0,0,.28)'),sc=(rad)=>O(.2,.25,rad,'rgba(0,0,0,.25)');
+ if(k==='tree'||k==='maple'){const c=k==='tree'?['#2f7a35','#3d9443','#4fae52']:pick([['#b3451f','#d9651f','#f08c2e'],['#a8761a','#d99a1f','#f3bc35'],['#8a2f22','#b84327','#d9622e']]);sc(1);O(0,0,1,c[0]);O(-.25,-.25,.7,c[1]);O(-.4,-.4,.35,c[2])}
+ else if(k==='bush'){O(-.4,.1,.5,'#2f7a35');O(.3,-.1,.6,'#3d9443');O(.1,-.2,.12,'#f472b6');O(.5,.2,.1,'#fde047')}
+ else if(k==='pine'){sc(1);for(const[rad,c]of[[1.05,'#1d4a33'],[.72,'#276143'],[.4,'#327a55']]){const p=[];for(let i=0;i<16;i++){const q=i*Math.PI/8,m=i%2?rad*.6:rad;p.push(Math.cos(q)*m,Math.sin(q)*m)}P(c,...p)}O(0,0,.12,'#e8f1ff')}
+ else if(k==='palm'){sc(.9);for(let i=0;i<6;i++){g.save();g.rotate(i*1.047+r);g.fillStyle=i%2?'#2f8f46':'#3aa855';g.beginPath();g.ellipse(.7,0,.75,.22,0,0,7);g.fill();g.restore()}O(0,0,.22,'#8a5a2b')}
+ else if(k==='umbrella'){const c=pick(['#ef4444','#3b82f6','#f59e0b','#10b981']);sc(.95);for(let i=0;i<8;i++){g.fillStyle=i%2?'#fff':c;g.beginPath();g.moveTo(0,0);g.arc(0,0,.95,i*.785,(i+1)*.785);g.fill()}O(0,0,.1,'#333')}
+ else if(k==='towel'){const c=pick(['#ef4444','#3b82f6','#a855f7','#10b981']);R(-.5,-.9,1,1.8,c);R(-.5,-.4,1,.2,'#fff');R(-.5,.2,1,.2,'#fff');O(.8,.6,.25,'#fde047')}
+ else if(k==='shop'){const c=pick(['#d94f4f','#3f7fd9','#e39a2d','#3aa66a']);sh(2.3,2.2);R(-1.15,-1.1,2.3,2.2,'#d7dbe6');R(-1.15,-1.1,2.3,.55,c);for(let x=-1.15;x<1.1;x+=.46)R(x,.65,.23,.45,c);R(-.6,-.3,.5,.5,'#9aa2b8');R(.3,0,.45,.45,'#9aa2b8')}
+ else if(k==='house'){const c=pick([['#b4533a','#cf6a4a'],['#7a4a8f','#9561ac'],['#8f3f3f','#ab5353'],['#3f5f8f','#5478ac']]);sh(2.2,2.1);R(-1.1,-1.05,2.2,1.05,c[1]);R(-1.1,0,2.2,1.05,c[0]);R(-1.1,-.06,2.2,.12,'rgba(255,255,255,.4)');R(.45,-.75,.35,.35,'#5b4636')}
+ else if(k==='tower'){const c=pick(['#2b3360','#3a2f5e','#25405e','#34364f']);sh(2.3,2.3);R(-1.15,-1.15,2.3,2.3,c);for(let x=-.85;x<.8;x+=.55)for(let y=-.85;y<.8;y+=.55)R(x,y,.3,.3,hsh(x+r*9,y)>.45?pick(['#ffd86b','#6ee7ff','#ff8fd8']):'rgba(255,255,255,.1)')}
+ else if(k==='vent'){sh(1.5,1.5);R(-.75,-.75,1.5,1.5,'#9aa0b4');O(0,0,.55,'#4b5168');g.strokeStyle='#c9cede';g.lineWidth=.1;g.beginPath();g.moveTo(-.5,0);g.lineTo(.5,0);g.moveTo(0,-.5);g.lineTo(0,.5);g.stroke()}
+ else if(k==='lamp'){const gr=g.createRadialGradient(0,0,0,0,0,1.4);gr.addColorStop(0,'rgba(255,225,140,.55)');gr.addColorStop(1,'rgba(255,225,140,0)');g.fillStyle=gr;g.fillRect(-1.4,-1.4,2.8,2.8);O(0,0,.22,'#ffe9a8')}
+ else if(k==='flood'){R(-.15,-1,.3,2,'#8b91a5');R(-.7,-1.15,1.4,.45,'#e9edf7');for(let x=-.55;x<.6;x+=.38)O(x,-.92,.14,'#fff6b0')}
+ else if(k==='bench'){sh(1.8,.7);for(let y=-.35;y<.35;y+=.26)R(-.9,y,1.8,.18,'#a5713e')}
+ else if(k==='cart'){g.strokeStyle='#e5e9f5';g.lineWidth=.1;for(let i=0;i<3;i++){g.strokeRect(-.7+i*.42,-.45,.55,.9)}R(.75,-.45,.12,.9,'#ef4444')}
+ else if(k==='beam'){R(-.7,-.7,1.4,1.4,'#323746');R(-.5,-.5,1,1,'#474d60');R(-.5,-.08,1,.16,'#facc15')}
+ else if(k==='pipe'){const c=pick(['#c2410c','#64748b','#0f766e']);R(-1.15,-.35,2.3,.3,c);R(-1.15,.15,2.3,.3,c);for(const x of[-.8,.6])R(x,-.45,.18,1,'#1f2430')}
+ else if(k==='plane'){sc(.8);P('#eef2fb',-.25,-.2,.15,-1.25,.45,-1.25,.35,-.2);P('#eef2fb',-.25,.2,.15,1.25,.45,1.25,.35,.2);g.fillStyle='#fff';g.beginPath();g.ellipse(0,0,1.25,.3,0,0,7);g.fill();P('#e23d4f',-1.2,0,-.85,-.55,-.7,0,-.85,.55);R(.75,-.14,.18,.28,'#243566')}
+ else if(k==='hangar'){sh(2.3,2);R(-1.15,-1,2.3,2,'#b9c1d2');for(let x=-1;x<1.1;x+=.4)R(x,-1,.12,2,'#9aa3b8')}
+ else if(k==='bags'){for(let i=0;i<4;i++)R(-.9+(i%2)*.9,-.7+Math.floor(i/2)*.8,.75,.6,['#ef4444','#3b82f6','#f59e0b','#10b981'][i])}
+ else if(k==='tent'){const c=pick(['#f97316','#22c55e','#3b82f6','#eab308']);sh(1.9,1.7);P(c,-1,-.85,0,0,-1,.85);P('rgba(0,0,0,.25)',-1,.85,0,0,1,.85);P(c,1,-.85,0,0,1,.85);P('rgba(255,255,255,.25)',-1,-.85,0,0,1,-.85)}
+ else if(k==='fire'){O(0,0,.6,'#4a3b30');O(0,0,.38,'#ef4444');O(0,0,.24,'#fb923c');O(0,0,.11,'#fde047')}
+ else if(k==='rail'||k==='train'){R(-1.3,-.75,2.6,1.5,'#6b6257');for(let x=-1.2;x<1.3;x+=.5)R(x,-.7,.22,1.4,'#4a3a2c');R(-1.3,-.45,2.6,.12,'#c8ccd6');R(-1.3,.33,2.6,.12,'#c8ccd6');if(k==='train'){sh(2.6,1.3);R(-1.3,-.65,2.6,1.3,'#d93a3a');R(-1.3,-.15,2.6,.3,'#f4f4f6');for(let x=-1.05;x<1;x+=.6)R(x,-.5,.35,.22,'#9fd3ff')}}
+ else if(k==='wave'){g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=.12;g.beginPath();g.arc(-.4,0,.5,.4,2.7);g.stroke();g.beginPath();g.arc(.45,.15,.4,.4,2.7);g.stroke()}
+ else if(k==='boat'){const c=pick(['#e23d4f','#2563eb','#f59e0b']);P('#f4f5f8',-1.1,-.55,.5,-.6,1.3,0,.5,.6,-1.1,.55);R(-.7,-.3,.9,.6,c);R(-.45,-.18,.4,.36,'#243566')}
+ else if(k==='crate'){const c=pick(['#c2410c','#1d4ed8','#15803d','#b91c1c']);sh(2.2,1.2);R(-1.1,-.6,2.2,1.2,c);for(let x=-.95;x<1;x+=.32)R(x,-.55,.08,1.1,'rgba(0,0,0,.25)')}
+ else if(k==='stand'){R(-1.3,-1.1,2.6,2.2,'#5b6178');for(let y=0;y<4;y++)for(let x=0;x<5;x++)O(-1+x*.5,-.8+y*.52,.17,['#ef4444','#fde047','#60a5fa','#fff','#34d399'][Math.floor(hsh(x+r*31,y)*5)])}
+ else if(k==='pitch'){R(-1.3,-1.3,2.6,2.6,'#3a9a4c');g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=.1;g.beginPath();g.arc(0,0,.7,0,7);g.moveTo(-1.3,0);g.lineTo(1.3,0);g.stroke();O(.4,.35,.18,'#fff')}
+ else if(k==='cactus'){sc(.6);R(-.18,-.8,.36,1.6,'#3f8f4a');R(-.7,-.18,1.4,.32,'#3f8f4a');O(0,-.8,.18,'#3f8f4a');O(-.7,-.02,.17,'#4fae5a');O(.7,-.02,.17,'#4fae5a');O(0,0,.12,'#f472b6')}
+ else if(k==='rock'){sc(.7);P('#8b8478',-.8,.1,-.4,-.6,.4,-.55,.8,.1,.3,.65,-.45,.55);P('#a9a294',-.4,-.6,.4,-.55,.1,0,-.5,-.05)}
+ else if(k==='pump'){sh(1.6,1.6);R(-.8,-.8,1.6,1.6,'#d9d2c4');R(-.45,-.5,.35,1,'#e23d4f');R(.15,-.5,.35,1,'#e23d4f')}
+ else if(k==='chalet'){sh(2.1,2);R(-1.05,-1,2.1,1,'#f7faff');R(-1.05,0,2.1,1,'#dbe5f7');R(-1.05,-.08,2.1,.16,'#8a5a3c');R(.35,-.7,.35,.35,'#7a4a2a')}
+ else if(k==='snowman'){sc(.6);O(0,.15,.6,'#fff');O(0,-.45,.38,'#fff');P('#f97316',0,-.5,.45,-.4,0,-.33);O(-.12,-.55,.06,'#111');O(.12,-.55,.06,'#111')}
+ else if(k==='crane'){g.strokeStyle='#f5b81f';g.lineWidth=.22;g.strokeRect(-.4,-.4,.8,.8);R(-.2,-1.3,.4,2.6,'#f5b81f');R(-.45,.75,.9,.5,'#4b4438');g.lineWidth=.06;g.beginPath();g.moveTo(0,-1.2);g.lineTo(.8,-.3);g.stroke();R(.6,-.3,.4,.4,'#8a8f9c')}
+ else if(k==='pile'){sc(.9);O(0,0,.95,'#c29a62');O(-.15,-.15,.6,'#d6b27a');O(-.25,-.25,.25,'#e8c992')}
+ else if(k==='tyres'){for(const[x,y]of[[-.5,-.4],[.5,-.4],[0,.45]]){O(x,y,.45,'#11131a');O(x,y,.2,pick(['#e23d4f','#f4f4f4','#2563eb']))}}
+}
+const bgc=document.createElement('canvas');let bgKey='';
+function paintScene(){
+ const key=L.i+'|'+cv.width+'x'+cv.height+'|'+S.toFixed(3);if(key===bgKey)return;bgKey=key;
+ bgc.width=cv.width;bgc.height=cv.height;const g=bgc.getContext('2d'),K=LOOK[L.loc];
+ g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=K.out;g.fillRect(0,0,W,H);g.translate(OX,OY);g.scale(S,S);
+ const x0=-OX/S,y0=-OY/S,x1=(W-OX)/S,y1=(H-OY)/S,C=2.7;
+ for(let i=0;i<500;i++){g.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.09)';g.fillRect(x0+hsh(i,1)*(x1-x0),y0+hsh(i,2)*(y1-y0),.22,.22)}
+ // things around the lot: a ring next to the border, then further rows while there is room
+ for(let cy=-1.7-Math.ceil(-y0/C)*C;cy<y1+C;cy+=C)for(let cx0=-1.7-Math.ceil(-x0/C)*C;cx0<x1+C;cx0+=C){
+  let px=cx0,py=cy;if(px>-1.6&&px<L.W+1.6&&py>-1.6&&py<L.H+1.6)continue;
+  const r=hsh(Math.round(px*3)+L.ch*13,Math.round(py*3)+7);if(r<.12)continue;
+  if(K.sea&&py<-1){g.fillStyle='#2a8fc4';g.fillRect(px-C/2-.05,py-C/2-.05,C+.1,C+.1);g.save();g.translate(px,py);prop(g,r>.75?'boat':'wave',r);g.restore();continue}
+  g.save();g.translate(px,py);const k=K.deco[Math.floor(hsh(px+L.ch,py*1.7)*K.deco.length)];prop(g,k,r);g.restore()}
+ // sides of the lot, so the place is visible even on a narrow screen
+ for(let y=1.2,n=0;y<L.H;y+=C,n++)for(const[px,q]of[[-1.55,0],[L.W+1.55,1]]){const r=hsh(n+L.ch*5,q+3);g.save();g.translate(px,y);prop(g,K.deco[(n+q*2+L.ch)%K.deco.length],r);g.restore()}
+ // the lot itself
+ g.fillStyle=K.g;g.fillRect(0,0,L.W,L.H);g.save();g.beginPath();g.rect(0,0,L.W,L.H);g.clip();
+ const dots=(n,c,w,h)=>{g.fillStyle=c;for(let i=0;i<n;i++)g.fillRect(hsh(i,L.i)*L.W,hsh(L.i,i)*L.H,w,h)};
+ if(K.tex==='cobble'){g.strokeStyle='rgba(30,22,16,.3)';g.lineWidth=.07;for(let y=0,r=0;y<L.H;y+=.75,r++)for(let x=-(r%2)*.45;x<L.W;x+=.9)g.strokeRect(x+.05,y+.05,.8,.65)}
+ else if(K.tex==='slab'){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=.07;g.beginPath();for(let x=0;x<L.W;x+=4){g.moveTo(x,0);g.lineTo(x,L.H)}for(let y=0;y<L.H;y+=4){g.moveTo(0,y);g.lineTo(L.W,y)}g.stroke();dots(200,'rgba(0,0,0,.14)',.12,.12)}
+ else if(K.tex==='plank'){g.strokeStyle='rgba(50,35,20,.35)';g.lineWidth=.08;g.beginPath();for(let y=.8;y<L.H;y+=.8){g.moveTo(0,y);g.lineTo(L.W,y)}g.stroke();dots(90,'rgba(40,28,16,.5)',.12,.12)}
+ else if(K.tex==='gravel'){dots(700,'rgba(0,0,0,.2)',.14,.14);dots(500,'rgba(255,240,210,.22)',.11,.11)}
+ else if(K.tex==='sand'){dots(900,'rgba(255,236,190,.2)',.1,.1);dots(250,'rgba(90,60,30,.2)',.1,.1)}
+ else if(K.tex==='puddle'){dots(260,'rgba(255,255,255,.08)',.1,.1);for(let i=0;i<9;i++){g.fillStyle='rgba(120,160,230,.22)';g.beginPath();g.ellipse(hsh(i,L.i)*L.W,hsh(L.i,i+50)*L.H,.6+hsh(i,3)*1.2,.35+hsh(i,4)*.6,hsh(i,5)*3,0,7);g.fill()}}
+ else if(K.tex==='tracks'||K.tex==='skid'){g.strokeStyle=K.tex==='skid'?'rgba(0,0,0,.45)':'rgba(120,140,185,.35)';g.lineWidth=.22;for(let i=0;i<7;i++){const x=hsh(i,L.i)*L.W,y=hsh(L.i,i+9)*L.H,q=hsh(i,8)*3;for(const o of[0,1.5]){g.beginPath();g.arc(x,y,3+o,q,q+1.6);g.stroke()}}dots(250,'rgba(255,255,255,.18)',.12,.12)}
+ else if(K.tex==='leaves'){dots(200,'rgba(255,255,255,.06)',.1,.1);for(let i=0;i<110;i++){g.fillStyle=['#c2571f','#e0a526','#8f3a1d'][i%3];g.beginPath();g.ellipse(hsh(i,L.i)*L.W,hsh(L.i,i)*L.H,.2,.11,hsh(i,6)*3,0,7);g.fill()}}
+ else dots(300,'rgba(255,255,255,.07)',.1,.1);
+ g.restore();
+ g.strokeStyle=K.line;g.globalAlpha=.85;g.lineWidth=.12;g.beginPath();for(const q of L.lines||[]){g.moveTo(q[0],q[1]);g.lineTo(q[2],q[3])}g.stroke();g.globalAlpha=1;
+}
+function render(){
+ if(!W||!H)return;cx.setTransform(DPR,0,0,DPR,0,0);
+ const dark=L.sky==='night',snow=L.sky==='snow',under=L.sky==='under';
+ const K=LOOK[L.loc],top=Math.min(46,H*.1),pad=W>H?.4:1.5;S=Math.min((W-4)/(L.W+pad*2),(H-top-4)/(L.H+1.6));OX=(W-L.W*S)/2;OY=top+(H-top-4-L.H*S)/2;
+ paintScene();cx.setTransform(1,0,0,1,0,0);cx.drawImage(bgc,0,0);cx.setTransform(DPR,0,0,DPR,0,0);
+ cx.save();cx.translate(OX,OY);cx.scale(S,S);
+ // target space
+ const t=L.target,now=performance.now()/1000,inside=inSpot(t,C.x,C.y,C.th);
+ cx.save();cx.translate(t.x,t.y);cx.rotate(t.a);cx.fillStyle='rgba(52,224,174,'+(inside?.55:.2+.08*Math.sin(now*3))+')';cx.fillRect(-t.len/2,-t.wid/2,t.len,t.wid);
+ cx.strokeStyle='#34e0ae';cx.lineWidth=.18;cx.setLineDash([.5,.35]);cx.strokeRect(-t.len/2,-t.wid/2,t.len,t.wid);cx.setLineDash([]);
+ if(t.head!==null){cx.rotate(t.head-t.a);cx.fillStyle='rgba(220,255,240,.75)';cx.beginPath();cx.moveTo(1.5,0);cx.lineTo(.3,-.65);cx.lineTo(.3,-.25);cx.lineTo(-1.4,-.25);cx.lineTo(-1.4,.25);cx.lineTo(.3,.25);cx.lineTo(.3,.65);cx.closePath();cx.fill()}
+ cx.restore();
+ // obstacles
+ for(const o of L.obs){
+  if(o.k==='car')carShape(o.x,o.y,o.a,o.col,{l:o.w+.1,w:o.h+.05});
+  else{cx.save();cx.translate(o.x,o.y);cx.rotate(o.a);
+   if(o.k==='cone'){cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.arc(.08,.1,.32,0,7);cx.fill();for(const[r,c]of[[.3,'#ff7a1a'],[.19,'#fff'],[.09,'#ff7a1a']]){cx.fillStyle=c;cx.beginPath();cx.arc(0,0,r,0,7);cx.fill()}}
+   else if(o.k==='pillar'){cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(-o.w/2+.15,-o.h/2+.18,o.w,o.h);cx.fillStyle='#9aa0b0';cx.fillRect(-o.w/2,-o.h/2,o.w,o.h);cx.fillStyle='#facc15';cx.fillRect(-o.w/2,-o.h/2,o.w,.14);cx.fillRect(-o.w/2,o.h/2-.14,o.w,.14)}
+   else if(o.k==='curb'){cx.fillStyle='#9ca3b8';cx.fillRect(-o.w/2,-o.h/2,o.w,o.h);cx.strokeStyle='#6d7590';cx.lineWidth=.06;cx.beginPath();for(let x=-o.w/2;x<o.w/2;x+=1){cx.moveTo(x,-o.h/2);cx.lineTo(x,o.h/2)}cx.stroke()}
+   else{cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(-o.w/2+.14,-o.h/2+.18,o.w,o.h);cx.fillStyle=o.k==='edge'?K.edge:K.wall;cx.fillRect(-o.w/2,-o.h/2,o.w,o.h);cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(-o.w/2,-o.h/2,o.w,.1);if(o.k==='edge'&&(L.loc==='race'||L.loc==='works')){cx.fillStyle=L.loc==='race'?'#fff':'#23252e';const lx=o.w>o.h;for(let q=-(lx?o.w:o.h)/2;q<(lx?o.w:o.h)/2-.5;q+=1.4)lx?cx.fillRect(q,-o.h/2,.7,o.h):cx.fillRect(-o.w/2,q,o.w,.7)}}
+   cx.restore()}}
+ // guide lines (like a reversing camera)
+ if(st==='play'&&(C.gear==='R'||((C.gear==='D'||C.gear==='1')&&L.i<30))){const dir=C.gear==='R'?-1:1,d=steer();cx.lineWidth=.1;
+  for(const side of[-1,1]){let x=C.x,y=C.y,th=C.th;cx.beginPath();for(let i=0;i<=26;i++){const off=dir>0?CAR.L:-.8,px=x+Math.cos(th)*off-Math.sin(th)*side*CAR.wid/2,py=y+Math.sin(th)*off+Math.cos(th)*side*CAR.wid/2;i?cx.lineTo(px,py):cx.moveTo(px,py);x+=Math.cos(th)*dir*.2;y+=Math.sin(th)*dir*.2;th+=dir*.2/CAR.L*Math.tan(d)}
+   cx.strokeStyle=dir<0?'rgba(255,211,107,.85)':'rgba(140,190,255,.6)';cx.stroke()}}
+ // player
+ const col=COLOR[SV.skin].c;
+ if(dark||under){const c=Math.cos(C.th),s=Math.sin(C.th),fx=C.x+c*3.5,fy=C.y+s*3.5;const g=cx.createRadialGradient(fx,fy,0,fx,fy,8);g.addColorStop(0,'rgba(255,240,180,.3)');g.addColorStop(1,'rgba(255,240,180,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(fx,fy);cx.arc(fx,fy,8,C.th-.55,C.th+.55);cx.fill()}
+ const cb=carBox(C.x,C.y,C.th);carShape(cb.x,cb.y,C.th,col,{steer:steer(),brake:C.brake>.1||C.man&&C.hand,rev:C.gear==='R'});
+ // people
+ for(const p of L.peds)if(p.y!==undefined){const sw=p.wait?0:Math.sin(now*8+p.ph)*.16;cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(p.x+.1,p.y+.12,.34,.28,0,0,7);cx.fill();cx.fillStyle='#23283d';cx.beginPath();cx.arc(p.x-.14,p.y+sw,.12,0,7);cx.arc(p.x+.14,p.y-sw,.12,0,7);cx.fill();cx.fillStyle=p.col;cx.beginPath();cx.ellipse(p.x,p.y,.34,.22,0,0,7);cx.fill();cx.fillStyle='#e8c9a8';cx.beginPath();cx.arc(p.x,p.y,.16,0,7);cx.fill()}
+ for(const m of marks){const a=1-(time-m.t)/1.2;if(a>0){cx.strokeStyle='rgba(255,90,106,'+a+')';cx.lineWidth=.3;cx.beginPath();cx.arc(m.x,m.y,3*(1.3-a),0,7);cx.stroke()}}
+ cx.restore();
+ if(dark){const c=carBox(C.x,C.y,C.th),px=OX+c.x*S,py=OY+c.y*S,g=cx.createRadialGradient(px,py,S*4,px,py,S*16);g.addColorStop(0,'rgba(4,7,20,0)');g.addColorStop(1,'rgba(4,7,20,.6)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ if(L.sky==='dusk'){cx.fillStyle='rgba(90,40,120,.22)';cx.fillRect(0,0,W,H)}
+ if(L.sky==='rain'){cx.strokeStyle='rgba(190,210,255,.45)';cx.beginPath();for(let i=0;i<90;i++){const x=(i*97.3+now*60)%W,y=(i*53.9+now*520)%H;cx.moveTo(x,y);cx.lineTo(x-3,y+10)}cx.stroke()}
+ if(snow){cx.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<80;i++){cx.beginPath();cx.arc((i*97.3+Math.sin(now+i)*14+W)%W,(i*53.9+now*40)%H,1.6,0,7);cx.fill()}}
+ // sensor read-out
+ if(st==='play'&&C.eng&&C.gear!=='P'&&sens<1.5){cx.font='800 15px system-ui';cx.textAlign='center';cx.fillStyle=sens<.35?'#ff5a6a':sens<.8?'#ffd36b':'#34e0ae';cx.shadowColor='#000';cx.shadowBlur=4;cx.fillText('▮'.repeat(sens<.35?3:sens<.8?2:1)+' '+Math.round(sens*100)+' cm',W/2,H-10);cx.shadowBlur=0}
+}
+function drawWheel(){const c=wc,m=230;c.clearRect(0,0,460,460);c.save();c.translate(m,m);c.rotate(wheel*D2R);
+ c.lineWidth=46;c.strokeStyle='#1b2038';c.beginPath();c.arc(0,0,195,0,7);c.stroke();
+ c.lineWidth=5;c.strokeStyle='#5b6aa0';for(const r of[216,174]){c.beginPath();c.arc(0,0,r,0,7);c.stroke()}
+ c.strokeStyle='#222a48';c.lineWidth=40;c.lineCap='round';c.beginPath();c.moveTo(-180,10);c.lineTo(180,10);c.moveTo(0,10);c.lineTo(0,185);c.stroke();
+ c.fillStyle='#2b355c';c.beginPath();c.arc(0,0,66,0,7);c.fill();c.strokeStyle='#9db4ff';c.lineWidth=7;c.beginPath();c.arc(0,0,30,0,7);c.stroke();c.textBaseline='middle';
+ c.fillStyle='#34e0ae';c.fillRect(-12,-218,24,46);c.restore();
+ c.fillStyle='#8d9cc8';c.font='700 24px system-ui';c.textAlign='right';if(Math.abs(wheel)>5)c.fillText(Math.round(Math.abs(wheel))+'°'+(wheel>0?' →':' ←'),455,450)}
+
+/* ================= screens ================= */
+const ov=$('ov');
+function show(body,foot,big){inp.gas=inp.brake=inp.clutch=null;kb.l=kb.r=kb.up=kb.dn=kb.cl=0;$('flash').style.opacity=0;hudSet();
+ ov.innerHTML='<div class="card'+(big?' big':'')+'">'+(foot===BACK()?'<button class="x" data-a="menu" aria-label="close">✕</button>':'')+'<div class="body">'+body+'</div>'+(foot?'<div class="foot">'+foot+'</div>':'')+'</div>';ov.style.display='flex'}
+const hide=()=>ov.style.display='none';
+const starStr=n=>[1,2,3].map(i=>'<span class="'+(i<=n?'on':'')+'">★</span>').join('');
+const total=()=>Object.values(SV.stars).reduce((a,b)=>a+b,0);
+const nextLevel=()=>{for(let i=0;i<100;i++)if(!SV.stars[i])return i;return 99};
+const unlocked=i=>i===0||SV.stars[i-1]>0;
+function drawHearts(){$('hearts').innerHTML=[0,1,2].map(i=>'<span class="'+(i<hearts?'':'off')+'">♥</span>').join('')}
+function hudSet(){const g=st!=='menu';$('menub').textContent='☰ '+T.menu;$('menub').style.display=g?'':'none';$('coins').style.display=g&&innerWidth<440?'none':'';$('lvname').textContent=g?T.lvl+' '+(lv+1):T.title;$('coins').textContent='🪙 '+SV.coins;$('hearts').style.visibility=$('pauseb').style.visibility=g?'visible':'hidden';$('tip').style.display=g?'block':'none';$('lb').textContent=T.brake;$('lg').textContent=T.gas;document.documentElement.lang=LG}
+const transHtml=()=>'<div class="row2">'+[['m',T.manual],['a',T.automatic]].map(([k,n])=>'<button class="cta alt" style="'+((k==='m')===!!SV.manual?'border-color:#34e0ae;background:#123a3a':'')+'" data-a="trans" data-i="'+k+'">'+(k==='a'?'🅰️ ':'🕹 ')+n+'</button>').join('')+'</div>';
+function controls(){const m=!!SV.manual,b=$('gears');b.innerHTML=(m?['R','N','1']:['P','R','N','D']).map(g=>'<button data-g="'+g+'">'+g+'</button>').join('')+(m?'<button data-h="1">🅿</button><button data-s="1" style="flex:1.6;font-size:12px"></button>':'');$('pc').style.display=m?'':'none';$('lc').textContent=T.clutch;lastG=''}
+const BACK=()=>'<button class="cta alt back" data-a="menu">← '+T.menu+'</button>';
+const langSel=()=>'<label class="lsel">🌐<select data-lang aria-label="language">'+Object.keys(TX).map(l=>'<option value="'+l+'"'+(l===LG?' selected':'')+'>'+LNAME[l]+'</option>').join('')+'</select></label>';
+const navHtml=p=>'<div class="topnav"><a class="home" href="/">🏠 Rulemo</a>'+langSel()+'</div><div class="tabs">'+(p?'<a href="/game.html">⛰ Rulemo Game</a><span>🅿️ Rulemo Parking</span>':'<span>⛰ Rulemo Game</span><a href="/parking.html">🅿️ Rulemo Parking</a>')+'</div>';
+const info=()=>'<p>🪙 '+SV.coins+' · ★ '+total()+'/300</p>';
+function menuScreen(){st='menu';controls();show(navHtml(1)+'<p class="logo2">'+T.title+'</p><p>'+T.sub+'</p>'+info()+transHtml()+
+ '<div class="row2"><button class="cta alt" data-a="levels">🗺 '+T.levels+'</button><button class="cta alt" data-a="colors">🎨 '+T.colors+'</button></div>'+
+ (matchMedia('(pointer:fine)').matches?'<p style="font-size:12px">'+T.keys+'</p>':''),
+ '<button class="cta" data-a="cont">▶ '+(total()?T.cont+' · '+T.lvl+' '+(nextLevel()+1):T.play)+'</button>')}
+const PN={"en": "Supermarket|Old town|City park|Beach|Underground|Airport|Night city|Forest camp|Railway station|Harbour|Stadium|Desert|Ski resort|Construction site|Rooftop|Autumn suburb|Race track", "uk": "Супермаркет|Старе місто|Міський парк|Пляж|Підземний паркінг|Аеропорт|Нічне місто|Лісовий кемпінг|Вокзал|Порт|Стадіон|Пустеля|Гірський курорт|Будмайданчик|Паркінг на даху|Осіннє передмістя|Автодром", "de": "Supermarkt|Altstadt|Stadtpark|Strand|Tiefgarage|Flughafen|Stadt bei Nacht|Waldcamping|Bahnhof|Hafen|Stadion|Wüste|Skiort|Baustelle|Parkdach|Herbstlicher Vorort|Rennstrecke", "fr": "Supermarché|Vieille ville|Parc municipal|Plage|Parking souterrain|Aéroport|Ville de nuit|Camping en forêt|Gare|Port|Stade|Désert|Station de ski|Chantier|Toit-parking|Banlieue en automne|Circuit", "es": "Supermercado|Casco antiguo|Parque|Playa|Parking subterráneo|Aeropuerto|Ciudad de noche|Camping del bosque|Estación de tren|Puerto|Estadio|Desierto|Estación de esquí|Obra|Azotea|Barrio en otoño|Circuito", "pl": "Supermarket|Stare miasto|Park miejski|Plaża|Parking podziemny|Lotnisko|Miasto nocą|Kemping w lesie|Dworzec|Port|Stadion|Pustynia|Kurort narciarski|Plac budowy|Parking na dachu|Jesienne przedmieście|Tor wyścigowy", "it": "Supermercato|Centro storico|Parco cittadino|Spiaggia|Parcheggio sotterraneo|Aeroporto|Città di notte|Campeggio nel bosco|Stazione|Porto|Stadio|Deserto|Località sciistica|Cantiere|Parcheggio sul tetto|Periferia d’autunno|Autodromo", "nl": "Supermarkt|Oude stad|Stadspark|Strand|Ondergrondse garage|Luchthaven|Stad bij nacht|Boscamping|Station|Haven|Stadion|Woestijn|Skioord|Bouwplaats|Parkeerdak|Herfstige buitenwijk|Racecircuit", "cs": "Supermarket|Staré město|Městský park|Pláž|Podzemní garáž|Letiště|Noční město|Kemp v lese|Nádraží|Přístav|Stadion|Poušť|Lyžařské středisko|Staveniště|Parkoviště na střeše|Podzimní předměstí|Závodní okruh", "sk": "Supermarket|Staré mesto|Mestský park|Pláž|Podzemná garáž|Letisko|Nočné mesto|Kemp v lese|Železničná stanica|Prístav|Štadión|Púšť|Lyžiarske stredisko|Stavenisko|Parkovisko na streche|Jesenné predmestie|Pretekársky okruh", "ro": "Supermarket|Orașul vechi|Parc|Plajă|Parcare subterană|Aeroport|Orașul noaptea|Camping în pădure|Gară|Port|Stadion|Deșert|Stațiune de schi|Șantier|Parcare pe acoperiș|Suburbie toamna|Circuit", "pt": "Supermercado|Cidade velha|Parque|Praia|Parque subterrâneo|Aeroporto|Cidade à noite|Campismo na floresta|Estação|Porto|Estádio|Deserto|Estância de esqui|Obra|Terraço|Subúrbio no outono|Autódromo", "sv": "Stormarknad|Gamla stan|Stadspark|Strand|Parkeringsgarage|Flygplats|Staden i natten|Skogscamping|Tågstation|Hamn|Stadion|Öken|Skidort|Byggarbetsplats|Takparkering|Höstlig förort|Racerbana", "nb": "Kjøpesenter|Gamlebyen|Bypark|Strand|Parkeringskjeller|Flyplass|Byen om natten|Skogscamping|Togstasjon|Havn|Stadion|Ørken|Skisted|Byggeplass|Takparkering|Høstlig forstad|Racerbane", "da": "Supermarked|Den gamle by|Bypark|Strand|Parkeringskælder|Lufthavn|Byen om natten|Skovcamping|Banegård|Havn|Stadion|Ørken|Skisportssted|Byggeplads|Tagparkering|Efterårsforstad|Racerbane", "fi": "Supermarket|Vanhakaupunki|Kaupunginpuisto|Ranta|Maanalainen pysäköinti|Lentokenttä|Yökaupunki|Metsäleirintä|Rautatieasema|Satama|Stadion|Aavikko|Hiihtokeskus|Rakennustyömaa|Kattoparkki|Syksyinen lähiö|Kilparata", "et": "Supermarket|Vanalinn|Linnapark|Rand|Maa-alune parkla|Lennujaam|Öine linn|Metsalaager|Raudteejaam|Sadam|Staadion|Kõrb|Suusakuurort|Ehitusplats|Katuseparkla|Sügisene eeslinn|Ringrada", "lv": "Lielveikals|Vecpilsēta|Pilsētas parks|Pludmale|Pazemes stāvvieta|Lidosta|Pilsēta naktī|Meža kempings|Dzelzceļa stacija|Osta|Stadions|Tuksnesis|Slēpošanas kūrorts|Būvlaukums|Jumta stāvvieta|Rudens priekšpilsēta|Sacīkšu trase", "lt": "Prekybos centras|Senamiestis|Miesto parkas|Paplūdimys|Požeminė aikštelė|Oro uostas|Naktinis miestas|Stovyklavietė miške|Geležinkelio stotis|Uostas|Stadionas|Dykuma|Slidinėjimo kurortas|Statybvietė|Stogo aikštelė|Rudens priemiestis|Lenktynių trasa", "hu": "Szupermarket|Óváros|Városi park|Tengerpart|Mélygarázs|Repülőtér|Éjszakai város|Erdei kemping|Pályaudvar|Kikötő|Stadion|Sivatag|Síüdülő|Építkezés|Tetőparkoló|Őszi külváros|Versenypálya", "bg": "Супермаркет|Стар град|Градски парк|Плаж|Подземен паркинг|Летище|Нощен град|Горски къмпинг|Гара|Пристанище|Стадион|Пустиня|Ски курорт|Строеж|Паркинг на покрива|Есенно предградие|Писта", "hr": "Supermarket|Stari grad|Gradski park|Plaža|Podzemna garaža|Zračna luka|Grad noću|Šumski kamp|Kolodvor|Luka|Stadion|Pustinja|Skijalište|Gradilište|Parking na krovu|Jesensko predgrađe|Trkaća staza", "el": "Σούπερ μάρκετ|Παλιά πόλη|Πάρκο της πόλης|Παραλία|Υπόγειο πάρκινγκ|Αεροδρόμιο|Η πόλη τη νύχτα|Κάμπινγκ στο δάσος|Σταθμός τρένου|Λιμάνι|Στάδιο|Έρημος|Χιονοδρομικό κέντρο|Εργοτάξιο|Πάρκινγκ σε ταράτσα|Φθινοπωρινό προάστιο|Πίστα αγώνων", "sl": "Supermarket|Staro mesto|Mestni park|Plaža|Podzemna garaža|Letališče|Mesto ponoči|Gozdni kamp|Železniška postaja|Pristanišče|Stadion|Puščava|Smučišče|Gradbišče|Strešno parkirišče|Jesensko predmestje|Dirkališče"};
+const locName=n=>LOOK[LOCS[n][0]].i+' '+(PN[LG]||PN.en).split('|')[n];
+function levelsScreen(){st='menu';let h='<h2>'+T.levels+'</h2>'+info();const nx=nextLevel();
+ for(let c=0,i=0;c<LOCS.length;c++){h+='<h3>'+locName(c)+'</h3><div class="grid2">';for(;i<100&&AT[i].n===c;i++){const ok=unlocked(i);h+='<button class="lv'+(ok?'':' lock')+'"'+(i===nx?' id="cur"':'')+' data-a="'+(ok?'lvl':'lock')+'" data-i="'+i+'"><b>'+(ok?i+1:'🔒')+'</b><small>'+starStr(SV.stars[i]||0)+'</small></button>'}h+='</div>'}
+ show(h,BACK(),1);const cur=$('cur');if(cur&&nx>9){const b=ov.querySelector('.body');b.scrollTop=cur.getBoundingClientRect().top-b.getBoundingClientRect().top-70}}
+function colorsScreen(){st='menu';show('<h2>'+T.colors+'</h2>'+info()+'<div class="sw">'+COLOR.map((s,i)=>'<button class="'+(SV.skin===i?'sel':'')+'" data-a="skin" data-i="'+i+'"><i style="background:'+s.c+'"></i>'+(SV.skin===i?'✓':SV.owned.includes(i)?'':'🪙 '+s.p)+'</button>').join('')+'</div>',BACK())}
+function intro(i){reset(i);st='intro';controls();drawHearts();$('tip').textContent=C.man?T.t_m_start:T.t_p;const t=L.target;
+ show('<h2>🅿 '+T.lvl+' '+(i+1)+' · '+locName(L.ch)+'</h2>'+transHtml()+'<p><b>'+(C.man?T.m_goal:T.goal)+'</b></p><p>'+(t.head===null?T.any:L.kind==='par'?'':Math.cos(adiff(t.head,t.a))>0?T.nose:T.rear)+'</p>'+
+  (i<3?'<p>'+T.h1+'</p><p>'+(C.man?T.m_h:T.h2)+'</p><p>'+T.h3+'</p>':C.man&&i<10?'<p>'+T.m_h+'</p>':''),
+  '<button class="cta alt" data-a="menu">☰ '+T.menu+'</button><button class="cta" style="flex:2" data-a="go">'+T.go+'</button>')}
+function finish(win){
+ if(st!=='play')return;st=win?'won':'lost';C.v=0;
+ if(win){const par=PAR?parseInt(PAR[lv],36):3;const s=bumps===0&&shifts<=par+2?3:bumps<=1?2:1,old=SV.stars[lv]||0,bonus=s>old?8*(s-old):0;SV.stars[lv]=Math.max(old,s);SV.coins+=bonus;save();chime();
+  endT=setTimeout(()=>show('<h2>🎉 '+T.done+'</h2><div class="stars">'+starStr(s)+'</div><p>'+T.hits+': '+bumps+' · '+T.shifts+': '+shifts+'</p><p>'+T.time+': '+Math.round(time)+' s · 🪙 +'+bonus+'</p>',
+   '<button class="cta alt" data-a="retry">↻ '+T.retry+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button>'+(lv<99?'<button class="cta" style="flex-basis:100%" data-a="next">'+T.next+' →</button>':'')),600)}
+ else endT=setTimeout(()=>show('<h2>💥 '+T.failed+'</h2><p>'+T.hits+': '+bumps+'</p>','<button class="cta alt" data-a="menu">☰ '+T.menu+'</button><button class="cta" style="flex:2" data-a="retry">↻ '+T.retry+'</button>'),900)}
+function pause(){if(st==='play'){st='pause';show('<h2>⏸ '+T.paused+'</h2>','<button class="cta alt" data-a="retry">↻ '+T.retry+'</button><button class="cta alt" data-a="menu">☰ '+T.menu+'</button><button class="cta" style="flex-basis:100%" data-a="resume">▶ '+T.resume+'</button>')}}
+function act(a,raw){const i=+raw;audioInit();if(a!=='lock')clearTimeout(endT);
+ if(a==='cont')intro(nextLevel());else if(a==='levels')levelsScreen();else if(a==='menu'){menuScreen()}else if(a==='colors')colorsScreen();
+ else if(a==='lang'){LG=raw;T=TX[LG];SV.lang=raw;SV.langManual=1;save();menuScreen()}
+ else if(a==='trans'){SV.manual=raw==='m'?1:0;save();if(st==='intro')intro(lv);else{reset(lv);menuScreen()}}
+ else if(a==='lvl')intro(i);else if(a==='lock')flash(T.locked);
+ else if(a==='go'){hide();st='play';hudSet()}else if(a==='retry')intro(lv);else if(a==='next')intro(lv+1);else if(a==='resume'){hide();st='play';hudSet()}
+ else if(a==='skin'){if(SV.owned.includes(i))SV.skin=i;else if(SV.coins>=COLOR[i].p){SV.coins-=COLOR[i].p;SV.owned.push(i);SV.skin=i;chime()}else return flash(T.need);save();colorsScreen()}}
+ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(['go','cont','lvl'].includes(b.dataset.a)&&matchMedia('(pointer:coarse)').matches)goFull();act(b.dataset.a,b.dataset.i)});
+ov.addEventListener('change',e=>{if(e.target.dataset.lang!==undefined)act('lang',e.target.value)});
+$('menub').onclick=()=>{if(st==='play')pause();else if(st!=='menu')act('menu')};$('pauseb').onclick=pause;
+const de=document.documentElement,fsReq=de.requestFullscreen||de.webkitRequestFullscreen,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function goFull(){if(fsReq&&!fsOn())try{const p=fsReq.call(de);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+if(!fsReq)$('fsb').style.display='none';$('fsb').onclick=()=>{if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFull()};
+$('mute').onclick=()=>{SV.mute=!SV.mute;save();$('mute').textContent=SV.mute?'🔇':'🔊';if(SV.mute&&og)og.gain.value=0;else audioInit()};$('mute').textContent=SV.mute?'🔇':'🔊';
+
+/* ---- controls ---- */
+const wh=$('wheel');let wa=0,wid=null,moved=0;
+const angAt=e=>{const r=wh.getBoundingClientRect();return{a:Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2),d:Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/(r.width/2)}};
+wh.addEventListener('pointerdown',e=>{if(wid!==null)return;wid=e.pointerId;wh.setPointerCapture(wid);const p=angAt(e);wa=p.a;moved=0;wheelHeld=true;centering=false;wh.tap=p.d<.34;e.preventDefault()});
+wh.addEventListener('pointermove',e=>{if(e.pointerId!==wid)return;const p=angAt(e),d=adiff(p.a,wa)/D2R;wa=p.a;moved+=Math.abs(d);if(!wh.tap||moved>15)wheel=clamp(wheel+d,-540,540)});
+const wup=e=>{if(e.pointerId!==wid)return;wid=null;wheelHeld=false;if(wh.tap&&moved<=15)centering=true};
+wh.addEventListener('pointerup',wup);wh.addEventListener('pointercancel',wup);wh.addEventListener('lostpointercapture',wup);
+function bindPedal(el,key){const set=e=>{const r=el.getBoundingClientRect();inp[key]=clamp(((r.bottom-e.clientY)/r.height-.08)/.7,.25,1)};
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);set(e);e.preventDefault()});el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))set(e)});
+ const up=()=>inp[key]=null;el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
+bindPedal($('pb'),'brake');bindPedal($('pg'),'gas');
+{const el=$('pc'),set=e=>{const r=el.getBoundingClientRect();inp.clutch=clamp(((r.bottom-e.clientY)/r.height-.08)/.84,0,1)},up=()=>inp.clutch=null;
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);set(e);e.preventDefault()});el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))set(e)});['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,up))}
+$('gears').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){if(b.dataset.g)shiftTo(b.dataset.g);else if(b.dataset.h)toggleHand();else startEngine()}e.preventDefault()});
+const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'up',ArrowDown:'dn'};
+addEventListener('keydown',e=>{const k=KM[e.code];if(k){kb[k]=1;e.preventDefault();return}if(e.repeat)return;
+ if(e.code==='KeyZ'){kb.cl=1;return}
+ if(C.man&&(e.code==='Digit1'||e.code==='KeyD'))shiftTo('1');else if(C.man&&e.code==='KeyH')toggleHand();else if(C.man&&e.code==='KeyS')startEngine();
+ else if(/^Key[PRND]$/.test(e.code))shiftTo(e.code[3]);else if(e.code==='KeyC')centering=true;else if(e.code==='Escape'){if(st==='play')pause();else if(st==='pause')act('resume')}
+ else if((e.code==='Space'||e.code==='Enter')&&st==='intro'){act('go');e.preventDefault()}});
+addEventListener('keyup',e=>{if(e.code==='KeyZ')kb.cl=0;const k=KM[e.code];if(k)kb[k]=0});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(og)og.gain.value=0;if(silent)silent.pause();if(AC)AC.suspend()}else if(AC)AC.resume()});
+
+reset(nextLevel());menuScreen();resize();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!W||!H)resize();
+ if(st==='play')tick(dt);
+ audioUpd();render();drawWheel();
+ $('pb').firstChild.style.height=C.brake*100+'%';$('pg').firstChild.style.height=C.gas*100+'%';
+ const key=C.gear+C.hand+C.eng;if(lastG!==key){lastG=key;for(const b of $('gears').children){if(b.dataset.g)b.classList.toggle('on',b.dataset.g===C.gear);else if(b.dataset.h)b.classList.toggle('on',C.hand);else b.textContent=C.eng?'STOP':T.start}}
+ if(C.man)$('pc').firstChild.style.height=C.clutch*100+'%';
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window.__p={startEngine,toggleHand,get T(){return T},get C(){return C},get L(){return L},get st(){return st},get wheel(){return wheel},set wheel(v){wheel=v},get hearts(){return hearts},inp,kb,act,shiftTo,SV,makeLevel,inSpot};
+})();
+</script></body></html>
